@@ -1,0 +1,137 @@
+import { useState } from 'react';
+import { useStore, Age } from './store';
+import { ACTIVITIES } from './data/registry';
+import { LANG_NAME, Lang } from './data/content';
+
+export function PinPad({ mode, onDone, onCancel }: { mode: 'set' | 'verify'; onDone: () => void; onCancel: () => void }) {
+  const { pin, set } = useStore();
+  const [v, setV] = useState('');
+  const [first, setFirst] = useState('');
+  const [err, setErr] = useState('');
+
+  const press = (d: string) => {
+    const n = (v + d).slice(0, 4);
+    setV(n);
+    if (n.length < 4) return;
+    setTimeout(() => {
+      if (mode === 'verify') {
+        if (n === pin) onDone(); else { setErr('Try again'); setV(''); }
+      } else if (!first) { setFirst(n); setV(''); }
+      else if (n === first) { set({ pin: n }); onDone(); }
+      else { setErr('PINs did not match'); setFirst(''); setV(''); }
+    }, 120);
+  };
+
+  return (
+    <div style={{ textAlign: 'center' }}>
+      <h2>{mode === 'verify' ? 'Enter parent PIN' : first ? 'Confirm PIN' : 'Create a 4-digit PIN'}</h2>
+      <div className="dots">{'●'.repeat(v.length)}{'○'.repeat(4 - v.length)}</div>
+      <div className="sub" style={{ minHeight: 24 }}>{err}</div>
+      <div className="pad" style={{ margin: '12px auto', width: 'fit-content' }}>
+        {['1','2','3','4','5','6','7','8','9'].map(d => <button key={d} onClick={() => press(d)}>{d}</button>)}
+        <button onClick={onCancel}>✕</button>
+        <button onClick={() => press('0')}>0</button>
+        <button onClick={() => setV(v.slice(0, -1))}>⌫</button>
+      </div>
+    </div>
+  );
+}
+
+export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () => void }) {
+  const s = useStore();
+  const [name, setName] = useState('');
+  const mine = s.progress[s.activeProfile] ?? {};
+  const mins = Math.floor(s.usage.sec / 60);
+
+  const exportData = () => {
+    const blob = new Blob([JSON.stringify({ progress: s.progress, profiles: s.profiles }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'pipalo-backup.json';
+    a.click();
+  };
+  const importData = (f?: File) => f?.text().then(t => s.restore(t));
+
+  const note = (id: string, n: number) =>
+    n === 0 ? null : n < 5 ? `Has started exploring ${id}.` : n < 20 ? `Enjoys ${id}; keeps coming back to it.` : `Spends lots of happy time with ${id}.`;
+
+  return (
+    <div className="screen">
+      <div className="top">
+        <button className="back" onClick={onExit}>←</button>
+        <h2 className="title">Parent area</h2>
+        <span />
+      </div>
+
+      <div className="panel">
+        <h3>Age group</h3>
+        <div className="row">
+          {(['2-3', '4-5', '6-8'] as Age[]).map(a => (
+            <button key={a} className={'pill' + (s.age === a ? ' on' : '')} onClick={() => s.set({ age: a })}>{a}</button>
+          ))}
+        </div>
+      </div>
+
+      <div className="panel">
+        <h3>Languages</h3>
+        <div className="row">
+          {(['en', 'bn', 'ja'] as Lang[]).map(l => (
+            <button key={l} className={'pill' + (s.langs.includes(l) ? ' on' : '')} onClick={() => s.toggleLang(l)}>{LANG_NAME[l]}</button>
+          ))}
+        </div>
+      </div>
+
+      <div className="panel">
+        <h3>Screen time</h3>
+        <div className="sw"><span>Daily limit: {s.limitMin} min</span>
+          <input type="range" min={5} max={180} step={5} value={s.limitMin} onChange={e => s.set({ limitMin: +e.target.value })} />
+        </div>
+        <div className="sw"><span>Played today: {mins} min</span><button className="pill" onClick={onReset}>Reset</button></div>
+      </div>
+
+      <div className="panel">
+        <h3>Children</h3>
+        <div className="row" style={{ justifyContent: 'flex-start' }}>
+          {s.profiles.map(p => (
+            <button key={p.id} className={'pill' + (s.activeProfile === p.id ? ' on' : '')} onClick={() => s.set({ activeProfile: p.id })}>{p.name || 'Child'}</button>
+          ))}
+        </div>
+        {s.profiles.length < 4 && (
+          <div className="row" style={{ justifyContent: 'flex-start' }}>
+            <input placeholder="Name (optional)" value={name} onChange={e => setName(e.target.value)} />
+            <button className="pill" onClick={() => { s.addProfile(name); setName(''); }}>Add</button>
+          </div>
+        )}
+      </div>
+
+      <div className="panel">
+        <h3>Options</h3>
+        <label className="sw"><span>Child lock (PIN to enter this area)</span>
+          <input type="checkbox" checked={s.childLock} onChange={e => s.set({ childLock: e.target.checked })} /></label>
+        <label className="sw"><span>Left-hand tracing mode</span>
+          <input type="checkbox" checked={s.leftHand} onChange={e => s.set({ leftHand: e.target.checked })} /></label>
+        <div className="sw"><span>Change PIN</span><button className="pill" onClick={() => s.set({ pin: '' })}>Reset PIN</button></div>
+      </div>
+
+      <div className="panel">
+        <h3>Activities</h3>
+        {ACTIVITIES.map(a => (
+          <label key={a.id} className="sw"><span>{a.emoji} {a.title.en}</span>
+            <input type="checkbox" checked={!s.disabled.includes(a.id)} onChange={() => s.toggleActivity(a.id)} /></label>
+        ))}
+      </div>
+
+      <div className="panel">
+        <h3>Progress</h3>
+        {Object.keys(mine).length === 0 && <div className="sub">Nothing yet.</div>}
+        {Object.entries(mine).map(([id, n]) => (
+          <div key={id} className="sw"><span>{note(ACTIVITIES.find(a => a.id === id)?.title.en ?? id, n)}</span></div>
+        ))}
+        <div className="row">
+          <button className="pill" onClick={exportData}>Back up</button>
+          <label className="pill">Restore<input type="file" accept="application/json" hidden onChange={e => importData(e.target.files?.[0])} /></label>
+        </div>
+      </div>
+    </div>
+  );
+}

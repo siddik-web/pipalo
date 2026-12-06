@@ -1,0 +1,83 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { Lang } from './data/content';
+
+export type Age = '2-3' | '4-5' | '6-8';
+export interface Profile { id: string; name: string }
+const today = () => new Date().toISOString().slice(0, 10);
+
+interface S {
+  age: Age;
+  langs: Lang[];
+  disabled: string[];
+  pin: string;
+  limitMin: number;
+  profiles: Profile[];
+  activeProfile: string;
+  childLock: boolean;
+  leftHand: boolean;
+  usage: { date: string; sec: number };
+  progress: Record<string, Record<string, number>>;
+  set: (p: Partial<S>) => void;
+  toggleLang: (l: Lang) => void;
+  toggleActivity: (id: string) => void;
+  addProfile: (name: string) => void;
+  tick: () => void;
+  resetUsage: () => void;
+  bump: (activity: string) => void;
+  restore: (json: string) => boolean;
+}
+
+export const useStore = create<S>()(
+  persist(
+    (set, get) => ({
+      age: '4-5',
+      langs: ['en', 'bn', 'ja'],
+      disabled: [],
+      pin: '',
+      limitMin: 60,
+      profiles: [{ id: 'p1', name: '' }],
+      activeProfile: 'p1',
+      childLock: true,
+      leftHand: false,
+      usage: { date: today(), sec: 0 },
+      progress: {},
+      set: p => set(p),
+      toggleLang: l => {
+        const cur = get().langs;
+        const next = cur.includes(l) ? cur.filter(x => x !== l) : [...cur, l];
+        if (next.length) set({ langs: next });
+      },
+      toggleActivity: id => {
+        const d = get().disabled;
+        set({ disabled: d.includes(id) ? d.filter(x => x !== id) : [...d, id] });
+      },
+      addProfile: name => {
+        const ps = get().profiles;
+        if (ps.length >= 4) return;
+        const id = 'p' + Date.now();
+        set({ profiles: [...ps, { id, name }], activeProfile: id });
+      },
+      tick: () => {
+        const u = get().usage;
+        set({ usage: u.date === today() ? { date: u.date, sec: u.sec + 1 } : { date: today(), sec: 1 } });
+      },
+      resetUsage: () => set({ usage: { date: today(), sec: 0 } }),
+      bump: activity => {
+        const { progress, activeProfile } = get();
+        const mine = { ...(progress[activeProfile] ?? {}) };
+        mine[activity] = (mine[activity] ?? 0) + 1;
+        set({ progress: { ...progress, [activeProfile]: mine } });
+      },
+      restore: json => {
+        try {
+          const d = JSON.parse(json);
+          if (typeof d !== 'object' || !d || !d.progress) return false;
+          set({ progress: d.progress, profiles: d.profiles ?? get().profiles });
+          return true;
+        } catch { return false; }
+      }
+    }),
+    { name: 'pipalo-v1' }
+  )
+);

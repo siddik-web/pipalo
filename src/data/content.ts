@@ -1,0 +1,85 @@
+export type Lang = 'en' | 'bn' | 'ja';
+export interface Glyph { g: string; say: string; hint?: string; emoji?: string }
+
+export const LANG_TTS: Record<Lang, string> = { en: 'en-US', bn: 'bn-BD', ja: 'ja-JP' };
+export const LANG_NAME: Record<Lang, string> = { en: 'English', bn: 'বাংলা', ja: '日本語' };
+
+const enWords = ['Apple','Ball','Cat','Dog','Egg','Fish','Goat','Hat','Ice cream','Jam','Kite','Lion','Moon','Nest','Orange','Pig','Queen','Rabbit','Sun','Tree','Umbrella','Van','Water','Fox','Yo-yo','Zebra'];
+const enEmoji = ['🍎','⚽','🐱','🐶','🥚','🐟','🐐','🎩','🍦','🍯','🪁','🦁','🌙','🪺','🍊','🐷','👑','🐰','☀️','🌳','☂️','🚐','💧','🦊','🪀','🦓'];
+
+export const enUpper: Glyph[] = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((c, i) => ({
+  g: c, say: `${c}. ${c} for ${enWords[i]}`, hint: enWords[i], emoji: enEmoji[i]
+}));
+export const enLower: Glyph[] = enUpper.map(x => ({ ...x, g: x.g.toLowerCase() }));
+
+export const bnVowels: Glyph[] = 'অ আ ই ঈ উ ঊ ঋ এ ঐ ও ঔ'.split(' ').map(g => ({ g, say: g }));
+export const bnConsonants: Glyph[] = 'ক খ গ ঘ ঙ চ ছ জ ঝ ঞ ট ঠ ড ঢ ণ ত থ দ ধ ন প ফ ব ভ ম য র ল শ ষ স হ ড় ঢ় য় ৎ ং ঃ ঁ'.split(' ').map(g => ({ g, say: g }));
+export const bnSigns: Glyph[] = ['া','ি','ী','ু','ূ','ৃ','ে','ৈ','ো','ৌ'].map(s => ({ g: s, say: 'ক' + s, hint: 'ক' + s }));
+
+const hira = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん';
+const kata = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+export const hiragana: Glyph[] = hira.split('').map(g => ({ g, say: g }));
+export const katakana: Glyph[] = kata.split('').map(g => ({ g, say: g }));
+
+const kanjiList: [string, string][] = [
+  ['一','one'],['右','right'],['雨','rain'],['円','circle'],['王','king'],['音','sound'],['下','down'],['火','fire'],['花','flower'],['貝','shell'],
+  ['学','study'],['気','spirit'],['九','nine'],['休','rest'],['玉','ball'],['金','gold'],['空','sky'],['月','moon'],['犬','dog'],['見','see'],
+  ['五','five'],['口','mouth'],['校','school'],['左','left'],['三','three'],['山','mountain'],['子','child'],['四','four'],['糸','thread'],['字','letter'],
+  ['耳','ear'],['七','seven'],['車','car'],['手','hand'],['十','ten'],['出','exit'],['女','woman'],['小','small'],['上','up'],['森','forest'],
+  ['人','person'],['水','water'],['正','correct'],['生','life'],['青','blue'],['夕','evening'],['石','stone'],['赤','red'],['千','thousand'],['川','river'],
+  ['先','ahead'],['早','early'],['草','grass'],['足','foot'],['村','village'],['大','big'],['男','man'],['竹','bamboo'],['中','middle'],['虫','insect'],
+  ['町','town'],['天','heaven'],['田','rice field'],['土','earth'],['二','two'],['日','sun'],['入','enter'],['年','year'],['白','white'],['八','eight'],
+  ['百','hundred'],['文','sentence'],['木','tree'],['本','book'],['名','name'],['目','eye'],['立','stand'],['力','power'],['林','woods'],['六','six']
+];
+export const kanji: Glyph[] = kanjiList.map(([g, h]) => ({ g, say: g, hint: h }));
+
+const bnDigits = '০১২৩৪৫৬৭৮৯';
+export const toBn = (n: number) => String(n).replace(/\d/g, d => bnDigits[+d]);
+const jaDigits = ['〇','一','二','三','四','五','六','七','八','九'];
+export function toJa(n: number): string {
+  if (n === 0) return '〇';
+  if (n === 1000) return '千';
+  const parts: string[] = [];
+  const h = Math.floor(n / 100), t = Math.floor((n % 100) / 10), o = n % 10;
+  if (h) parts.push((h > 1 ? jaDigits[h] : '') + '百');
+  if (t) parts.push((t > 1 ? jaDigits[t] : '') + '十');
+  if (o) parts.push(jaDigits[o]);
+  return parts.join('');
+}
+export const numberText = (n: number, lang: Lang) => lang === 'bn' ? toBn(n) : lang === 'ja' ? toJa(n) : String(n);
+
+export const COLORS = [
+  { name: 'Red', bn: 'লাল', ja: 'あか', hex: '#EF5350' },
+  { name: 'Blue', bn: 'নীল', ja: 'あお', hex: '#42A5F5' },
+  { name: 'Yellow', bn: 'হলুদ', ja: 'きいろ', hex: '#FDD835' },
+  { name: 'Green', bn: 'সবুজ', ja: 'みどり', hex: '#66BB6A' },
+  { name: 'Orange', bn: 'কমলা', ja: 'オレンジ', hex: '#FFA726' },
+  { name: 'Purple', bn: 'বেগুনি', ja: 'むらさき', hex: '#AB47BC' },
+  { name: 'Pink', bn: 'গোলাপি', ja: 'ピンク', hex: '#F48FB1' },
+  { name: 'Brown', bn: 'বাদামি', ja: 'ちゃいろ', hex: '#8D6E63' }
+];
+
+export const SHAPES = [
+  { name: 'Circle', sides: 0 }, { name: 'Square', sides: 4 }, { name: 'Triangle', sides: 3 },
+  { name: 'Rectangle', sides: 4 }, { name: 'Star', sides: 5 }, { name: 'Heart', sides: -1 }
+];
+
+export const ANIMALS = [
+  { name: 'Cow', emoji: '🐮', sound: 'Moo' }, { name: 'Dog', emoji: '🐶', sound: 'Woof' },
+  { name: 'Cat', emoji: '🐱', sound: 'Meow' }, { name: 'Duck', emoji: '🦆', sound: 'Quack' },
+  { name: 'Sheep', emoji: '🐑', sound: 'Baa' }, { name: 'Lion', emoji: '🦁', sound: 'Roar' },
+  { name: 'Pig', emoji: '🐷', sound: 'Oink' }, { name: 'Frog', emoji: '🐸', sound: 'Ribbit' }
+];
+
+export const FIRST_WORDS: Record<string, { w: string; e: string }[]> = {
+  Animals: [{ w: 'cat', e: '🐱' }, { w: 'dog', e: '🐶' }, { w: 'fish', e: '🐟' }, { w: 'bird', e: '🐦' }, { w: 'cow', e: '🐮' }],
+  Food: [{ w: 'apple', e: '🍎' }, { w: 'milk', e: '🥛' }, { w: 'egg', e: '🥚' }, { w: 'bread', e: '🍞' }, { w: 'rice', e: '🍚' }],
+  Body: [{ w: 'eye', e: '👁️' }, { w: 'ear', e: '👂' }, { w: 'nose', e: '👃' }, { w: 'hand', e: '✋' }, { w: 'foot', e: '🦶' }],
+  Home: [{ w: 'bed', e: '🛏️' }, { w: 'door', e: '🚪' }, { w: 'cup', e: '☕' }, { w: 'lamp', e: '💡' }, { w: 'clock', e: '🕒' }],
+  Nature: [{ w: 'sun', e: '☀️' }, { w: 'moon', e: '🌙' }, { w: 'tree', e: '🌳' }, { w: 'star', e: '⭐' }, { w: 'rain', e: '🌧️' }],
+  Vehicles: [{ w: 'car', e: '🚗' }, { w: 'bus', e: '🚌' }, { w: 'boat', e: '⛵' }, { w: 'train', e: '🚆' }, { w: 'plane', e: '✈️' }],
+  Clothes: [{ w: 'hat', e: '🎩' }, { w: 'shoe', e: '👟' }, { w: 'sock', e: '🧦' }, { w: 'shirt', e: '👕' }, { w: 'coat', e: '🧥' }],
+  Toys: [{ w: 'ball', e: '⚽' }, { w: 'kite', e: '🪁' }, { w: 'drum', e: '🥁' }, { w: 'doll', e: '🪆' }, { w: 'block', e: '🧱' }],
+  Colors: [{ w: 'red', e: '🔴' }, { w: 'blue', e: '🔵' }, { w: 'green', e: '🟢' }, { w: 'yellow', e: '🟡' }, { w: 'purple', e: '🟣' }],
+  School: [{ w: 'book', e: '📖' }, { w: 'pen', e: '🖊️' }, { w: 'bag', e: '🎒' }, { w: 'desk', e: '🪑' }, { w: 'paint', e: '🎨' }]
+};

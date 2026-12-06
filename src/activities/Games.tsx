@@ -1,0 +1,203 @@
+import { useEffect, useRef, useState } from 'react';
+import { Frame, Props, rand, shuffle } from './Frame';
+import { COLORS, ANIMALS, SHAPES, FIRST_WORDS, enUpper, numberText } from '../data/content';
+import { speak, yay, wobbleSound, pop } from '../lib/speech';
+import { useStore } from '../store';
+
+export function ColorTap(p: Props) {
+  const mk = () => { const t = rand(COLORS); return { t, opts: shuffle([t, ...shuffle(COLORS.filter(c => c !== t)).slice(0, 3)]) }; };
+  const [q, setQ] = useState(mk);
+  const [wob, setWob] = useState('');
+  useEffect(() => { speak(q.t.name); }, [q]);
+  return (
+    <Frame {...p}>
+      <div className="big"><div className="g" style={{ fontSize: '3rem' }}>{q.t.name}</div>
+        <button className="pill" onClick={() => speak(q.t.name)}>🔊</button></div>
+      <div className="row">
+        {q.opts.map(o => (
+          <button key={o.hex} className={'swatch' + (wob === o.hex ? ' wobble' : '')} style={{ background: o.hex, width: 110, height: 110 }}
+            onClick={() => { if (o === q.t) { yay(); setQ(mk()); } else { wobbleSound(); setWob(o.hex); setTimeout(() => setWob(''), 400); } }} />
+        ))}
+      </div>
+    </Frame>
+  );
+}
+
+interface B { id: number; x: number; size: number; dur: number; label: string; c: string }
+export function BubblePop(p: Props) {
+  const [bs, setBs] = useState<B[]>([]);
+  const id = useRef(0);
+  useEffect(() => {
+    const t = setInterval(() => {
+      const n = ++id.current;
+      const label = Math.random() < 0.5 ? rand(enUpper).g : String(1 + Math.floor(Math.random() * 10));
+      const b: B = { id: n, x: 5 + Math.random() * 80, size: 70 + Math.random() * 50, dur: 6 + Math.random() * 4, label, c: rand(COLORS).hex };
+      setBs(x => [...x.slice(-12), b]);
+      setTimeout(() => setBs(x => x.filter(y => y.id !== n)), b.dur * 1000);
+    }, 900);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <Frame {...p}>
+      <div className="stage">
+        {bs.map(b => (
+          <button key={b.id} className="bubble" style={{ left: b.x + '%', width: b.size, height: b.size, animationDuration: b.dur + 's', ['--c' as any]: b.c }}
+            onPointerDown={() => { pop(); speak(b.label, 'en', 1); setBs(x => x.filter(y => y.id !== b.id)); }}>{b.label}</button>
+        ))}
+      </div>
+    </Frame>
+  );
+}
+
+const EMO = ['🐶', '🐱', '🐸', '🦁', '🐼', '🐵', '🐰', '🦊', '🐯', '🐷', '🐮', '🐙'];
+export function Memory(p: Props) {
+  const age = useStore(s => s.age);
+  const pairs = age === '2-3' ? 3 : age === '4-5' ? 6 : 8;
+  const deal = () => shuffle(shuffle(EMO).slice(0, pairs).flatMap((e, i) => [{ id: i * 2, e }, { id: i * 2 + 1, e }]));
+  const [cards, setCards] = useState(deal);
+  const [open, setOpen] = useState<number[]>([]);
+  const [done, setDone] = useState<string[]>([]);
+  const flip = (i: number) => {
+    if (open.length === 2 || open.includes(i) || done.includes(cards[i].e)) return;
+    const o = [...open, i]; setOpen(o); pop();
+    if (o.length === 2) {
+      if (cards[o[0]].e === cards[o[1]].e) { setTimeout(() => { yay(); setDone(d => [...d, cards[o[0]].e]); setOpen([]); }, 500); }
+      else setTimeout(() => { wobbleSound(); setOpen([]); }, 900);
+    }
+  };
+  const won = done.length === pairs;
+  return (
+    <Frame {...p}>
+      <div className="glyphs" style={{ gridTemplateColumns: 'repeat(4,1fr)' }}>
+        {cards.map((c, i) => {
+          const up = open.includes(i) || done.includes(c.e);
+          return <button key={c.id} className={'card' + (up ? '' : ' down')} onClick={() => flip(i)}>{up ? c.e : '?'}</button>;
+        })}
+      </div>
+      {won && <div className="row"><button className="pill on" onClick={() => { setCards(deal()); setDone([]); setOpen([]); }}>🎉 Again</button></div>}
+    </Frame>
+  );
+}
+
+export function AnimalSounds(p: Props) {
+  const [cur, setCur] = useState<string>('');
+  return (
+    <Frame {...p}>
+      <div className="grid">
+        {ANIMALS.map(a => (
+          <button key={a.name} className={'tile' + (cur === a.name ? ' wobble' : '')} style={{ background: '#8FB8DE' }}
+            onClick={() => { setCur(a.name); speak(`${a.name}. ${a.sound}!`, 'en', 0.9); setTimeout(() => setCur(''), 400); }}>
+            <span className="em" style={{ fontSize: '3.6rem' }}>{a.emoji}</span><span className="nm">{a.name}</span>
+          </button>
+        ))}
+      </div>
+    </Frame>
+  );
+}
+
+function ShapeSvg({ name, fill }: { name: string; fill: string }) {
+  const s = 100;
+  const star = Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? 22 : 48, a = (Math.PI / 5) * i - Math.PI / 2; return `${50 + r * Math.cos(a)},${52 + r * Math.sin(a)}`; }).join(' ');
+  return (
+    <svg viewBox={`0 0 ${s} ${s}`} width={96} height={96}>
+      {name === 'Circle' && <circle cx="50" cy="50" r="42" fill={fill} />}
+      {name === 'Square' && <rect x="10" y="10" width="80" height="80" rx="6" fill={fill} />}
+      {name === 'Triangle' && <polygon points="50,8 94,90 6,90" fill={fill} />}
+      {name === 'Rectangle' && <rect x="4" y="25" width="92" height="50" rx="6" fill={fill} />}
+      {name === 'Star' && <polygon points={star} fill={fill} />}
+      {name === 'Heart' && <path d="M50 88 C10 56 6 28 28 18 C40 13 48 20 50 28 C52 20 60 13 72 18 C94 28 90 56 50 88Z" fill={fill} />}
+    </svg>
+  );
+}
+export function Shapes(p: Props) {
+  return (
+    <Frame {...p}>
+      <div className="grid">
+        {SHAPES.map((s, i) => (
+          <button key={s.name} className="tile" style={{ background: COLORS[i].hex }} onClick={() => speak(s.name)}>
+            <ShapeSvg name={s.name} fill="#fff" /><span className="nm">{s.name}</span>
+          </button>
+        ))}
+      </div>
+    </Frame>
+  );
+}
+
+export function BasicMath(p: Props) {
+  const age = useStore(s => s.age);
+  const mk = () => {
+    const ops = age === '4-5' ? ['+', '-'] : ['+', '-', '×', '÷'];
+    const op = rand(ops);
+    let a = 1 + Math.floor(Math.random() * (age === '4-5' ? 5 : 10)), b = 1 + Math.floor(Math.random() * (age === '4-5' ? 4 : 9));
+    if (op === '-' && b > a) [a, b] = [b, a];
+    if (op === '÷') { a = a * b; }
+    const ans = op === '+' ? a + b : op === '-' ? a - b : op === '×' ? a * b : a / b;
+    const opts = shuffle([ans, ...shuffle([ans + 1, ans - 1, ans + 2, ans + 3].filter(x => x >= 0)).slice(0, 3)]);
+    return { a, b, op, ans, opts };
+  };
+  const [q, setQ] = useState(mk);
+  const [wob, setWob] = useState(-1);
+  const dots = (n: number) => '🍎'.repeat(Math.min(n, 12));
+  return (
+    <Frame {...p}>
+      <div className="big">
+        <div className="g" style={{ fontSize: '4rem' }}>{q.a} {q.op} {q.b} = ?</div>
+        {(q.op === '+' || q.op === '-') && <div style={{ fontSize: '1.8rem' }}>{dots(q.a)} {q.op} {dots(q.b)}</div>}
+      </div>
+      <div className="row">
+        {q.opts.map(o => (
+          <button key={o} className={'opt' + (wob === o ? ' wobble' : '')}
+            onClick={() => { if (o === q.ans) { yay(); speak(numberText(o, 'en')); setQ(mk()); } else { wobbleSound(); setWob(o); setTimeout(() => setWob(-1), 400); } }}>{o}</button>
+        ))}
+      </div>
+    </Frame>
+  );
+}
+
+export function FirstWords(p: Props) {
+  const groups = Object.keys(FIRST_WORDS);
+  const [g, setG] = useState(groups[0]);
+  return (
+    <Frame {...p}>
+      <div className="row">{groups.map(x => <button key={x} className={'pill' + (x === g ? ' on' : '')} onClick={() => setG(x)}>{x}</button>)}</div>
+      <div className="grid">
+        {FIRST_WORDS[g].map(w => (
+          <button key={w.w} className="tile" style={{ background: p.activity.color }} onClick={() => speak(w.w)}>
+            <span className="em" style={{ fontSize: '3.4rem' }}>{w.e}</span><span className="nm" style={{ fontSize: '1.3rem' }}>{w.w}</span>
+          </button>
+        ))}
+      </div>
+    </Frame>
+  );
+}
+
+const SCENE = encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'><rect width='300' height='300' fill='#BFE6FF'/><circle cx='230' cy='60' r='34' fill='#FFD54F'/><ellipse cx='80' cy='70' rx='46' ry='18' fill='#fff'/><path d='M0 220 Q80 140 160 210 T300 190 V300 H0Z' fill='#81C784'/><rect x='70' y='170' width='60' height='50' fill='#FF8A65'/><polygon points='62,172 100,135 138,172' fill='#E57373'/><rect x='92' y='192' width='16' height='28' fill='#fff'/></svg>`);
+export function Jigsaw(p: Props) {
+  const age = useStore(s => s.age);
+  const n = age === '2-3' ? 2 : age === '4-5' ? 3 : 4;
+  const init = () => { let a: number[]; do { a = shuffle(Array.from({ length: n * n }, (_, i) => i)); } while (a.every((v, i) => v === i)); return a; };
+  const [tiles, setTiles] = useState(init);
+  const [sel, setSel] = useState<number | null>(null);
+  const won = tiles.every((v, i) => v === i);
+  const tap = (i: number) => {
+    pop();
+    if (sel === null) return setSel(i);
+    const t = [...tiles]; [t[sel], t[i]] = [t[i], t[sel]]; setTiles(t); setSel(null);
+    if (t.every((v, k) => v === k)) yay();
+  };
+  const size = Math.min(window.innerWidth - 40, 480);
+  const cell = size / n;
+  return (
+    <Frame {...p}>
+      <div style={{ width: size, margin: '0 auto', display: 'grid', gridTemplateColumns: `repeat(${n},1fr)`, gap: 3 }}>
+        {tiles.map((v, i) => (
+          <button key={i} onClick={() => !won && tap(i)} style={{
+            height: cell, borderRadius: 10, backgroundImage: `url("data:image/svg+xml,${SCENE}")`, backgroundSize: `${size}px ${size}px`,
+            backgroundPosition: `${-(v % n) * cell}px ${-Math.floor(v / n) * cell}px`, outline: sel === i ? '4px solid #27415A' : 'none'
+          }} />
+        ))}
+      </div>
+      {won && <div className="row"><button className="pill on" onClick={() => { setTiles(init()); setSel(null); }}>🎉 Again</button></div>}
+    </Frame>
+  );
+}

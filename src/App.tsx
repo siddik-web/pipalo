@@ -1,0 +1,42 @@
+import { useEffect, useState } from 'react';
+import { useStore } from './store';
+import { Home } from './Home';
+import { Parent, PinPad } from './Parent';
+import { ACTIVITIES } from './data/registry';
+import { RENDERERS } from './activities';
+
+type Route = { name: 'home' } | { name: 'activity'; id: string } | { name: 'parent' };
+
+export function App() {
+  const [route, setRoute] = useState<Route>({ name: 'home' });
+  const { usage, limitMin, tick, resetUsage, pin } = useStore();
+  const [unlock, setUnlock] = useState(false);
+  const overLimit = usage.sec >= limitMin * 60;
+
+  useEffect(() => {
+    if (route.name === 'parent' || overLimit) return;
+    const t = setInterval(() => { if (!document.hidden) tick(); }, 1000);
+    return () => clearInterval(t);
+  }, [route.name, overLimit, tick]);
+
+  if (overLimit && route.name !== 'parent') {
+    return (
+      <div className="lock">
+        <div style={{ fontSize: '4rem' }}>🌙</div>
+        <h2>Time to rest!</h2>
+        <p className="sub">Great playing today. See you tomorrow.</p>
+        {unlock
+          ? <PinPad mode="verify" onDone={() => { setUnlock(false); setRoute({ name: 'parent' }); }} onCancel={() => setUnlock(false)} />
+          : pin && <button className="pill" onClick={() => setUnlock(true)}>🔒 Parent</button>}
+      </div>
+    );
+  }
+
+  if (route.name === 'parent') return <Parent onExit={() => setRoute({ name: 'home' })} onReset={resetUsage} />;
+  if (route.name === 'activity') {
+    const act = ACTIVITIES.find(a => a.id === route.id)!;
+    const View = RENDERERS[act.id];
+    return <View activity={act} onBack={() => setRoute({ name: 'home' })} />;
+  }
+  return <Home onOpen={id => setRoute({ name: 'activity', id })} onParent={() => setRoute({ name: 'parent' })} />;
+}

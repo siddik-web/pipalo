@@ -1,0 +1,146 @@
+import { useEffect, useRef, useState } from 'react';
+import { Frame, Props } from './Frame';
+import { COLORS } from '../data/content';
+import { speak, tone, yay } from '../lib/speech';
+
+type Brush = 'round' | 'thick' | 'thin' | 'marker' | 'spray' | 'eraser';
+const BRUSHES: { id: Brush; label: string }[] = [
+  { id: 'round', label: '🖌️' }, { id: 'thick', label: '🖍️' }, { id: 'thin', label: '✒️' }, { id: 'marker', label: '🖊️' }, { id: 'spray', label: '💨' }, { id: 'eraser', label: '🧽' }
+];
+
+export function Coloring(p: Props) {
+  const cv = useRef<HTMLCanvasElement>(null);
+  const [color, setColor] = useState(COLORS[0].hex);
+  const [brush, setBrush] = useState<Brush>('round');
+  const down = useRef(false);
+
+  const outline = () => {
+    const c = cv.current!, x = c.getContext('2d')!;
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    x.strokeStyle = '#27415A'; x.lineWidth = 8; x.lineJoin = 'round';
+    const w = c.width, h = c.height;
+    x.strokeRect(w * .25, h * .45, w * .5, h * .35);
+    x.beginPath(); x.moveTo(w * .2, h * .45); x.lineTo(w * .5, h * .18); x.lineTo(w * .8, h * .45); x.closePath(); x.stroke();
+    x.strokeRect(w * .45, h * .6, w * .1, h * .2);
+    x.beginPath(); x.arc(w * .85, h * .15, w * .06, 0, Math.PI * 2); x.stroke();
+  };
+  useEffect(() => {
+    const c = cv.current!, w = Math.min(c.parentElement!.clientWidth, 640);
+    c.width = w * 2; c.height = w * 1.4; c.style.height = w * 0.7 + 'px'; c.height = w * 1.4;
+    outline();
+  }, []);
+
+  const pt = (e: React.PointerEvent) => {
+    const c = cv.current!, r = c.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (c.width / r.width), y: (e.clientY - r.top) * (c.height / r.height) };
+  };
+  const stroke = (x1: number, y1: number, x2: number, y2: number) => {
+    const ctx = cv.current!.getContext('2d')!;
+    ctx.globalAlpha = 1; ctx.lineCap = 'round'; ctx.strokeStyle = brush === 'eraser' ? '#fff' : color; ctx.fillStyle = ctx.strokeStyle;
+    if (brush === 'spray') { for (let i = 0; i < 14; i++) { ctx.fillRect(x2 + (Math.random() - .5) * 50, y2 + (Math.random() - .5) * 50, 3, 3); } return; }
+    ctx.lineWidth = { round: 28, thick: 50, thin: 8, marker: 20, eraser: 50, spray: 0 }[brush];
+    if (brush === 'marker') { ctx.lineCap = 'square'; ctx.globalAlpha = .6; }
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  };
+  const last = useRef({ x: 0, y: 0 });
+  const save = () => { const a = document.createElement('a'); a.href = cv.current!.toDataURL('image/png'); a.download = 'my-art.png'; a.click(); yay(); };
+
+  return (
+    <Frame {...p}>
+      <canvas ref={cv} className="board"
+        onPointerDown={e => { down.current = true; cv.current!.setPointerCapture(e.pointerId); last.current = pt(e); stroke(last.current.x, last.current.y, last.current.x + .1, last.current.y); }}
+        onPointerMove={e => { if (!down.current) return; const n = pt(e); stroke(last.current.x, last.current.y, n.x, n.y); last.current = n; }}
+        onPointerUp={() => { down.current = false; }} onPointerCancel={() => { down.current = false; }} />
+      <div className="row">{COLORS.map(c => <button key={c.hex} className={'swatch' + (color === c.hex ? ' sel' : '')} style={{ background: c.hex }} onClick={() => { setColor(c.hex); if (brush === 'eraser') setBrush('round'); }} />)}</div>
+      <div className="row">
+        {BRUSHES.map(b => <button key={b.id} className={'pill' + (brush === b.id ? ' on' : '')} onClick={() => setBrush(b.id)}>{b.label}</button>)}
+        <button className="pill" onClick={outline}>🗑️</button>
+        <button className="pill" onClick={save}>💾</button>
+      </div>
+    </Frame>
+  );
+}
+
+const STORIES = [
+  { title: 'The Little Cloud', pages: [
+    { e: '☁️', t: 'A little cloud floated over a sleepy hill.' },
+    { e: '🌱', t: 'Below, a tiny seed was thirsty.' },
+    { e: '🌧️', t: 'The cloud gave one soft drop of rain.' },
+    { e: '🌻', t: 'Soon a big yellow flower smiled up at the sky.' }] },
+  { title: 'Bobo Finds a Friend', pages: [
+    { e: '🐻', t: 'Bobo the bear was looking for someone to play with.' },
+    { e: '🐰', t: 'He saw a rabbit sitting by a log.' },
+    { e: '🤝', t: 'Bobo said hello, and the rabbit said hello back.' },
+    { e: '🎈', t: 'They played all afternoon and were best friends.' }] },
+  { title: 'Moon and the Boat', pages: [
+    { e: '🌙', t: 'The moon shone on a quiet pond.' },
+    { e: '⛵', t: 'A small boat rocked gently on the water.' },
+    { e: '🐟', t: 'A little fish jumped to say goodnight.' },
+    { e: '😴', t: 'Everyone closed their eyes and slept.' }] }
+];
+export function Storybooks(p: Props) {
+  const [b, setB] = useState<number | null>(null);
+  const [pg, setPg] = useState(0);
+  if (b === null) return (
+    <Frame {...p}><div className="grid">{STORIES.map((s, i) => <button key={s.title} className="tile" style={{ background: p.activity.color }} onClick={() => { setB(i); setPg(0); speak(STORIES[i].pages[0].t); }}><span className="em">{s.pages[0].e}</span><span className="nm">{s.title}</span></button>)}</div></Frame>
+  );
+  const s = STORIES[b], page = s.pages[pg];
+  return (
+    <Frame {...p}>
+      <div className="big pop" key={pg}><div style={{ fontSize: '6rem' }}>{page.e}</div><div className="story">{page.t}</div></div>
+      <div className="row">
+        <button className="pill" onClick={() => setB(null)}>📚</button>
+        <button className="pill" disabled={pg === 0} onClick={() => { setPg(pg - 1); speak(s.pages[pg - 1].t); }}>◀</button>
+        <button className="pill" onClick={() => speak(page.t)}>🔊</button>
+        <button className="pill on" disabled={pg === s.pages.length - 1} onClick={() => { setPg(pg + 1); speak(s.pages[pg + 1].t); }}>▶</button>
+      </div>
+    </Frame>
+  );
+}
+
+const RHYMES = [
+  { title: 'Twinkle, Twinkle, Little Star', lines: ['Twinkle, twinkle, little star,', 'How I wonder what you are!', 'Up above the world so high,', 'Like a diamond in the sky.'] },
+  { title: 'Baa, Baa, Black Sheep', lines: ['Baa, baa, black sheep, have you any wool?', 'Yes sir, yes sir, three bags full.', 'One for the master, and one for the dame,', 'And one for the little boy who lives down the lane.'] },
+  { title: 'Humpty Dumpty', lines: ['Humpty Dumpty sat on a wall,', 'Humpty Dumpty had a great fall.', 'All the king\'s horses and all the king\'s men', 'Couldn\'t put Humpty together again.'] },
+  { title: 'Row, Row, Row Your Boat', lines: ['Row, row, row your boat,', 'Gently down the stream.', 'Merrily, merrily, merrily, merrily,', 'Life is but a dream.'] }
+];
+export function Rhymes(p: Props) {
+  const [r, setR] = useState<number | null>(null);
+  if (r === null) return <Frame {...p}><div className="grid">{RHYMES.map((x, i) => <button key={x.title} className="tile" style={{ background: p.activity.color }} onClick={() => { setR(i); speak(x.lines.join(' '), 'en', 0.8); }}><span className="em">🎵</span><span className="nm">{x.title}</span></button>)}</div></Frame>;
+  const x = RHYMES[r];
+  return (
+    <Frame {...p}>
+      <div className="big">{x.lines.map(l => <div key={l} className="story">{l}</div>)}</div>
+      <div className="row"><button className="pill" onClick={() => setR(null)}>🎵</button><button className="pill on" onClick={() => speak(x.lines.join(' '), 'en', 0.8)}>🔊</button></div>
+    </Frame>
+  );
+}
+
+const NOTES = [261.63, 293.66, 329.63, 349.23, 392, 440, 493.88, 523.25];
+const NAMES = ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C'];
+const SONGS: { title: string; seq: number[] }[] = [
+  { title: 'Twinkle', seq: [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0] },
+  { title: 'Mary', seq: [2, 1, 0, 1, 2, 2, 2, 1, 1, 1, 2, 4, 4] },
+  { title: 'Ode to Joy', seq: [2, 2, 3, 4, 4, 3, 2, 1, 0, 0, 1, 2, 2, 1, 1] }
+];
+export function Piano(p: Props) {
+  const [song, setSong] = useState<number | null>(null);
+  const [step, setStep] = useState(0);
+  const [act, setAct] = useState(-1);
+  const target = song !== null ? SONGS[song].seq[step] : -1;
+  const hit = (i: number) => {
+    tone(NOTES[i], 0.6, 'triangle', 0.3); setAct(i); setTimeout(() => setAct(-1), 200);
+    if (song !== null && i === target) { if (step + 1 >= SONGS[song].seq.length) { yay(); setStep(0); } else setStep(step + 1); }
+  };
+  return (
+    <Frame {...p}>
+      <div className="row">
+        <button className={'pill' + (song === null ? ' on' : '')} onClick={() => { setSong(null); setStep(0); }}>Free play</button>
+        {SONGS.map((s, i) => <button key={s.title} className={'pill' + (song === i ? ' on' : '')} onClick={() => { setSong(i); setStep(0); }}>{s.title}</button>)}
+      </div>
+      <div className="keys">
+        {NOTES.map((_, i) => <button key={i} className={'key' + (act === i || target === i ? ' act' : '')} onPointerDown={() => hit(i)}>{NAMES[i]}</button>)}
+      </div>
+    </Frame>
+  );
+}
