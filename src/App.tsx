@@ -27,7 +27,7 @@ export function App() {
         <p className="sub">Great playing today. See you tomorrow.</p>
         {unlock
           ? <PinPad mode="verify" onDone={() => { setUnlock(false); setRoute({ name: 'parent' }); }} onCancel={() => setUnlock(false)} />
-          : pin && <button className="pill" onClick={() => setUnlock(true)}>🔒 Parent</button>}
+          : <button className="pill" onClick={() => (pin ? setUnlock(true) : setRoute({ name: 'parent' }))}>🔒 Parent</button>}
       </div>
     );
   }

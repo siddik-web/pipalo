@@ -126,9 +126,10 @@ export function Shapes(p: Props) {
 export function BasicMath(p: Props) {
   const age = useStore(s => s.age);
   const mk = () => {
-    const ops = age === '4-5' ? ['+', '-'] : ['+', '-', '×', '÷'];
+    const small = age !== '6-8';
+    const ops = small ? ['+', '-'] : ['+', '-', '×', '÷'];
     const op = rand(ops);
-    let a = 1 + Math.floor(Math.random() * (age === '4-5' ? 5 : 10)), b = 1 + Math.floor(Math.random() * (age === '4-5' ? 4 : 9));
+    let a = 1 + Math.floor(Math.random() * (small ? 5 : 10)), b = 1 + Math.floor(Math.random() * (small ? 4 : 9));
     if (op === '-' && b > a) [a, b] = [b, a];
     if (op === '÷') { a = a * b; }
     const ans = op === '+' ? a + b : op === '-' ? a - b : op === '×' ? a * b : a / b;

@@ -23,7 +23,7 @@ export function Home({ onOpen, onParent }: { onOpen: (id: string) => void; onPar
     <div className="screen">
       <div className="top">
         <div className="hero"><h1>Pipalo</h1></div>
-        <button className="pill" onClick={() => (pin || !childLock ? setGate(true) : onParent())} aria-label="Parent area">🔒 Parents</button>
+        <button className="pill" onClick={() => (childLock ? setGate(true) : onParent())} aria-label="Parent area">🔒 Parents</button>
       </div>
       {ORDER.map(g => {
         const items = rank(visible.filter(a => a.group === g));

@@ -50,7 +50,11 @@ export function GlyphBoard(p: Props) {
 
 export function KanaSounds(p: Props) {
   const pool = [...hiragana, ...katakana];
-  const next = () => { const t = rand(pool); return { t, opts: shuffle([t, ...shuffle(pool.filter(x => x.g !== t.g)).slice(0, 2)]) }; };
+  const next = () => {
+    const t = rand(pool);
+    const same = hiragana.includes(t) ? hiragana : katakana;
+    return { t, opts: shuffle([t, ...shuffle(same.filter(x => x.g !== t.g)).slice(0, 2)]) };
+  };
   const [q, setQ] = useState(next);
   const [wob, setWob] = useState('');
   const ask = () => speak(q.t.g, 'ja', 0.7);
