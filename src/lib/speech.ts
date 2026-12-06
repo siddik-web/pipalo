@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core';
+import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { LANG_TTS, Lang } from '../data/content';
 
 let voices: SpeechSynthesisVoice[] = [];
@@ -8,6 +10,10 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
 }
 
 export function speak(text: string, lang: Lang = 'en', rate = 0.85) {
+  if (Capacitor.isNativePlatform()) {
+    TextToSpeech.stop().catch(() => {}).then(() => TextToSpeech.speak({ text, lang: LANG_TTS[lang], rate, pitch: 1.1, volume: 1, category: 'ambient' })).catch(() => {});
+    return;
+  }
   if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);

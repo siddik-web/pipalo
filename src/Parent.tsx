@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { useStore, Age } from './store';
 import { ACTIVITIES } from './data/registry';
 import { LANG_NAME, Lang } from './data/content';
+import { saveFile } from './lib/files';
+import { hashPin, newSalt } from './lib/pin';
 
 export function PinPad({ mode, onDone, onCancel }: { mode: 'set' | 'verify'; onDone: () => void; onCancel: () => void }) {
-  const { pin, set } = useStore();
+  const { pin, salt, set } = useStore();
   const [v, setV] = useState('');
   const [first, setFirst] = useState('');
   const [err, setErr] = useState('');
@@ -13,11 +15,12 @@ export function PinPad({ mode, onDone, onCancel }: { mode: 'set' | 'verify'; onD
     const n = (v + d).slice(0, 4);
     setV(n);
     if (n.length < 4) return;
-    setTimeout(() => {
+    setTimeout(async () => {
       if (mode === 'verify') {
-        if (n === pin) onDone(); else { setErr('Try again'); setV(''); }
+        const ok = pin.length === 4 ? n === pin : (await hashPin(n, salt)) === pin;
+        if (ok) onDone(); else { setErr('Try again'); setV(''); }
       } else if (!first) { setFirst(n); setV(''); }
-      else if (n === first) { set({ pin: n }); onDone(); }
+      else if (n === first) { const s = newSalt(); set({ pin: await hashPin(n, s), salt: s }); onDone(); }
       else { setErr('PINs did not match'); setFirst(''); setV(''); }
     }, 120);
   };
@@ -45,10 +48,7 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
 
   const exportData = () => {
     const blob = new Blob([JSON.stringify({ progress: s.progress, profiles: s.profiles }, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'pipalo-backup.json';
-    a.click();
+    saveFile('pipalo-backup.json', blob).catch(() => {});
   };
   const importData = (f?: File) => f?.text().then(t => s.restore(t));
 
@@ -110,7 +110,7 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
           <input type="checkbox" checked={s.childLock} onChange={e => s.set({ childLock: e.target.checked })} /></label>
         <label className="sw"><span>Left-hand tracing mode</span>
           <input type="checkbox" checked={s.leftHand} onChange={e => s.set({ leftHand: e.target.checked })} /></label>
-        <div className="sw"><span>Change PIN</span><button className="pill" onClick={() => s.set({ pin: '' })}>Reset PIN</button></div>
+        <div className="sw"><span>Change PIN</span><button className="pill" onClick={() => s.set({ pin: '', salt: '' })}>Reset PIN</button></div>
       </div>
 
       <div className="panel">

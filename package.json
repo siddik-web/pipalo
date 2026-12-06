@@ -10,6 +10,9 @@
     "cap:sync": "npx cap sync"
   },
   "dependencies": {
+    "@capacitor-community/text-to-speech": "^5.1.0",
+    "@capacitor/filesystem": "^6.0.4",
+    "@capacitor/share": "^6.0.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "zustand": "^4.5.5"

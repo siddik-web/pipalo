@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Frame, Props } from './Frame';
 import { COLORS } from '../data/content';
 import { speak, tone, yay } from '../lib/speech';
+import { saveFile, canvasBlob } from '../lib/files';
 
 type Brush = 'round' | 'thick' | 'thin' | 'marker' | 'spray' | 'eraser';
 const BRUSHES: { id: Brush; label: string }[] = [
@@ -43,7 +44,7 @@ export function Coloring(p: Props) {
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
   };
   const last = useRef({ x: 0, y: 0 });
-  const save = () => { const a = document.createElement('a'); a.href = cv.current!.toDataURL('image/png'); a.download = 'my-art.png'; a.click(); yay(); };
+  const save = async () => { try { await saveFile('my-art.png', await canvasBlob(cv.current!)); yay(); } catch { /* cancelled */ } };
 
   return (
     <Frame {...p}>

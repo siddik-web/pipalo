@@ -11,6 +11,7 @@ interface S {
   langs: Lang[];
   disabled: string[];
   pin: string;
+  salt: string;
   limitMin: number;
   profiles: Profile[];
   activeProfile: string;
@@ -35,6 +36,7 @@ export const useStore = create<S>()(
       langs: ['en', 'bn', 'ja'],
       disabled: [],
       pin: '',
+      salt: '',
       limitMin: 60,
       profiles: [{ id: 'p1', name: '' }],
       activeProfile: 'p1',
