@@ -3,6 +3,8 @@
 Gentle, ad-free learning games for ages 2–8 in **English, Bangla and Japanese**.
 A React + TypeScript PWA, wrapped for Android and iOS with Capacitor.
 
+**Live:** <https://siddik-web.github.io/pipalo/>. Open it on a phone and use *Add to Home Screen* to install it like an app.
+
 ## What's inside
 
 | Area | Activities |
@@ -24,26 +26,66 @@ Correct answers earn ⭐ stars with a little confetti celebration, and each chil
 - Up to four child profiles, with backup and restore
 - No ads, no accounts, no tracking. Everything stays on the device.
 
+## Voices
+
+Spoken words use recorded **ElevenLabs** voices where a clip exists, and the device's own text-to-speech everywhere else.
+
+- Parents pick the voice, **Jessica** or **Laura**, in the parent area. The choice applies to English and Bangla.
+- Clips live in `public/audio/<voice>/<name>.mp3`. `public/audio/manifest.json` maps each spoken text (for example `"A. A for Apple"`, `"42"` or `"অ-তে অজগর"`) to a clip for each voice.
+- `speak()` in `src/lib/speech.ts` looks the text up in the manifest and plays the clip. If there is no clip, or playback fails, it falls back to the device voice. Nothing breaks when a clip is missing.
+- A short cheer is played after correct answers (`sayCheer()`), unless something is already being said.
+
+| Covered by clips | Still on the device voice |
+| --- | --- |
+| English letters, colors, shapes, animals, first words, numbers 1–100, stories and rhymes | English numbers 101–1000 |
+| Bangla vowels, consonants and numbers 1–100 | Bangla numbers 101–1000, vowel signs |
+| | Japanese (all of it) |
+
+The Bangla letter clips have not been reviewed by a native speaker yet, so some may need regenerating.
+
+### Making or changing clips
+
+Clips were made with the `eleven_v4` model at 64 kbps mp3. To make more:
+
+1. Create an ElevenLabs API key and put it in a local `.env` as `ELEVENLABS_API_KEY=...`. `.env` is gitignored. Never put the key in source or in anything that runs in the browser.
+2. Generate the audio for the text you want to say (pre-made voices work on the free plan; the free plan has a monthly character quota, and Bangla needs `language_code: "bn"`).
+3. Save it as `public/audio/<voice>/<name>.mp3` and add the exact text spoken by the app, mapped to `<name>`, under that voice in `public/audio/manifest.json`.
+
+The app never calls ElevenLabs at runtime, so no key is shipped with it.
+
 ## Development
+
+Requires Node 22 and npm.
 
 ```sh
 npm install
 npm run dev          # local dev server
 npm run typecheck    # TypeScript only
 npm run build        # typecheck + production build into dist/
+npm run preview      # serve the production build locally
 ```
 
 ### Mobile
 
 ```sh
-npx cap add android   # or: npx cap add ios
-npm run build && npm run cap:sync
+npm run build && npm run cap:sync   # copy the web build into the native projects
+npx cap open android                # or: npx cap open ios
 ```
 
-### Deployment
+Android and iOS projects are already in `android/` and `ios/`. The app id is `app.pipalo.kids`. If you start from a fresh clone and a platform folder is missing, run `npx cap add android` (or `ios`) first. The audio clips are bundled into the native apps, so voices work offline there.
 
-Pushes to `main` build the PWA and publish it to GitHub Pages (`.github/workflows/pages.yml`).
-Pull requests run a typecheck and build (`.github/workflows/ci.yml`).
+### Deployment (GitHub Pages)
+
+The PWA is published at <https://siddik-web.github.io/pipalo/>.
+
+- Every push to `main` runs `.github/workflows/pages.yml`: it builds with `BASE_PATH=/pipalo/`, copies `index.html` to `404.html` so deep links work, and deploys to Pages.
+- Pull requests and non-`main` branches run `.github/workflows/ci.yml` (typecheck and build).
+- One-time setup in the repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+- You can also deploy by hand from the **Actions** tab with *Deploy PWA → Run workflow*. If a deploy fails with "No artifacts named github-pages were found", it is usually a temporary GitHub problem: re-run the job.
+- To test the Pages build locally: `BASE_PATH=/pipalo/ npm run build && npm run preview`.
+- If you fork or rename the repo, change `BASE_PATH` in `pages.yml` to `/<repo-name>/`. For a custom domain or a root deploy, leave `BASE_PATH` unset.
+
+The web version caches the app for offline use, but the audio clips are loaded on demand, so a voice clip needs a connection the first time it plays. Without one, the device voice is used.
 
 ## Project layout
 
@@ -52,6 +94,7 @@ src/
   activities/   one file per family of activities, all wrapped by Frame
   data/         content (letters, words, colors) and the activity registry
   lib/          speech + sound, confetti/rewards (fx), PIN hashing, file saving
+public/audio/   voice clips per voice, plus manifest.json
   store.ts      persisted settings, profiles, progress and stars (zustand)
 ```
 
