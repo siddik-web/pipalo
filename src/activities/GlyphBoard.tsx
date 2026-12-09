@@ -4,6 +4,7 @@ import { Glyph, Lang, enUpper, enLower, bnVowels, bnConsonants, bnSigns, hiragan
 import { speak, wobbleSound, preloadSpeech } from '../lib/speech';
 import { cheer } from '../lib/fx';
 import { Reel } from './Reel';
+import { useStore } from '../store';
 
 const PHONICS = 'ah buh kuh duh eh fuh guh huh ih juh kuh luh muh nuh oh puh kwuh ruh sss tuh uh vuh wuh ks yuh zzz'.split(' ');
 
@@ -24,14 +25,16 @@ const CFG: Record<string, Cfg> = {
 };
 
 export function GlyphBoard(p: Props) {
+  const toddler = useStore(s => s.age === '2-3');
   const cfg = CFG[p.activity.id];
+  const sets = toddler ? cfg.sets.slice(0, 1) : cfg.sets; // toddlers: capitals only, no ABC/abc switch
   const [si, setSi] = useState(0);
-  const items = cfg.sets[si].items;
+  const items = sets[si].items;
   useEffect(() => { preloadSpeech(items.map(g => g.say)); }, [items]);
   const say = (i: number) => speak(items[i].say, cfg.lang);
   return (
     <Reel {...p} count={items.length} resetKey={si} onActive={say} onTap={say}
-      chips={cfg.sets.length > 1 ? cfg.sets.map((s, i) => <button key={s.label} className={'pill' + (i === si ? ' on' : '')} onClick={() => setSi(i)}>{s.label}</button>) : undefined}
+      chips={sets.length > 1 ? sets.map((s, i) => <button key={s.label} className={'pill' + (i === si ? ' on' : '')} onClick={() => setSi(i)}>{s.label}</button>) : undefined}
       render={i => { const g = items[i]; return <>
         <div className="g">{g.g}</div>
         {g.emoji && <div className="em">{g.emoji}</div>}

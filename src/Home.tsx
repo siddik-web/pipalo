@@ -3,6 +3,7 @@ import { useStore } from './store';
 import { ACTIVITIES, GROUP_LABEL, Group, GROUP_LANG, isFree } from './data/registry';
 import { Paywall } from './Paywall';
 import { PinPad } from './Parent';
+import { ToddlerHome } from './ToddlerHome';
 
 const greeting = () => {
   const h = new Date().getHours();
@@ -17,6 +18,8 @@ export function Home({ onOpen, onParent }: { onOpen: (id: string) => void; onPar
   const myStars = stars[activeProfile] ?? 0;
   const [gate, setGate] = useState(false);
   const [paywall, setPaywall] = useState(false);
+
+  if (age === '2-3') return <ToddlerHome onOpen={onOpen} onParent={onParent} />;
 
   const visible = ACTIVITIES.filter(a => {
     if (disabled.includes(a.id)) return false;

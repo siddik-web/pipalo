@@ -135,3 +135,20 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
 .scene ~ .big { border-radius:36px; }
 .tile { position:relative; }
 .lockbadge { position:absolute; top:8px; right:10px; font-size:1.1rem; background:rgba(255,255,255,.85); border-radius:999px; padding:2px 6px; }
+
+/* Toddler home (age 2-3): picture-only, no scrolling, hard-to-hit parent button */
+.toddler { display:flex; flex-direction:column; align-items:center; gap:12px; height:100dvh; overflow:hidden; }
+.toddler .mascot { font-size:3rem; line-height:1; }
+.tgrid { flex:1; width:100%; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(3,1fr); gap:16px; min-height:0; }
+.ttile { min-height:0; padding:0; }
+.ttile .em { font-size:5rem; }
+.thold { position:fixed; right:10px; bottom:calc(env(safe-area-inset-bottom) + 10px); width:44px; height:44px; border-radius:50%; background:transparent; opacity:.25; font-size:1.2rem; }
+
+/* Toddler-safe activities (age 2-3): huge back button, no counters/chips/text hints, one big "next" arrow */
+[data-toddler] .back { width:88px; height:88px; font-size:2.4rem; }
+[data-toddler] .reelcount, [data-toddler] .reelchips, [data-toddler] .swipehint span { display:none; }
+[data-toddler] .reelnav { top:auto; bottom:calc(env(safe-area-inset-bottom) + 24px); transform:none; }
+[data-toddler] .reelnav .pill:first-child { display:none; }
+[data-toddler] .reelnav .pill { width:92px; height:92px; font-size:2.2rem; }
+[data-toddler] .reelhint { font-size:1.6rem; padding:8px 18px; }
+[data-toddler] .swipehint { bottom:calc(env(safe-area-inset-bottom) + 150px); }

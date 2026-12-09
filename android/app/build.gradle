@@ -14,7 +14,7 @@ android {
         applicationId "app.pipalo.kids"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode (System.getenv("PIPALO_VERSION_CODE") ?: "2").toInteger()
+        versionCode Integer.parseInt(System.getenv("PIPALO_VERSION_CODE") ?: "2")
         versionName "1.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
