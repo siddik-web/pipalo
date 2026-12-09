@@ -53,7 +53,6 @@ function playClip(slug: string, onFail?: () => void) {
 }
 
 export function speak(text: string, lang: Lang = 'en', rate = 0.85) {
-  if (lang !== 'en') { nativeSpeak(text, lang, rate); return; }
   manifestReady.then(() => {
     const slug = manifest[useStore.getState().voice]?.[text];
     if (slug) playClip(slug, () => nativeSpeak(text, lang, rate));

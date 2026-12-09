@@ -83,7 +83,7 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
       </div>
 
       <div className="panel">
-        <h3>English voice</h3>
+        <h3>Voice (English and Bengali)</h3>
         <div className="row">
           {(['jessica', 'laura'] as const).map(v => (
             <button key={v} className={'pill' + (s.voice === v ? ' on' : '')}
