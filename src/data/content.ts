@@ -25,10 +25,15 @@ const bnWords: Record<string, [string, string, boolean?]> = {
   'স': ['সাপ', '🐍'], 'হ': ['হাতি', '🐘'], 'ড়': ['বাড়ি', '🏡', true], 'ঢ়': ['আষাঢ়', '🌧️', true], 'য়': ['ময়ূর', '🦚', true],
   'ৎ': ['উৎসব', '🎉', true], 'ং': ['বাংলা', '🇧🇩', true], 'ঃ': ['দুঃখ', '😢', true], 'ঁ': ['চাঁদ', '🌙', true]
 };
+const bnPrefix: Record<string, string> = {
+  'ই': 'হ্রস্ব ', 'ঈ': 'দীর্ঘ ', 'উ': 'হ্রস্ব ', 'ঊ': 'দীর্ঘ ',
+  'ন': 'দন্ত্য ', 'ণ': 'মূর্ধন্য ', 'শ': 'তালব্য ', 'ষ': 'মূর্ধন্য ', 'স': 'দন্ত্য ', 'য': 'অন্তঃস্থ ',
+  'ৎ': 'খণ্ড ', 'ং': 'অনুস্বার ', 'ঃ': 'বিসর্গ ', 'ঁ': 'চন্দ্রবিন্দু '
+};
 const bnGlyph = (g: string): Glyph => {
   const w = bnWords[g];
   if (!w) return { g, say: g };
-  return { g, say: w[2] ? `${g}, যেমন ${w[0]}` : `${g}-তে ${w[0]}`, hint: w[0], emoji: w[1] || undefined };
+  return { g, say: `${bnPrefix[g] ?? ''}${g}${w[2] ? `, যেমন ${w[0]}` : `-তে ${w[0]}`}`, hint: w[0], emoji: w[1] || undefined };
 };
 export const bnVowels: Glyph[] = 'অ আ ই ঈ উ ঊ ঋ এ ঐ ও ঔ'.split(' ').map(bnGlyph);
 export const bnConsonants: Glyph[] = 'ক খ গ ঘ ঙ চ ছ জ ঝ ঞ ট ঠ ড ঢ ণ ত থ দ ধ ন প ফ ব ভ ম য র ল শ ষ স হ ড় ঢ় য় ৎ ং ঃ ঁ'.split(' ').map(bnGlyph);
