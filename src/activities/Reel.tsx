@@ -27,6 +27,7 @@ interface ReelProps extends Props {
  */
 export function Reel({ activity, onBack, count, render, onActive, onTap, resetKey, chips, counter }: ReelProps) {
   const bump = useStore(s => s.bump);
+  const toddler = useStore(s => s.age === '2-3');
   const box = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [tapped, setTapped] = useState(-1);
@@ -84,7 +85,7 @@ export function Reel({ activity, onBack, count, render, onActive, onTap, resetKe
             {Math.abs(i - active) <= 2 && (
               <button className={'reelcard' + (tapped === i ? ' wobble' : '')} onClick={() => tap(i)} aria-label="Tap to hear">
                 {render(i)}
-                <span className="reelhint">🔊 Tap to hear</span>
+                <span className="reelhint">{toddler ? '🔊' : '🔊 Tap to hear'}</span>
               </button>
             )}
           </div>

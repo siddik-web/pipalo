@@ -10,7 +10,7 @@ type Route = { name: 'home' } | { name: 'activity'; id: string } | { name: 'pare
 
 export function App() {
   const [route, setRoute] = useState<Route>({ name: 'home' });
-  const { usage, limitMin, tick, resetUsage, pin, plus } = useStore();
+  const { usage, limitMin, tick, resetUsage, pin, plus, age } = useStore();
   const [unlock, setUnlock] = useState(false);
   const overLimit = usage.sec >= limitMin * 60;
 
@@ -39,7 +39,7 @@ export function App() {
   if (route.name === 'activity' && (plus || isFree(route.id))) {
     const act = ACTIVITIES.find(a => a.id === route.id)!;
     const View = RENDERERS[act.id];
-    return <View activity={act} onBack={() => setRoute({ name: 'home' })} />;
+    return <div data-toddler={age === '2-3' ? '' : undefined}><View activity={act} onBack={() => setRoute({ name: 'home' })} /></div>;
   }
   return <Home onOpen={id => setRoute({ name: 'activity', id })} onParent={() => setRoute({ name: 'parent' })} />;
 }

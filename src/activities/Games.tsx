@@ -17,7 +17,7 @@ export function ColorTap(p: Props) {
         <button className="pill" aria-label="Listen" onClick={() => speak(q.t.name)}>🔊</button></div>
       <div className="row">
         {q.opts.map(o => (
-          <button key={o.hex} className={'swatch' + (wob === o.hex ? ' wobble' : '')} style={{ background: o.hex, width: 110, height: 110 }}
+          <button key={o.hex} className={'swatch' + (wob === o.hex ? ' wobble' : '')} style={{ background: o.hex, width: 'min(40vw,170px)', height: 'min(40vw,170px)' }}
             onClick={() => { if (o === q.t) { cheer(); setQ(mk()); } else { wobbleSound(); setWob(o.hex); setTimeout(() => setWob(''), 400); } }} />
         ))}
       </div>
@@ -27,6 +27,7 @@ export function ColorTap(p: Props) {
 
 interface B { id: number; x: number; size: number; dur: number; label: string; c: string }
 export function BubblePop(p: Props) {
+  const toddler = useStore(s => s.age === '2-3');
   const [bs, setBs] = useState<B[]>([]);
   const [score, setScore] = useState(0);
   const id = useRef(0);
@@ -35,12 +36,12 @@ export function BubblePop(p: Props) {
     const t = setInterval(() => {
       const n = ++id.current;
       const label = Math.random() < 0.5 ? rand(enUpper).g : String(1 + Math.floor(Math.random() * 10));
-      const b: B = { id: n, x: 5 + Math.random() * 80, size: 70 + Math.random() * 50, dur: 6 + Math.random() * 4, label, c: rand(COLORS).hex };
+      const b: B = { id: n, x: 5 + Math.random() * 80, size: toddler ? 120 + Math.random() * 50 : 70 + Math.random() * 50, dur: toddler ? 10 + Math.random() * 4 : 6 + Math.random() * 4, label, c: rand(COLORS).hex };
       setBs(x => [...x.slice(-12), b]);
       timers.current.push(window.setTimeout(() => setBs(x => x.filter(y => y.id !== n)), b.dur * 1000));
-    }, 900);
+    }, toddler ? 1400 : 900);
     return () => { clearInterval(t); timers.current.forEach(clearTimeout); };
-  }, []);
+  }, [toddler]);
   const popIt = (b: B) => {
     pop(); speak(b.label, 'en', 1);
     setBs(x => x.filter(y => y.id !== b.id));
