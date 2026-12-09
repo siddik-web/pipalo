@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useStore, Age } from './store';
-import { ACTIVITIES } from './data/registry';
+import { ACTIVITIES, isFree } from './data/registry';
+import { Paywall } from './Paywall';
 import { LANG_NAME, Lang } from './data/content';
 import { saveFile } from './lib/files';
 import { hashPin, newSalt } from './lib/pin';
@@ -44,6 +45,7 @@ export function PinPad({ mode, onDone, onCancel }: { mode: 'set' | 'verify'; onD
 export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () => void }) {
   const s = useStore();
   const [name, setName] = useState('');
+  const [paywall, setPaywall] = useState(false);
   const mine = s.progress[s.activeProfile] ?? {};
   const mins = Math.floor(s.usage.sec / 60);
 
@@ -65,6 +67,13 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
       </div>
 
       <div className="panel">
+        <h3>Pipalo Plus</h3>
+        {s.plus
+          ? <div className="sub">Unlocked. Thank you for supporting Pipalo! 💛</div>
+          : <div className="sw"><span>Unlock everything with one payment</span><button className="pill on" onClick={() => setPaywall(true)}>See Plus</button></div>}
+      </div>
+
+      <div className="panel">
         <h3>Age group</h3>
         <div className="row">
           {(['2-3', '4-5', '6-8'] as Age[]).map(a => (
@@ -76,7 +85,7 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
       <div className="panel">
         <h3>Languages</h3>
         <div className="row">
-          {(['en', 'bn', 'ja'] as Lang[]).map(l => (
+          {(['en', 'bn', 'ja', 'ko'] as Lang[]).map(l => (
             <button key={l} className={'pill' + (s.langs.includes(l) ? ' on' : '')} onClick={() => s.toggleLang(l)}>{LANG_NAME[l]}</button>
           ))}
         </div>
@@ -107,7 +116,8 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
             <button key={p.id} className={'pill' + (s.activeProfile === p.id ? ' on' : '')} onClick={() => s.set({ activeProfile: p.id })}>{p.name || 'Child'}</button>
           ))}
         </div>
-        {s.profiles.length < 4 && (
+        {s.profiles.length >= (s.plus ? 4 : 1) && !s.plus && <div className="sw"><span>More profiles need Pipalo Plus</span><button className="pill" onClick={() => setPaywall(true)}>See Plus</button></div>}
+        {s.profiles.length < (s.plus ? 4 : 1) && (
           <div className="row" style={{ justifyContent: 'flex-start' }}>
             <input placeholder="Name (optional)" value={name} onChange={e => setName(e.target.value)} />
             <button className="pill" onClick={() => { s.addProfile(name); setName(''); }}>Add</button>
@@ -127,7 +137,7 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
       <div className="panel">
         <h3>Activities</h3>
         {ACTIVITIES.map(a => (
-          <label key={a.id} className="sw"><span>{a.emoji} {a.title.en}</span>
+          <label key={a.id} className="sw"><span>{a.emoji} {a.title.en}{!s.plus && !isFree(a.id) ? ' 🔒' : ''}</span>
             <input type="checkbox" checked={!s.disabled.includes(a.id)} onChange={() => s.toggleActivity(a.id)} /></label>
         ))}
       </div>
@@ -143,6 +153,7 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
           <label className="pill">Restore<input type="file" accept="application/json" hidden onChange={e => importData(e.target.files?.[0])} /></label>
         </div>
       </div>
+      {paywall && <Paywall onClose={() => setPaywall(false)} />}
     </div>
   );
 }

@@ -1,11 +1,11 @@
 import { Age } from '../store';
 
-export type Group = 'letters' | 'numbers' | 'bn' | 'ja' | 'art' | 'play';
+export type Group = 'letters' | 'numbers' | 'bn' | 'ja' | 'ko' | 'art' | 'play';
 export interface Activity {
   id: string;
   group: Group;
   emoji: string;
-  title: { en: string; bn: string; ja: string };
+  title: { en: string; bn: string; ja: string; ko?: string };
   ages: Age[];
   color: string;
 }
@@ -33,6 +33,10 @@ export const ACTIVITIES: Activity[] = [
   a('kana-sounds', 'ja', '🎧', 'Kana Sounds', 'কানা ধ্বনি', 'かなのおと', '#4DD0E1'),
   a('ja-numbers', 'ja', '一', 'Japanese Numbers', 'জাপানি সংখ্যা', 'にほんごのかず', '#64B5F6'),
   a('kanji', 'ja', '山', 'First Kanji', 'প্রথম কাঞ্জি', 'かんじ', '#9575CD', ['6-8']),
+  { id: 'ko-vowels', group: 'ko', emoji: 'ㅏ', title: { en: 'Korean Vowels', bn: 'কোরিয়ান স্বরবর্ণ', ja: 'かんこくごぼいん', ko: '모음' }, ages: A, color: '#F06292' },
+  { id: 'ko-consonants', group: 'ko', emoji: 'ㄱ', title: { en: 'Korean Consonants', bn: 'কোরিয়ান ব্যঞ্জনবর্ণ', ja: 'かんこくごしいん', ko: '자음' }, ages: A, color: '#FF8A65' },
+  { id: 'ko-syllables', group: 'ko', emoji: '가', title: { en: 'First Syllables', bn: 'প্রথম অক্ষর', ja: 'はじめてのおん', ko: '가나다' }, ages: A, color: '#FFB74D' },
+  { id: 'ko-numbers', group: 'ko', emoji: '일', title: { en: 'Korean Numbers', bn: 'কোরিয়ান সংখ্যা', ja: 'かんこくごのかず', ko: '숫자' }, ages: A, color: '#4FC3F7' },
   a('coloring', 'art', '🎨', 'Coloring', 'রং করা', 'ぬりえ', '#F48FB1'),
   a('storybooks', 'art', '📚', 'Storybooks', 'গল্পের বই', 'えほん', '#CE93D8'),
   a('rhymes', 'art', '🎵', 'Rhymes & Songs', 'ছড়া ও গান', 'うた', '#FFCC80'),
@@ -44,7 +48,11 @@ export const ACTIVITIES: Activity[] = [
   a('bubble-pop', 'play', '🫧', 'Bubble Pop', 'বুদবুদ ফোটাও', 'シャボンだま', '#81D4FA')
 ];
 
+/** Free forever. Everything else needs the one-time Pipalo Plus unlock. */
+export const FREE_IDS = ['alphabet', 'numbers', 'shapes', 'first-words', 'coloring', 'memory', 'color-tap', 'bubble-pop', 'animal-sounds'];
+export const isFree = (id: string) => FREE_IDS.includes(id);
+
 export const GROUP_LABEL: Record<Group, string> = {
-  letters: 'Letters & Words', numbers: 'Numbers & Thinking', bn: 'বাংলা', ja: '日本語', art: 'Art, Stories & Music', play: 'Play & Memory'
+  letters: 'Letters & Words', numbers: 'Numbers & Thinking', bn: 'বাংলা', ja: '日本語', ko: '한국어', art: 'Art, Stories & Music', play: 'Play & Memory'
 };
-export const GROUP_LANG: Partial<Record<Group, 'bn' | 'ja'>> = { bn: 'bn', ja: 'ja' };
+export const GROUP_LANG: Partial<Record<Group, 'bn' | 'ja' | 'ko'>> = { bn: 'bn', ja: 'ja', ko: 'ko' };

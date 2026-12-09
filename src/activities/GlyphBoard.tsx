@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Frame, Props, rand, shuffle } from './Frame';
-import { Glyph, Lang, enUpper, enLower, bnVowels, bnConsonants, bnSigns, hiragana, katakana, kanji } from '../data/content';
+import { Glyph, Lang, enUpper, enLower, bnVowels, bnConsonants, bnSigns, hiragana, katakana, kanji, koVowels, koConsonants, koSyllables } from '../data/content';
 import { speak, wobbleSound, preloadSpeech } from '../lib/speech';
 import { cheer } from '../lib/fx';
 import { Reel } from './Reel';
@@ -17,7 +17,10 @@ const CFG: Record<string, Cfg> = {
   'bn-signs': { lang: 'bn', sets: [{ label: 'কার', items: bnSigns }] },
   hiragana: { lang: 'ja', sets: [{ label: 'ひらがな', items: hiragana }] },
   katakana: { lang: 'ja', sets: [{ label: 'カタカナ', items: katakana }] },
-  kanji: { lang: 'ja', sets: [{ label: '漢字', items: kanji }] }
+  kanji: { lang: 'ja', sets: [{ label: '漢字', items: kanji }] },
+  'ko-vowels': { lang: 'ko', sets: [{ label: '모음', items: koVowels }] },
+  'ko-consonants': { lang: 'ko', sets: [{ label: '자음', items: koConsonants }] },
+  'ko-syllables': { lang: 'ko', sets: [{ label: '가나다', items: koSyllables }] }
 };
 
 export function GlyphBoard(p: Props) {

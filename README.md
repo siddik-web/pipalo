@@ -13,6 +13,7 @@ A React + TypeScript PWA, wrapped for Android and iOS with Capacitor.
 | Numbers & thinking | Numbers, basic math, shapes |
 | বাংলা | Vowels, consonants, numbers, tracing, vowel signs |
 | 日本語 | Hiragana, katakana, kana sounds, numbers, first kanji |
+| 한국어 | Vowels, consonants, first syllables, numbers (Plus) |
 | Art & music | Coloring, storybooks, rhymes, piano |
 | Play | Memory, jigsaw, animal sounds, color tap, bubble pop |
 
@@ -28,6 +29,16 @@ Correct answers earn ⭐ stars with a little confetti celebration, and each chil
 - Up to four child profiles, with backup and restore
 - No ads, no accounts, no tracking. Everything stays on the device.
 
+## Pipalo Plus (one-time unlock)
+
+Free forever: alphabet, numbers, shapes, first words, coloring, memory, color tap, bubble pop, animal sounds and one child profile. **Pipalo Plus** is a single non-consumable purchase (no subscription, no ads) that unlocks everything else: Bangla, Japanese, Korean, storybooks, rhymes, piano, tracing, basic math, letter sounds, jigsaw and up to four profiles.
+
+- Free vs Plus is defined by `FREE_IDS` in `src/data/registry.ts`.
+- Purchases use `cordova-plugin-purchase` (`src/lib/purchases.ts`). Product id: `app.pipalo.kids.plus`. Create it as an **In-app product** in Google Play Console and a **Non-Consumable** in App Store Connect (price about $4.99), then run `npm run build && npm run cap:sync`. On iOS, also enable the *In-App Purchase* capability in Xcode.
+- Every purchase screen sits behind a parent gate (a multiplication question), and the app restores ownership from the store on launch. A *Restore purchase* button is on the paywall.
+- The PWA cannot take payment; it shows locked tiles and points to the apps. In `npm run dev`, a "Dev: unlock" button lets you test the Plus experience.
+- For the store listings (Families / Kids Category), declare in-app purchases; the app still has no ads or tracking.
+
 ## Voices
 
 Spoken words use recorded **ElevenLabs** voices where a clip exists, and the device's own text-to-speech everywhere else.
@@ -41,7 +52,7 @@ Spoken words use recorded **ElevenLabs** voices where a clip exists, and the dev
 | --- | --- |
 | English letters, colors, shapes, animals, first words, numbers 1–100, stories and rhymes | English numbers 101–1000 |
 | Bangla vowels, consonants and numbers 1–100 | Bangla numbers 101–1000, vowel signs |
-| | Japanese (all of it) |
+| | Japanese and Korean (all of it) |
 
 The Bangla letter clips have not been reviewed by a native speaker yet, so some may need regenerating.
 
@@ -75,6 +86,16 @@ npx cap open android                # or: npx cap open ios
 ```
 
 Android and iOS projects are already in `android/` and `ios/`. The app id is `app.pipalo.kids`. If you start from a fresh clone and a platform folder is missing, run `npx cap add android` (or `ios`) first. The audio clips are bundled into the native apps, so voices work offline there.
+
+### Android release (Google Play)
+
+The Android project is Kotlin-based (`MainActivity.kt`), targets API 35 and builds a signed **app bundle (.aab)** for Play Console. App id `app.pipalo.kids`.
+
+1. Create an upload key once: `keytool -genkeypair -v -keystore pipalo-upload.jks -alias pipalo -keyalg RSA -keysize 2048 -validity 10000`. Keep it and its passwords safe; never commit it.
+2. **Local build** (needs JDK 17 and the Android SDK): copy `android/keystore.properties.example` to `android/keystore.properties`, fill it in, then `npm run build && npx cap sync android && cd android && ./gradlew bundleRelease`. The file is `android/app/build/outputs/bundle/release/app-release.aab`.
+3. **CI build**: add repo secrets `PIPALO_KEYSTORE_BASE64` (`base64 -w0 pipalo-upload.jks`), `PIPALO_KEYSTORE_PASSWORD`, `PIPALO_KEY_ALIAS`, `PIPALO_KEY_PASSWORD`, then run *Android release (AAB)* from the Actions tab and download the artifact.
+4. Raise `versionCode` on every upload (set by the `version_code` input in CI, or `PIPALO_VERSION_CODE` locally).
+5. In Play Console: create the app, enrol in Play App Signing, upload the .aab, add the `app.pipalo.kids.plus` in-app product, complete the Families/Kids declarations and data safety form (no data collected), then test via internal testing with a licence tester.
 
 ### Deployment (GitHub Pages)
 

@@ -38,6 +38,7 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="com.android.vending.BILLING" />
     <queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />

@@ -19,6 +19,7 @@ interface S {
   childLock: boolean;
   leftHand: boolean;
   voice: Voice;
+  plus: boolean;
   usage: { date: string; sec: number };
   progress: Record<string, Record<string, number>>;
   stars: Record<string, number>;
@@ -37,7 +38,7 @@ export const useStore = create<S>()(
   persist(
     (set, get) => ({
       age: '4-5',
-      langs: ['en', 'bn', 'ja'],
+      langs: ['en', 'bn', 'ja', 'ko'],
       disabled: [],
       pin: '',
       salt: '',
@@ -47,6 +48,7 @@ export const useStore = create<S>()(
       childLock: true,
       leftHand: false,
       voice: 'jessica',
+      plus: false,
       usage: { date: today(), sec: 0 },
       progress: {},
       stars: {},
@@ -62,7 +64,7 @@ export const useStore = create<S>()(
       },
       addProfile: name => {
         const ps = get().profiles;
-        if (ps.length >= 4) return;
+        if (ps.length >= (get().plus ? 4 : 1)) return;
         const id = 'p' + Date.now();
         set({ profiles: [...ps, { id, name }], activeProfile: id });
       },
@@ -90,6 +92,11 @@ export const useStore = create<S>()(
         } catch { return false; }
       }
     }),
-    { name: 'pipalo-v1' }
+    {
+      name: 'pipalo-v1',
+      version: 1,
+      // Existing installs saved langs before Korean existed: switch it on once.
+      migrate: (old: any, v) => (v < 1 && Array.isArray(old?.langs) && !old.langs.includes('ko') ? { ...old, langs: [...old.langs, 'ko'] } : old)
+    }
   )
 );
