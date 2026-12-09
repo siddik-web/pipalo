@@ -1,4 +1,11 @@
 apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+// Release signing: keystore.properties (local, gitignored) or PIPALO_* environment variables (CI).
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file('keystore.properties')
+if (keystoreFile.exists()) keystoreFile.withInputStream { keystoreProps.load(it) }
+def signing = { String k, String env -> keystoreProps.getProperty(k) ?: System.getenv(env) }
 
 android {
     namespace "app.pipalo.kids"
@@ -7,8 +14,8 @@ android {
         applicationId "app.pipalo.kids"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode (System.getenv("PIPALO_VERSION_CODE") ?: "2").toInteger()
+        versionName "1.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,9 +23,26 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    kotlinOptions { jvmTarget = '17' }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    signingConfigs {
+        release {
+            def path = signing('storeFile', 'PIPALO_KEYSTORE')
+            if (path) {
+                storeFile file(path)
+                storePassword signing('storePassword', 'PIPALO_KEYSTORE_PASSWORD')
+                keyAlias signing('keyAlias', 'PIPALO_KEY_ALIAS')
+                keyPassword signing('keyPassword', 'PIPALO_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
+            if (signing('storeFile', 'PIPALO_KEYSTORE')) signingConfig signingConfigs.release
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
