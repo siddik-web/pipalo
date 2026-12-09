@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Frame, Props, rand, shuffle } from './Frame';
 import { Glyph, Lang, enUpper, enLower, bnVowels, bnConsonants, bnSigns, hiragana, katakana, kanji } from '../data/content';
-import { speak, wobbleSound } from '../lib/speech';
+import { speak, wobbleSound, preloadSpeech } from '../lib/speech';
 import { cheer } from '../lib/fx';
 
 const PHONICS = 'ah buh kuh duh eh fuh guh huh ih juh kuh luh muh nuh oh puh kwuh ruh sss tuh uh vuh wuh ks yuh zzz'.split(' ');
@@ -24,14 +24,15 @@ export function GlyphBoard(p: Props) {
   const [si, setSi] = useState(0);
   const items = cfg.sets[si].items;
   const [cur, setCur] = useState<Glyph>(items[0]);
+  useEffect(() => { preloadSpeech(items.map(g => g.say)); }, [items]);
   const pick = (g: Glyph) => { setCur(g); speak(g.say, cfg.lang); };
   return (
     <Frame {...p}>
-      <div className="big pop" key={cur.g}>
+      <div className="big pop" key={cur.g} onClick={() => speak(cur.say, cfg.lang)}>
         <div className="g" style={{ color: p.activity.color }}>{cur.g}</div>
         {cur.emoji && <div style={{ fontSize: '3rem' }}>{cur.emoji}</div>}
         {cur.hint && <div className="h">{cur.hint}</div>}
-        <button className="pill" onClick={() => speak(cur.say, cfg.lang)}>🔊</button>
+        <button className="pill" aria-label="Listen" onClick={() => speak(cur.say, cfg.lang)}>🔊</button>
       </div>
       {cfg.sets.length > 1 && (
         <div className="row">

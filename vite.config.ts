@@ -20,7 +20,15 @@ export default defineConfig({
           { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }
         ]
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] }
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        runtimeCaching: [
+          // Voice clips: cache on first play, then serve from the device (instant, and works offline).
+          { urlPattern: ({ url }) => /\/audio\/.+\.mp3$/.test(url.pathname), handler: 'CacheFirst',
+            options: { cacheName: 'pipalo-voice', rangeRequests: true, cacheableResponse: { statuses: [0, 200] }, expiration: { maxEntries: 900, maxAgeSeconds: 60 * 60 * 24 * 90 } } },
+          { urlPattern: ({ url }) => /\/audio\/manifest\.json$/.test(url.pathname), handler: 'StaleWhileRevalidate', options: { cacheName: 'pipalo-voice-manifest' } }
+        ]
+      }
     })
   ]
 });

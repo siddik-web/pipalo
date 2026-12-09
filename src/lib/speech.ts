@@ -11,7 +11,8 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
 }
 
 function nativeSpeak(text: string, lang: Lang, rate: number) {
-  if (clip) { clip.pause(); clip = null; }
+  token++; // cancel any clip still loading
+  if (source) { try { source.stop(); } catch { /* already stopped */ } source = null; }
   if (Capacitor.isNativePlatform()) {
     TextToSpeech.stop().catch(() => {}).then(() => TextToSpeech.speak({ text, lang: LANG_TTS[lang], rate, pitch: 1.1, volume: 1, category: 'ambient' })).catch(() => {});
     return;
@@ -30,29 +31,73 @@ function nativeSpeak(text: string, lang: Lang, rate: number) {
 }
 
 // Pre-recorded ElevenLabs clips (public/audio/<voice>/<slug>.mp3), indexed by manifest.json.
+// Clips are fetched and decoded once into memory (Web Audio), so repeat taps start instantly with no network.
 // Anything without a clip, or any playback failure, falls back to the device voice.
 const audioBase = `${import.meta.env.BASE_URL}audio/`;
 let manifest: Record<string, Record<string, string>> = {};
 const manifestReady: Promise<void> = typeof fetch === 'undefined'
   ? Promise.resolve()
   : fetch(`${audioBase}manifest.json`).then(r => (r.ok ? r.json() : {})).then(m => { manifest = m; }).catch(() => {});
-let clip: HTMLAudioElement | null = null;
+
+let ctx: AudioContext | null = null;
+function audioCtx(): AudioContext | null {
+  try {
+    ctx = ctx ?? new (window.AudioContext || (window as any).webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {}); // iOS starts suspended until a touch
+    return ctx;
+  } catch { return null; }
+}
+if (typeof window !== 'undefined') {
+  const wake = () => { audioCtx(); };
+  window.addEventListener('pointerdown', wake, { once: true, capture: true });
+  window.addEventListener('touchend', wake, { once: true, capture: true });
+}
+
+const buffers = new Map<string, AudioBuffer>();
+const loading = new Map<string, Promise<AudioBuffer | null>>();
+function loadClip(url: string): Promise<AudioBuffer | null> {
+  const have = buffers.get(url);
+  if (have) return Promise.resolve(have);
+  let p = loading.get(url);
+  if (!p) {
+    p = fetch(url).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+      .then(data => new Promise<AudioBuffer>((res, rej) => { const c = audioCtx(); if (!c) rej(new Error('no audio')); else c.decodeAudioData(data, res, rej); }))
+      .then(buf => { buffers.set(url, buf); return buf; })
+      .catch(() => null)
+      .finally(() => loading.delete(url));
+    loading.set(url, p);
+  }
+  return p;
+}
+
+let source: AudioBufferSourceNode | null = null;
+let token = 0; // latest tap wins: a slow clip never plays after a newer tap
 
 function stopAll() {
-  if (clip) { clip.pause(); clip = null; }
+  token++;
+  if (source) { try { source.stop(); } catch { /* already stopped */ } source = null; }
   if (Capacitor.isNativePlatform()) TextToSpeech.stop().catch(() => {});
   else if ('speechSynthesis' in window) speechSynthesis.cancel();
 }
 
 function playClip(slug: string, onFail?: () => void) {
   stopAll();
-  const a = new Audio(`${audioBase}${useStore.getState().voice}/${slug}.mp3`);
-  clip = a;
-  a.onended = () => { if (clip === a) clip = null; };
-  a.play().catch(() => { if (clip === a) clip = null; onFail?.(); });
+  const my = token;
+  loadClip(`${audioBase}${useStore.getState().voice}/${slug}.mp3`).then(buf => {
+    if (my !== token) return;
+    const c = audioCtx();
+    if (!buf || !c) { onFail?.(); return; }
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    src.connect(c.destination);
+    src.onended = () => { if (source === src) source = null; };
+    source = src;
+    src.start();
+  });
 }
 
 export function speak(text: string, lang: Lang = 'en', rate = 0.85) {
+  audioCtx(); // resume inside the tap so iOS allows sound
   manifestReady.then(() => {
     const slug = manifest[useStore.getState().voice]?.[text];
     if (slug) playClip(slug, () => nativeSpeak(text, lang, rate));
@@ -60,30 +105,41 @@ export function speak(text: string, lang: Lang = 'en', rate = 0.85) {
   });
 }
 
+/** Download and decode clips in the background so the first tap is instant. Safe to call repeatedly. */
+export function preloadSpeech(texts: string[]) {
+  manifestReady.then(() => {
+    const voice = useStore.getState().voice;
+    const urls = texts.map(t => manifest[voice]?.[t]).filter((x): x is string => !!x).map(slug => `${audioBase}${voice}/${slug}.mp3`).filter(u => !buffers.has(u));
+    let i = 0;
+    const worker = async () => { while (i < urls.length) await loadClip(urls[i++]); };
+    for (let k = 0; k < 3; k++) worker(); // a few at a time so taps are not starved
+  });
+}
+
 /** Short spoken praise after the cheer jingle; skipped if something is already being said. */
 export function sayCheer() {
   setTimeout(() => {
-    if (clip) return;
+    if (source) return;
     manifestReady.then(() => {
       const n = 1 + Math.floor(Math.random() * 3);
       if (manifest[useStore.getState().voice]?.[`cheer-${n}`]) playClip(`cheer-${n}`);
     });
-  }, 650);
+  }, 560);
 }
 
-let ctx: AudioContext | null = null;
 export function tone(freq: number, dur = 0.35, type: OscillatorType = 'sine', gain = 0.2) {
   try {
-    ctx = ctx ?? new (window.AudioContext || (window as any).webkitAudioContext)();
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
+    const c = audioCtx();
+    if (!c) return;
+    const o = c.createOscillator();
+    const g = c.createGain();
     o.type = type;
     o.frequency.value = freq;
-    g.gain.setValueAtTime(gain, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-    o.connect(g).connect(ctx.destination);
+    g.gain.setValueAtTime(gain, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+    o.connect(g).connect(c.destination);
     o.start();
-    o.stop(ctx.currentTime + dur);
+    o.stop(c.currentTime + dur);
   } catch { /* audio unavailable */ }
 }
 

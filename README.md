@@ -85,7 +85,7 @@ The PWA is published at <https://siddik-web.github.io/pipalo/>.
 - To test the Pages build locally: `BASE_PATH=/pipalo/ npm run build && npm run preview`.
 - If you fork or rename the repo, change `BASE_PATH` in `pages.yml` to `/<repo-name>/`. For a custom domain or a root deploy, leave `BASE_PATH` unset.
 
-The web version caches the app for offline use, but the audio clips are loaded on demand, so a voice clip needs a connection the first time it plays. Without one, the device voice is used.
+On the web, voice clips are decoded into memory and cached on the device the first time they are needed (the cheers, numbers 1-10 and each letter or number board are preloaded in the background), so repeat taps start instantly and previously played clips also work offline. A clip never heard before needs a connection once; without one, the device voice is used.
 
 ## Project layout
 
