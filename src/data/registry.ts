@@ -44,6 +44,10 @@ export const ACTIVITIES: Activity[] = [
   a('bubble-pop', 'play', '🫧', 'Bubble Pop', 'বুদবুদ ফোটাও', 'シャボンだま', '#81D4FA')
 ];
 
+/** Free forever. Everything else needs the one-time Pipalo Plus unlock. */
+export const FREE_IDS = ['alphabet', 'numbers', 'shapes', 'first-words', 'coloring', 'memory', 'color-tap', 'bubble-pop', 'animal-sounds'];
+export const isFree = (id: string) => FREE_IDS.includes(id);
+
 export const GROUP_LABEL: Record<Group, string> = {
   letters: 'Letters & Words', numbers: 'Numbers & Thinking', bn: 'বাংলা', ja: '日本語', art: 'Art, Stories & Music', play: 'Play & Memory'
 };

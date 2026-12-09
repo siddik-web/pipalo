@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useStore } from './store';
-import { ACTIVITIES, GROUP_LABEL, Group, GROUP_LANG } from './data/registry';
+import { ACTIVITIES, GROUP_LABEL, Group, GROUP_LANG, isFree } from './data/registry';
+import { Paywall } from './Paywall';
 import { PinPad } from './Parent';
 
 const greeting = () => {
@@ -11,10 +12,11 @@ const greeting = () => {
 const ORDER: Group[] = ['letters', 'numbers', 'bn', 'ja', 'art', 'play'];
 
 export function Home({ onOpen, onParent }: { onOpen: (id: string) => void; onParent: () => void }) {
-  const { age, langs, disabled, pin, childLock, profiles, activeProfile, stars } = useStore();
+  const { age, langs, disabled, pin, childLock, profiles, activeProfile, stars, plus } = useStore();
   const me = profiles.find(p => p.id === activeProfile);
   const myStars = stars[activeProfile] ?? 0;
   const [gate, setGate] = useState(false);
+  const [paywall, setPaywall] = useState(false);
 
   const visible = ACTIVITIES.filter(a => {
     if (disabled.includes(a.id)) return false;
@@ -47,7 +49,9 @@ export function Home({ onOpen, onParent }: { onOpen: (id: string) => void; onPar
             <div className="group">{GROUP_LABEL[g]}</div>
             <div className="grid">
               {items.map((a, idx) => (
-                <button key={a.id} className="tile" style={{ background: a.color, animationDelay: `${Math.min(idx, 12) * 40}ms` }} onClick={() => onOpen(a.id)}>
+                <button key={a.id} className="tile" style={{ background: a.color, animationDelay: `${Math.min(idx, 12) * 40}ms` }} onClick={() => (plus || isFree(a.id) ? onOpen(a.id) : setPaywall(true))}
+                  aria-label={plus || isFree(a.id) ? undefined : `${a.title.en}, needs Pipalo Plus`}>
+                  {!plus && !isFree(a.id) && <span className="lockbadge" aria-hidden="true">🔒</span>}
                   <span className="em">{a.emoji}</span>
                   <span className="nm">{GROUP_LANG[a.group] ? a.title[GROUP_LANG[a.group]!] : a.title.en}</span>
                 </button>
@@ -56,6 +60,7 @@ export function Home({ onOpen, onParent }: { onOpen: (id: string) => void; onPar
           </section>
         );
       })}
+      {paywall && <Paywall onClose={() => setPaywall(false)} />}
       {gate && (
         <div className="lock">
           <PinPad mode={pin ? 'verify' : 'set'} onDone={() => { setGate(false); onParent(); }} onCancel={() => setGate(false)} />

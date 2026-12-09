@@ -19,6 +19,7 @@ interface S {
   childLock: boolean;
   leftHand: boolean;
   voice: Voice;
+  plus: boolean;
   usage: { date: string; sec: number };
   progress: Record<string, Record<string, number>>;
   stars: Record<string, number>;
@@ -47,6 +48,7 @@ export const useStore = create<S>()(
       childLock: true,
       leftHand: false,
       voice: 'jessica',
+      plus: false,
       usage: { date: today(), sec: 0 },
       progress: {},
       stars: {},
@@ -62,7 +64,7 @@ export const useStore = create<S>()(
       },
       addProfile: name => {
         const ps = get().profiles;
-        if (ps.length >= 4) return;
+        if (ps.length >= (get().plus ? 4 : 1)) return;
         const id = 'p' + Date.now();
         set({ profiles: [...ps, { id, name }], activeProfile: id });
       },

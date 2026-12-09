@@ -28,6 +28,16 @@ Correct answers earn ⭐ stars with a little confetti celebration, and each chil
 - Up to four child profiles, with backup and restore
 - No ads, no accounts, no tracking. Everything stays on the device.
 
+## Pipalo Plus (one-time unlock)
+
+Free forever: alphabet, numbers, shapes, first words, coloring, memory, color tap, bubble pop, animal sounds and one child profile. **Pipalo Plus** is a single non-consumable purchase (no subscription, no ads) that unlocks everything else: Bangla, Japanese, storybooks, rhymes, piano, tracing, basic math, letter sounds, jigsaw and up to four profiles.
+
+- Free vs Plus is defined by `FREE_IDS` in `src/data/registry.ts`.
+- Purchases use `cordova-plugin-purchase` (`src/lib/purchases.ts`). Product id: `app.pipalo.kids.plus`. Create it as an **In-app product** in Google Play Console and a **Non-Consumable** in App Store Connect (price about $4.99), then run `npm run build && npm run cap:sync`. On iOS, also enable the *In-App Purchase* capability in Xcode.
+- Every purchase screen sits behind a parent gate (a multiplication question), and the app restores ownership from the store on launch. A *Restore purchase* button is on the paywall.
+- The PWA cannot take payment; it shows locked tiles and points to the apps. In `npm run dev`, a "Dev: unlock" button lets you test the Plus experience.
+- For the store listings (Families / Kids Category), declare in-app purchases; the app still has no ads or tracking.
+
 ## Voices
 
 Spoken words use recorded **ElevenLabs** voices where a clip exists, and the device's own text-to-speech everywhere else.

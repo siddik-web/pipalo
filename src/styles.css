@@ -133,3 +133,5 @@ input,select { font:inherit; padding:10px 12px; border-radius:14px; border:2px s
 body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.3); }
 .scene ~ .big, .scene ~ .grid { position:relative; }
 .scene ~ .big { border-radius:36px; }
+.tile { position:relative; }
+.lockbadge { position:absolute; top:8px; right:10px; font-size:1.1rem; background:rgba(255,255,255,.85); border-radius:999px; padding:2px 6px; }
