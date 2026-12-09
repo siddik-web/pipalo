@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Frame, Props, rand, shuffle } from './Frame';
 import { COLORS, ANIMALS, SHAPES, FIRST_WORDS, enUpper, numberText } from '../data/content';
-import { speak, yay, wobbleSound, pop } from '../lib/speech';
+import { speak, wobbleSound, pop } from '../lib/speech';
+import { cheer } from '../lib/fx';
 import { useStore } from '../store';
 
 export function ColorTap(p: Props) {
@@ -16,7 +17,7 @@ export function ColorTap(p: Props) {
       <div className="row">
         {q.opts.map(o => (
           <button key={o.hex} className={'swatch' + (wob === o.hex ? ' wobble' : '')} style={{ background: o.hex, width: 110, height: 110 }}
-            onClick={() => { if (o === q.t) { yay(); setQ(mk()); } else { wobbleSound(); setWob(o.hex); setTimeout(() => setWob(''), 400); } }} />
+            onClick={() => { if (o === q.t) { cheer(); setQ(mk()); } else { wobbleSound(); setWob(o.hex); setTimeout(() => setWob(''), 400); } }} />
         ))}
       </div>
     </Frame>
@@ -26,23 +27,31 @@ export function ColorTap(p: Props) {
 interface B { id: number; x: number; size: number; dur: number; label: string; c: string }
 export function BubblePop(p: Props) {
   const [bs, setBs] = useState<B[]>([]);
+  const [score, setScore] = useState(0);
   const id = useRef(0);
+  const timers = useRef<number[]>([]);
   useEffect(() => {
     const t = setInterval(() => {
       const n = ++id.current;
       const label = Math.random() < 0.5 ? rand(enUpper).g : String(1 + Math.floor(Math.random() * 10));
       const b: B = { id: n, x: 5 + Math.random() * 80, size: 70 + Math.random() * 50, dur: 6 + Math.random() * 4, label, c: rand(COLORS).hex };
       setBs(x => [...x.slice(-12), b]);
-      setTimeout(() => setBs(x => x.filter(y => y.id !== n)), b.dur * 1000);
+      timers.current.push(window.setTimeout(() => setBs(x => x.filter(y => y.id !== n)), b.dur * 1000));
     }, 900);
-    return () => clearInterval(t);
+    return () => { clearInterval(t); timers.current.forEach(clearTimeout); };
   }, []);
+  const popIt = (b: B) => {
+    pop(); speak(b.label, 'en', 1);
+    setBs(x => x.filter(y => y.id !== b.id));
+    setScore(s => { const n = s + 1; if (n % 5 === 0) cheer(); return n; });
+  };
   return (
     <Frame {...p}>
+      <div className="row"><span className="pill" aria-live="polite">🫧 {score}</span></div>
       <div className="stage">
         {bs.map(b => (
-          <button key={b.id} className="bubble" style={{ left: b.x + '%', width: b.size, height: b.size, animationDuration: b.dur + 's', ['--c' as any]: b.c }}
-            onPointerDown={() => { pop(); speak(b.label, 'en', 1); setBs(x => x.filter(y => y.id !== b.id)); }}>{b.label}</button>
+          <button key={b.id} className="bubble" aria-label={b.label} style={{ left: b.x + '%', width: b.size, height: b.size, animationDuration: b.dur + 's', ['--c' as any]: b.c }}
+            onPointerDown={() => popIt(b)}>{b.label}</button>
         ))}
       </div>
     </Frame>
@@ -61,7 +70,7 @@ export function Memory(p: Props) {
     if (open.length === 2 || open.includes(i) || done.includes(cards[i].e)) return;
     const o = [...open, i]; setOpen(o); pop();
     if (o.length === 2) {
-      if (cards[o[0]].e === cards[o[1]].e) { setTimeout(() => { yay(); setDone(d => [...d, cards[o[0]].e]); setOpen([]); }, 500); }
+      if (cards[o[0]].e === cards[o[1]].e) { setTimeout(() => { cheer(); setDone(d => [...d, cards[o[0]].e]); setOpen([]); }, 500); }
       else setTimeout(() => { wobbleSound(); setOpen([]); }, 900);
     }
   };
@@ -148,7 +157,7 @@ export function BasicMath(p: Props) {
       <div className="row">
         {q.opts.map(o => (
           <button key={o} className={'opt' + (wob === o ? ' wobble' : '')}
-            onClick={() => { if (o === q.ans) { yay(); speak(numberText(o, 'en')); setQ(mk()); } else { wobbleSound(); setWob(o); setTimeout(() => setWob(-1), 400); } }}>{o}</button>
+            onClick={() => { if (o === q.ans) { cheer(); speak(numberText(o, 'en')); setQ(mk()); } else { wobbleSound(); setWob(o); setTimeout(() => setWob(-1), 400); } }}>{o}</button>
         ))}
       </div>
     </Frame>
@@ -184,7 +193,7 @@ export function Jigsaw(p: Props) {
     pop();
     if (sel === null) return setSel(i);
     const t = [...tiles]; [t[sel], t[i]] = [t[i], t[sel]]; setTiles(t); setSel(null);
-    if (t.every((v, k) => v === k)) yay();
+    if (t.every((v, k) => v === k)) cheer();
   };
   const size = Math.min(window.innerWidth - 40, 480);
   const cell = size / n;

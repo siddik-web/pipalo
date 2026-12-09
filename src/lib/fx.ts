@@ -1,0 +1,37 @@
+import { yay, sayCheer } from './speech';
+import { useStore } from '../store';
+
+const COLORS = ['#FF8A65', '#FFD54F', '#81C784', '#4FC3F7', '#BA68C8', '#F06292'];
+const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Burst of confetti plus a floating star, removed from the DOM when finished. */
+function burst() {
+  if (reduced()) return;
+  const layer = document.createElement('div');
+  layer.className = 'fx-layer';
+  layer.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('i');
+    p.className = 'fx-bit';
+    p.style.setProperty('--dx', `${(Math.random() - 0.5) * 340}px`);
+    p.style.setProperty('--dy', `${-120 - Math.random() * 220}px`);
+    p.style.setProperty('--rot', `${Math.random() * 720 - 360}deg`);
+    p.style.background = COLORS[i % COLORS.length];
+    p.style.animationDelay = `${Math.random() * 0.1}s`;
+    layer.appendChild(p);
+  }
+  const star = document.createElement('span');
+  star.className = 'fx-star';
+  star.textContent = '⭐';
+  layer.appendChild(star);
+  document.body.appendChild(layer);
+  setTimeout(() => layer.remove(), 1400);
+}
+
+/** Celebrate a correct answer: sound, confetti, and one star for the active child. */
+export function cheer() {
+  yay();
+  sayCheer();
+  burst();
+  useStore.getState().addStar();
+}

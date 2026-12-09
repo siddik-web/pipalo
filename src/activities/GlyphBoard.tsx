@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Frame, Props, rand, shuffle } from './Frame';
 import { Glyph, Lang, enUpper, enLower, bnVowels, bnConsonants, bnSigns, hiragana, katakana, kanji } from '../data/content';
-import { speak, yay, wobbleSound } from '../lib/speech';
+import { speak, wobbleSound } from '../lib/speech';
+import { cheer } from '../lib/fx';
 
 const PHONICS = 'ah buh kuh duh eh fuh guh huh ih juh kuh luh muh nuh oh puh kwuh ruh sss tuh uh vuh wuh ks yuh zzz'.split(' ');
 
@@ -64,7 +65,7 @@ export function KanaSounds(p: Props) {
       <div className="row">
         {q.opts.map(o => (
           <button key={o.g} className={'opt' + (wob === o.g ? ' wobble' : '')} onClick={() => {
-            if (o.g === q.t.g) { yay(); setWob(''); const n = next(); setQ(n); setTimeout(() => speak(n.t.g, 'ja', 0.7), 700); }
+            if (o.g === q.t.g) { cheer(); setWob(''); const n = next(); setQ(n); setTimeout(() => speak(n.t.g, 'ja', 0.7), 700); }
             else { wobbleSound(); setWob(o.g); setTimeout(() => setWob(''), 400); }
           }}>{o.g}</button>
         ))}

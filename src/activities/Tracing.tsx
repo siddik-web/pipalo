@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Frame, Props } from './Frame';
 import { enUpper, enLower, bnVowels, bnConsonants, Lang } from '../data/content';
 import { useStore } from '../store';
-import { speak, yay } from '../lib/speech';
+import { speak } from '../lib/speech';
+import { cheer } from '../lib/fx';
 import { saveFile, canvasBlob } from '../lib/files';
 
 const DIGITS = '0123456789'.split('');
@@ -101,7 +102,7 @@ export function Tracing(p: Props) {
         <button className="pill" onClick={clear}>🧽</button>
         {!free && <>
           <button className="pill" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>◀</button>
-          <button className="pill on" onClick={() => { yay(); setIdx((idx + 1) % sets[si].items.length); }}>▶</button>
+          <button className="pill on" onClick={() => { cheer(); setIdx((idx + 1) % sets[si].items.length); }}>▶</button>
           <button className="pill" onClick={print}>🖨️</button>
         </>}
       </div>

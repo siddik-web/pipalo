@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import { Lang } from './data/content';
 
 export type Age = '2-3' | '4-5' | '6-8';
+export type Voice = 'jessica' | 'laura';
 export interface Profile { id: string; name: string }
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -17,8 +18,10 @@ interface S {
   activeProfile: string;
   childLock: boolean;
   leftHand: boolean;
+  voice: Voice;
   usage: { date: string; sec: number };
   progress: Record<string, Record<string, number>>;
+  stars: Record<string, number>;
   set: (p: Partial<S>) => void;
   toggleLang: (l: Lang) => void;
   toggleActivity: (id: string) => void;
@@ -26,6 +29,7 @@ interface S {
   tick: () => void;
   resetUsage: () => void;
   bump: (activity: string) => void;
+  addStar: () => void;
   restore: (json: string) => boolean;
 }
 
@@ -42,8 +46,10 @@ export const useStore = create<S>()(
       activeProfile: 'p1',
       childLock: true,
       leftHand: false,
+      voice: 'jessica',
       usage: { date: today(), sec: 0 },
       progress: {},
+      stars: {},
       set: p => set(p),
       toggleLang: l => {
         const cur = get().langs;
@@ -71,11 +77,15 @@ export const useStore = create<S>()(
         mine[activity] = (mine[activity] ?? 0) + 1;
         set({ progress: { ...progress, [activeProfile]: mine } });
       },
+      addStar: () => {
+        const { stars, activeProfile } = get();
+        set({ stars: { ...stars, [activeProfile]: (stars[activeProfile] ?? 0) + 1 } });
+      },
       restore: json => {
         try {
           const d = JSON.parse(json);
           if (typeof d !== 'object' || !d || !d.progress) return false;
-          set({ progress: d.progress, profiles: d.profiles ?? get().profiles });
+          set({ progress: d.progress, profiles: d.profiles ?? get().profiles, stars: d.stars ?? get().stars });
           return true;
         } catch { return false; }
       }

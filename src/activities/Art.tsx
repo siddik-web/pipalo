@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Frame, Props } from './Frame';
 import { COLORS } from '../data/content';
 import { speak, tone, yay } from '../lib/speech';
+import { cheer } from '../lib/fx';
 import { saveFile, canvasBlob } from '../lib/files';
 
 type Brush = 'round' | 'thick' | 'thin' | 'marker' | 'spray' | 'eraser';
@@ -131,7 +132,7 @@ export function Piano(p: Props) {
   const target = song !== null ? SONGS[song].seq[step] : -1;
   const hit = (i: number) => {
     tone(NOTES[i], 0.6, 'triangle', 0.3); setAct(i); setTimeout(() => setAct(-1), 200);
-    if (song !== null && i === target) { if (step + 1 >= SONGS[song].seq.length) { yay(); setStep(0); } else setStep(step + 1); }
+    if (song !== null && i === target) { if (step + 1 >= SONGS[song].seq.length) { cheer(); setStep(0); } else setStep(step + 1); }
   };
   return (
     <Frame {...p}>

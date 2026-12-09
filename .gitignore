@@ -1,2 +1,7 @@
 node_modules
 dist
+yarn.lock
+.DS_Store
+.remember/
+# Local secrets written by `elevenlabs onboard`
+/.env

@@ -2,11 +2,13 @@
   "name": "pipalo",
   "private": true,
   "version": "0.1.0",
+  "description": "Gentle learning games for ages 2-8 in English, Bangla and Japanese",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
     "cap:sync": "npx cap sync"
   },
   "dependencies": {

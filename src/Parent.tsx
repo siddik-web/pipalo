@@ -4,6 +4,7 @@ import { ACTIVITIES } from './data/registry';
 import { LANG_NAME, Lang } from './data/content';
 import { saveFile } from './lib/files';
 import { hashPin, newSalt } from './lib/pin';
+import { speak } from './lib/speech';
 
 export function PinPad({ mode, onDone, onCancel }: { mode: 'set' | 'verify'; onDone: () => void; onCancel: () => void }) {
   const { pin, salt, set } = useStore();
@@ -47,7 +48,7 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
   const mins = Math.floor(s.usage.sec / 60);
 
   const exportData = () => {
-    const blob = new Blob([JSON.stringify({ progress: s.progress, profiles: s.profiles }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ progress: s.progress, profiles: s.profiles, stars: s.stars }, null, 2)], { type: 'application/json' });
     saveFile('pipalo-backup.json', blob).catch(() => {});
   };
   const importData = (f?: File) => f?.text().then(t => s.restore(t));
@@ -77,6 +78,16 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
         <div className="row">
           {(['en', 'bn', 'ja'] as Lang[]).map(l => (
             <button key={l} className={'pill' + (s.langs.includes(l) ? ' on' : '')} onClick={() => s.toggleLang(l)}>{LANG_NAME[l]}</button>
+          ))}
+        </div>
+      </div>
+
+      <div className="panel">
+        <h3>English voice</h3>
+        <div className="row">
+          {(['jessica', 'laura'] as const).map(v => (
+            <button key={v} className={'pill' + (s.voice === v ? ' on' : '')}
+              onClick={() => { s.set({ voice: v }); speak('welcome', 'en'); }}>{v === 'jessica' ? 'Jessica' : 'Laura'}</button>
           ))}
         </div>
       </div>
