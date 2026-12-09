@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Scene, SceneName } from './Scene';
 import { Frame, Props } from './Frame';
 import { COLORS } from '../data/content';
 import { speak, tone, yay } from '../lib/speech';
@@ -80,15 +81,20 @@ const STORIES = [
     { e: '🐟', t: 'A little fish jumped to say goodnight.' },
     { e: '😴', t: 'Everyone closed their eyes and slept.' }] }
 ];
+const STORY_SCENES: SceneName[] = ['sky', 'meadow', 'night'];
+const RHYME_SCENES: SceneName[] = ['night', 'meadow', 'sunny', 'sea'];
+const STORY_COLORS = ['#29B6F6', '#43A047', '#5C6BC0'];
+const RHYME_COLORS = ['#5C6BC0', '#43A047', '#FB8C00', '#00ACC1'];
 export function Storybooks(p: Props) {
   const [b, setB] = useState<number | null>(null);
   const [pg, setPg] = useState(0);
   if (b === null) return (
-    <Frame {...p}><div className="grid">{STORIES.map((s, i) => <button key={s.title} className="tile" style={{ background: p.activity.color }} onClick={() => { setB(i); setPg(0); speak(STORIES[i].pages[0].t); }}><span className="em">{s.pages[0].e}</span><span className="nm">{s.title}</span></button>)}</div></Frame>
+    <Frame {...p}><Scene theme="candy" /><div className="grid">{STORIES.map((s, i) => <button key={s.title} className="tile" style={{ background: STORY_COLORS[i] }} onClick={() => { setB(i); setPg(0); speak(STORIES[i].pages[0].t); }}><span className="em">{s.pages[0].e}</span><span className="nm">{s.title}</span></button>)}</div></Frame>
   );
   const s = STORIES[b], page = s.pages[pg];
   return (
     <Frame {...p}>
+      <Scene theme={STORY_SCENES[b]} />
       <div className="big pop" key={pg}><div style={{ fontSize: '6rem' }}>{page.e}</div><div className="story">{page.t}</div></div>
       <div className="row">
         <button className="pill" aria-label="Back to books" onClick={() => setB(null)}>📚</button>
@@ -108,10 +114,11 @@ const RHYMES = [
 ];
 export function Rhymes(p: Props) {
   const [r, setR] = useState<number | null>(null);
-  if (r === null) return <Frame {...p}><div className="grid">{RHYMES.map((x, i) => <button key={x.title} className="tile" style={{ background: p.activity.color }} onClick={() => { setR(i); speak(x.lines.join(' '), 'en', 0.8); }}><span className="em">🎵</span><span className="nm">{x.title}</span></button>)}</div></Frame>;
+  if (r === null) return <Frame {...p}><Scene theme="candy" /><div className="grid">{RHYMES.map((x, i) => <button key={x.title} className="tile" style={{ background: RHYME_COLORS[i] }} onClick={() => { setR(i); speak(x.lines.join(' '), 'en', 0.8); }}><span className="em">🎵</span><span className="nm">{x.title}</span></button>)}</div></Frame>;
   const x = RHYMES[r];
   return (
     <Frame {...p}>
+      <Scene theme={RHYME_SCENES[r]} />
       <div className="big">{x.lines.map(l => <div key={l} className="story">{l}</div>)}</div>
       <div className="row"><button className="pill" aria-label="Back to songs" onClick={() => setR(null)}>🎵</button><button className="pill on" aria-label="Listen" onClick={() => speak(x.lines.join(' '), 'en', 0.8)}>🔊</button></div>
     </Frame>

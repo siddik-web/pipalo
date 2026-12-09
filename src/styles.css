@@ -125,3 +125,11 @@ input,select { font:inherit; padding:10px 12px; border-radius:14px; border:2px s
 .swipehint { font-size:2.6rem; line-height:.8; }
 .swipehint span { font-size:1rem; line-height:1.4; }
 @keyframes swipeup { 0%,100% { transform:translate(-50%,6px); opacity:.55; } 50% { transform:translate(-50%,-10px); opacity:1; } }
+
+/* Themed story and rhyme backdrops (see Scene.tsx) */
+.scene { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+.scene-bit { position:absolute; opacity:.85; animation:floaty 7s ease-in-out infinite; filter:drop-shadow(0 2px 0 rgba(0,0,0,.08)); }
+@keyframes floaty { 0%,100% { transform:translateY(0) rotate(-4deg) scale(1); } 50% { transform:translateY(-18px) rotate(5deg) scale(1.08); } }
+body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.3); }
+.scene ~ .big, .scene ~ .grid { position:relative; }
+.scene ~ .big { border-radius:36px; }
