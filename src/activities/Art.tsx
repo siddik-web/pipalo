@@ -91,10 +91,10 @@ export function Storybooks(p: Props) {
     <Frame {...p}>
       <div className="big pop" key={pg}><div style={{ fontSize: '6rem' }}>{page.e}</div><div className="story">{page.t}</div></div>
       <div className="row">
-        <button className="pill" onClick={() => setB(null)}>📚</button>
-        <button className="pill" disabled={pg === 0} onClick={() => { setPg(pg - 1); speak(s.pages[pg - 1].t); }}>◀</button>
-        <button className="pill" onClick={() => speak(page.t)}>🔊</button>
-        <button className="pill on" disabled={pg === s.pages.length - 1} onClick={() => { setPg(pg + 1); speak(s.pages[pg + 1].t); }}>▶</button>
+        <button className="pill" aria-label="Back to books" onClick={() => setB(null)}>📚</button>
+        <button className="pill" aria-label="Previous" disabled={pg === 0} onClick={() => { setPg(pg - 1); speak(s.pages[pg - 1].t); }}>◀</button>
+        <button className="pill" aria-label="Listen" onClick={() => speak(page.t)}>🔊</button>
+        <button className="pill on" aria-label="Next" disabled={pg === s.pages.length - 1} onClick={() => { setPg(pg + 1); speak(s.pages[pg + 1].t); }}>▶</button>
       </div>
     </Frame>
   );
@@ -113,7 +113,7 @@ export function Rhymes(p: Props) {
   return (
     <Frame {...p}>
       <div className="big">{x.lines.map(l => <div key={l} className="story">{l}</div>)}</div>
-      <div className="row"><button className="pill" onClick={() => setR(null)}>🎵</button><button className="pill on" onClick={() => speak(x.lines.join(' '), 'en', 0.8)}>🔊</button></div>
+      <div className="row"><button className="pill" aria-label="Back to songs" onClick={() => setR(null)}>🎵</button><button className="pill on" aria-label="Listen" onClick={() => speak(x.lines.join(' '), 'en', 0.8)}>🔊</button></div>
     </Frame>
   );
 }

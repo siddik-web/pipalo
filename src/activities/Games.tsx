@@ -13,7 +13,7 @@ export function ColorTap(p: Props) {
   return (
     <Frame {...p}>
       <div className="big"><div className="g" style={{ fontSize: '3rem' }}>{q.t.name}</div>
-        <button className="pill" onClick={() => speak(q.t.name)}>🔊</button></div>
+        <button className="pill" aria-label="Listen" onClick={() => speak(q.t.name)}>🔊</button></div>
       <div className="row">
         {q.opts.map(o => (
           <button key={o.hex} className={'swatch' + (wob === o.hex ? ' wobble' : '')} style={{ background: o.hex, width: 110, height: 110 }}
