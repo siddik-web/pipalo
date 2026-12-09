@@ -9,7 +9,7 @@ const greeting = () => {
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 };
 
-const ORDER: Group[] = ['letters', 'numbers', 'bn', 'ja', 'art', 'play'];
+const ORDER: Group[] = ['letters', 'numbers', 'bn', 'ja', 'ko', 'art', 'play'];
 
 export function Home({ onOpen, onParent }: { onOpen: (id: string) => void; onParent: () => void }) {
   const { age, langs, disabled, pin, childLock, profiles, activeProfile, stars, plus } = useStore();
@@ -53,7 +53,7 @@ export function Home({ onOpen, onParent }: { onOpen: (id: string) => void; onPar
                   aria-label={plus || isFree(a.id) ? undefined : `${a.title.en}, needs Pipalo Plus`}>
                   {!plus && !isFree(a.id) && <span className="lockbadge" aria-hidden="true">🔒</span>}
                   <span className="em">{a.emoji}</span>
-                  <span className="nm">{GROUP_LANG[a.group] ? a.title[GROUP_LANG[a.group]!] : a.title.en}</span>
+                  <span className="nm">{GROUP_LANG[a.group] ? (a.title[GROUP_LANG[a.group]!] ?? a.title.en) : a.title.en}</span>
                 </button>
               ))}
             </div>

@@ -85,7 +85,7 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
       <div className="panel">
         <h3>Languages</h3>
         <div className="row">
-          {(['en', 'bn', 'ja'] as Lang[]).map(l => (
+          {(['en', 'bn', 'ja', 'ko'] as Lang[]).map(l => (
             <button key={l} className={'pill' + (s.langs.includes(l) ? ' on' : '')} onClick={() => s.toggleLang(l)}>{LANG_NAME[l]}</button>
           ))}
         </div>

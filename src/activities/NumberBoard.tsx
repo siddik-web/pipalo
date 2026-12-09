@@ -6,7 +6,7 @@ import { Reel } from './Reel';
 
 const RANGE = 100; // numbers per reel; use the pills to move between 1-100, 101-200 ... 901-1000
 export function NumberBoard(p: Props) {
-  const lang: Lang = p.activity.id === 'bn-numbers' ? 'bn' : p.activity.id === 'ja-numbers' ? 'ja' : 'en';
+  const lang: Lang = p.activity.id === 'bn-numbers' ? 'bn' : p.activity.id === 'ja-numbers' ? 'ja' : p.activity.id === 'ko-numbers' ? 'ko' : 'en';
   const [range, setRange] = useState(0);
   const ranges = Math.ceil(1000 / RANGE);
   const n = (i: number) => range * RANGE + i + 1;

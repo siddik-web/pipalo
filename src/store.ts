@@ -38,7 +38,7 @@ export const useStore = create<S>()(
   persist(
     (set, get) => ({
       age: '4-5',
-      langs: ['en', 'bn', 'ja'],
+      langs: ['en', 'bn', 'ja', 'ko'],
       disabled: [],
       pin: '',
       salt: '',
@@ -92,6 +92,11 @@ export const useStore = create<S>()(
         } catch { return false; }
       }
     }),
-    { name: 'pipalo-v1' }
+    {
+      name: 'pipalo-v1',
+      version: 1,
+      // Existing installs saved langs before Korean existed: switch it on once.
+      migrate: (old: any, v) => (v < 1 && Array.isArray(old?.langs) && !old.langs.includes('ko') ? { ...old, langs: [...old.langs, 'ko'] } : old)
+    }
   )
 );

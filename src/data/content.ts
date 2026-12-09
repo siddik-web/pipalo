@@ -1,8 +1,8 @@
-export type Lang = 'en' | 'bn' | 'ja';
+export type Lang = 'en' | 'bn' | 'ja' | 'ko';
 export interface Glyph { g: string; say: string; hint?: string; emoji?: string }
 
-export const LANG_TTS: Record<Lang, string> = { en: 'en-US', bn: 'bn-BD', ja: 'ja-JP' };
-export const LANG_NAME: Record<Lang, string> = { en: 'English', bn: 'বাংলা', ja: '日本語' };
+export const LANG_TTS: Record<Lang, string> = { en: 'en-US', bn: 'bn-BD', ja: 'ja-JP', ko: 'ko-KR' };
+export const LANG_NAME: Record<Lang, string> = { en: 'English', bn: 'বাংলা', ja: '日本語', ko: '한국어' };
 
 const enWords = ['Apple','Ball','Cat','Dog','Egg','Fish','Goat','Hat','Ice cream','Jam','Kite','Lion','Moon','Nest','Orange','Pig','Queen','Rabbit','Sun','Tree','Umbrella','Van','Water','Fox','Yo-yo','Zebra'];
 const enEmoji = ['🍎','⚽','🐱','🐶','🥚','🐟','🐐','🎩','🍦','🍯','🪁','🦁','🌙','🪺','🍊','🐷','👑','🐰','☀️','🌳','☂️','🚐','💧','🦊','🪀','🦓'];
@@ -56,6 +56,28 @@ const kanjiList: [string, string][] = [
 ];
 export const kanji: Glyph[] = kanjiList.map(([g, h]) => ({ g, say: g, hint: h }));
 
+// Korean: letter names (기역...) are what children learn, each with a teaching word.
+const koVowelList = 'ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ'.split('');
+const koVowelSay = ['아', '야', '어', '여', '오', '요', '우', '유', '으', '이'];
+const koVowelWord: [string, string][] = [['아기', '👶'], ['야구', '⚾'], ['어머니', '👩'], ['여우', '🦊'], ['오리', '🦆'], ['요리', '🍳'], ['우유', '🥛'], ['유리', '🪟'], ['으뜸', '🥇'], ['이빨', '🦷']];
+export const koVowels: Glyph[] = koVowelList.map((g, i) => ({ g, say: `${koVowelSay[i]}. ${koVowelWord[i][0]}`, hint: koVowelWord[i][0], emoji: koVowelWord[i][1] }));
+const koCons: [string, string, string, string][] = [
+  ['ㄱ', '기역', '가방', '🎒'], ['ㄴ', '니은', '나무', '🌳'], ['ㄷ', '디귿', '다리', '🌉'], ['ㄹ', '리을', '라디오', '📻'], ['ㅁ', '미음', '모자', '🧢'],
+  ['ㅂ', '비읍', '바나나', '🍌'], ['ㅅ', '시옷', '사과', '🍎'], ['ㅇ', '이응', '오이', '🥒'], ['ㅈ', '지읒', '자동차', '🚗'], ['ㅊ', '치읓', '치즈', '🧀'],
+  ['ㅋ', '키읔', '코끼리', '🐘'], ['ㅌ', '티읕', '토끼', '🐰'], ['ㅍ', '피읖', '포도', '🍇'], ['ㅎ', '히읗', '하마', '🦛'],
+  ['ㄲ', '쌍기역', '까치', '🐦'], ['ㄸ', '쌍디귿', '땅콩', '🥜'], ['ㅃ', '쌍비읍', '뿔', '🦌'], ['ㅆ', '쌍시옷', '쌀', '🍚'], ['ㅉ', '쌍지읒', '짜장면', '🍜']
+];
+export const koConsonants: Glyph[] = koCons.map(([g, name, w, e]) => ({ g, say: `${name}. ${w}`, hint: w, emoji: e }));
+const koSyl = '가나다라마바사아자차카타파하'.split('');
+export const koSyllables: Glyph[] = koSyl.map(g => ({ g, say: g }));
+const koDigits = ['영', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+export function toKo(n: number): string {
+  if (n === 0) return '영';
+  if (n === 1000) return '천';
+  const h = Math.floor(n / 100), t = Math.floor((n % 100) / 10), o = n % 10;
+  return (h ? (h > 1 ? koDigits[h] : '') + '백' : '') + (t ? (t > 1 ? koDigits[t] : '') + '십' : '') + (o ? koDigits[o] : '');
+}
+
 const bnDigits = '০১২৩৪৫৬৭৮৯';
 export const toBn = (n: number) => String(n).replace(/\d/g, d => bnDigits[+d]);
 const jaDigits = ['〇','一','二','三','四','五','六','七','八','九'];
@@ -69,7 +91,7 @@ export function toJa(n: number): string {
   if (o) parts.push(jaDigits[o]);
   return parts.join('');
 }
-export const numberText = (n: number, lang: Lang) => lang === 'bn' ? toBn(n) : lang === 'ja' ? toJa(n) : String(n);
+export const numberText = (n: number, lang: Lang) => lang === 'bn' ? toBn(n) : lang === 'ja' ? toJa(n) : lang === 'ko' ? toKo(n) : String(n);
 
 export const COLORS = [
   { name: 'Red', bn: 'লাল', ja: 'あか', hex: '#EF5350' },

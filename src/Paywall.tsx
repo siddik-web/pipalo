@@ -3,7 +3,7 @@ import { useStore } from './store';
 import { buyPlus, canBuy, priceLabel, restorePurchases } from './lib/purchases';
 
 const PERKS = [
-  '🇧🇩 Bangla and 🇯🇵 Japanese lessons',
+  '🇧🇩 Bangla, 🇯🇵 Japanese and 🇰🇷 Korean lessons',
   '📚 Storybooks, rhymes & piano',
   '✏️ Tracing, basic math, letter sounds, jigsaw',
   '👨‍👩‍👧‍👦 Up to 4 child profiles',

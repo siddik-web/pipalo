@@ -13,6 +13,7 @@ A React + TypeScript PWA, wrapped for Android and iOS with Capacitor.
 | Numbers & thinking | Numbers, basic math, shapes |
 | বাংলা | Vowels, consonants, numbers, tracing, vowel signs |
 | 日本語 | Hiragana, katakana, kana sounds, numbers, first kanji |
+| 한국어 | Vowels, consonants, first syllables, numbers (Plus) |
 | Art & music | Coloring, storybooks, rhymes, piano |
 | Play | Memory, jigsaw, animal sounds, color tap, bubble pop |
 
@@ -30,7 +31,7 @@ Correct answers earn ⭐ stars with a little confetti celebration, and each chil
 
 ## Pipalo Plus (one-time unlock)
 
-Free forever: alphabet, numbers, shapes, first words, coloring, memory, color tap, bubble pop, animal sounds and one child profile. **Pipalo Plus** is a single non-consumable purchase (no subscription, no ads) that unlocks everything else: Bangla, Japanese, storybooks, rhymes, piano, tracing, basic math, letter sounds, jigsaw and up to four profiles.
+Free forever: alphabet, numbers, shapes, first words, coloring, memory, color tap, bubble pop, animal sounds and one child profile. **Pipalo Plus** is a single non-consumable purchase (no subscription, no ads) that unlocks everything else: Bangla, Japanese, Korean, storybooks, rhymes, piano, tracing, basic math, letter sounds, jigsaw and up to four profiles.
 
 - Free vs Plus is defined by `FREE_IDS` in `src/data/registry.ts`.
 - Purchases use `cordova-plugin-purchase` (`src/lib/purchases.ts`). Product id: `app.pipalo.kids.plus`. Create it as an **In-app product** in Google Play Console and a **Non-Consumable** in App Store Connect (price about $4.99), then run `npm run build && npm run cap:sync`. On iOS, also enable the *In-App Purchase* capability in Xcode.
@@ -51,7 +52,7 @@ Spoken words use recorded **ElevenLabs** voices where a clip exists, and the dev
 | --- | --- |
 | English letters, colors, shapes, animals, first words, numbers 1–100, stories and rhymes | English numbers 101–1000 |
 | Bangla vowels, consonants and numbers 1–100 | Bangla numbers 101–1000, vowel signs |
-| | Japanese (all of it) |
+| | Japanese and Korean (all of it) |
 
 The Bangla letter clips have not been reviewed by a native speaker yet, so some may need regenerating.
 
