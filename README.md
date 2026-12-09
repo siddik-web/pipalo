@@ -16,6 +16,8 @@ A React + TypeScript PWA, wrapped for Android and iOS with Capacitor.
 | Art & music | Coloring, storybooks, rhymes, piano |
 | Play | Memory, jigsaw, animal sounds, color tap, bubble pop |
 
+Learning screens (letters, numbers, first words, animal sounds, shapes, Bangla and Japanese letters) work like a reel: one full-screen card at a time. Swipe up for the next card, down for the previous, and tap the card to hear it. The ▲ ▼ buttons do the same for anyone who can't swipe.
+
 Correct answers earn ⭐ stars with a little confetti celebration, and each child profile keeps its own count.
 
 ## For parents

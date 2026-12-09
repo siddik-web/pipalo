@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Frame, Props, rand, shuffle } from './Frame';
 import { COLORS, ANIMALS, SHAPES, FIRST_WORDS, enUpper, numberText } from '../data/content';
-import { speak, wobbleSound, pop } from '../lib/speech';
+import { speak, wobbleSound, pop, preloadSpeech } from '../lib/speech';
+import { Reel } from './Reel';
 import { cheer } from '../lib/fx';
 import { useStore } from '../store';
 
@@ -89,26 +90,18 @@ export function Memory(p: Props) {
 }
 
 export function AnimalSounds(p: Props) {
-  const [cur, setCur] = useState<string>('');
+  const say = (i: number) => speak(`${ANIMALS[i].name}. ${ANIMALS[i].sound}!`, 'en', 0.9);
   return (
-    <Frame {...p}>
-      <div className="grid">
-        {ANIMALS.map(a => (
-          <button key={a.name} className={'tile' + (cur === a.name ? ' wobble' : '')} style={{ background: '#8FB8DE' }}
-            onClick={() => { setCur(a.name); speak(`${a.name}. ${a.sound}!`, 'en', 0.9); setTimeout(() => setCur(''), 400); }}>
-            <span className="em" style={{ fontSize: '3.6rem' }}>{a.emoji}</span><span className="nm">{a.name}</span>
-          </button>
-        ))}
-      </div>
-    </Frame>
+    <Reel {...p} count={ANIMALS.length} onActive={say} onTap={say}
+      render={i => <><div className="em">{ANIMALS[i].emoji}</div><div className="h">{ANIMALS[i].name}</div><div className="h">{ANIMALS[i].sound}!</div></>} />
   );
 }
 
-function ShapeSvg({ name, fill }: { name: string; fill: string }) {
+function ShapeSvg({ name, fill, size = 96 }: { name: string; fill: string; size?: number }) {
   const s = 100;
   const star = Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? 22 : 48, a = (Math.PI / 5) * i - Math.PI / 2; return `${50 + r * Math.cos(a)},${52 + r * Math.sin(a)}`; }).join(' ');
   return (
-    <svg viewBox={`0 0 ${s} ${s}`} width={96} height={96}>
+    <svg viewBox={`0 0 ${s} ${s}`} width={size} height={size}>
       {name === 'Circle' && <circle cx="50" cy="50" r="42" fill={fill} />}
       {name === 'Square' && <rect x="10" y="10" width="80" height="80" rx="6" fill={fill} />}
       {name === 'Triangle' && <polygon points="50,8 94,90 6,90" fill={fill} />}
@@ -119,16 +112,11 @@ function ShapeSvg({ name, fill }: { name: string; fill: string }) {
   );
 }
 export function Shapes(p: Props) {
+  const size = Math.round(Math.min(window.innerWidth * 0.6, window.innerHeight * 0.34));
+  const say = (i: number) => speak(SHAPES[i].name);
   return (
-    <Frame {...p}>
-      <div className="grid">
-        {SHAPES.map((s, i) => (
-          <button key={s.name} className="tile" style={{ background: COLORS[i].hex }} onClick={() => speak(s.name)}>
-            <ShapeSvg name={s.name} fill="#fff" /><span className="nm">{s.name}</span>
-          </button>
-        ))}
-      </div>
-    </Frame>
+    <Reel {...p} count={SHAPES.length} onActive={say} onTap={say}
+      render={i => <><ShapeSvg name={SHAPES[i].name} fill="#fff" size={size} /><div className="h">{SHAPES[i].name}</div></>} />
   );
 }
 
@@ -167,17 +155,13 @@ export function BasicMath(p: Props) {
 export function FirstWords(p: Props) {
   const groups = Object.keys(FIRST_WORDS);
   const [g, setG] = useState(groups[0]);
+  const words = FIRST_WORDS[g];
+  useEffect(() => { preloadSpeech(words.map(w => w.w)); }, [g]);
+  const say = (i: number) => speak(words[i].w);
   return (
-    <Frame {...p}>
-      <div className="row">{groups.map(x => <button key={x} className={'pill' + (x === g ? ' on' : '')} onClick={() => setG(x)}>{x}</button>)}</div>
-      <div className="grid">
-        {FIRST_WORDS[g].map(w => (
-          <button key={w.w} className="tile" style={{ background: p.activity.color }} onClick={() => speak(w.w)}>
-            <span className="em" style={{ fontSize: '3.4rem' }}>{w.e}</span><span className="nm" style={{ fontSize: '1.3rem' }}>{w.w}</span>
-          </button>
-        ))}
-      </div>
-    </Frame>
+    <Reel {...p} count={words.length} resetKey={g} onActive={say} onTap={say}
+      chips={groups.map(x => <button key={x} className={'pill' + (x === g ? ' on' : '')} onClick={() => setG(x)}>{x}</button>)}
+      render={i => <><div className="em">{words[i].e}</div><div className="h" style={{ fontSize: '2.6rem' }}>{words[i].w}</div></>} />
   );
 }
 
