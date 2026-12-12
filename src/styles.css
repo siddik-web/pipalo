@@ -378,3 +378,15 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
 .jigsaw-complete { margin-top:14px; min-height:300px; }
 .jigsaw-complete .game-complete-mascot { width:64px; height:64px; font-size:2.4rem; }
 @media (prefers-reduced-motion:reduce) { .game-complete-mascot { animation:none; } }
+
+
+/* Consistent progress and gentle answer feedback across practice activities */
+.practice-progress-wrap { max-width:520px; margin:0 auto 14px; padding:11px 14px 8px; border:1px solid rgba(255,255,255,.88); border-radius:17px; background:rgba(255,255,255,.76); }
+.practice-progress-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#8293A2; font-size:.67rem; font-weight:850; }
+.practice-progress-meta strong { color:#397FB7; font-size:.72rem; }
+.practice-progress { height:9px; margin-top:8px; overflow:hidden; border-radius:99px; background:#E8EFF4; }
+.practice-progress i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#7CC4FF,#75D5A0); transition:width .25s ease; }
+.practice-feedback { min-height:20px; padding-top:5px; color:transparent; font-size:.72rem; font-weight:900; text-align:center; }
+.practice-feedback.visible.correct { color:#32956A; }
+.practice-feedback.visible.try { color:#C28A32; }
+@media (prefers-reduced-motion:reduce) { .practice-progress i { transition:none; } }
