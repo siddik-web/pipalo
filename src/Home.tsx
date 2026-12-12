@@ -42,7 +42,9 @@ export function Home({ onOpen, onParent }: { onOpen: (id: string) => void; onPar
     (myProgress[y.id] ?? 0) - (myProgress[x.id] ?? 0)
   );
   const featured = visible.find(a => a.id === 'alphabet') ?? visible[0];
-  const completed = Object.values(myBest).filter(n => n > 0).length;
+  const alphabet = visible.find(a => a.id === 'alphabet');
+  const tried = Object.keys(myProgress).length;
+  const sessions = Object.values(myProgress).reduce((sum, n) => sum + n, 0);
   const openActivity = (id: string) => (plus || isFree(id) ? onOpen(id) : setPaywall(true));
 
   return (
@@ -68,7 +70,7 @@ export function Home({ onOpen, onParent }: { onOpen: (id: string) => void; onPar
         <div className="welcome-art" aria-hidden="true"><span className="sun">☀️</span><span className="rainbow">🌈</span><span className="welcome-bird">🐥</span><span className="sparkle sparkle-one">✦</span><span className="sparkle sparkle-two">✧</span></div>
       </section>
 
-      {section === 'home' && (
+      {section === 'home' && alphabet && (
         <section className="continue-card">
           <div className="continue-icon">🔤</div>
           <div className="continue-copy"><span className="eyebrow">A LITTLE MORE PRACTICE</span><strong>Alphabet adventure</strong><span>Letters are waiting for you!</span></div>
@@ -84,7 +86,7 @@ export function Home({ onOpen, onParent }: { onOpen: (id: string) => void; onPar
       {section === 'rewards' ? (
         <section className="rewards-panel">
           <div className="reward-total"><span>⭐</span><div><strong>{myStars}</strong><small>stars collected</small></div></div>
-          <div className="reward-stats"><div><strong>{completed}</strong><span>activities tried</span></div><div><strong>{Object.keys(myProgress).length}</strong><span>play sessions</span></div></div>
+          <div className="reward-stats"><div><strong>{tried}</strong><span>activities tried</span></div><div><strong>{sessions}</strong><span>play sessions</span></div></div>
           <h3>Best results</h3>
           {Object.entries(myBest).filter(([, n]) => n > 0).length === 0 && <p className="home-empty">Your stars will appear here as you play. Have fun exploring!</p>}
           {Object.entries(myBest).filter(([, n]) => n > 0).map(([id, n]) => {

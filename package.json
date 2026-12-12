@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "cap:sync": "npx cap sync"
+    "cap:sync": "npx cap sync",
+    "check": "esbuild src/store.check.ts --bundle --platform=node --log-level=warning | node"
   },
   "dependencies": {
     "@capacitor-community/text-to-speech": "^5.1.0",

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useStore, Age } from './store';
+import { useStore, playedToday, Age } from './store';
 import { ACTIVITIES, QUIZ_IDS, isFree } from './data/registry';
 import { Paywall } from './Paywall';
 import { LANG_NAME, Lang } from './data/content';
@@ -52,7 +52,7 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
   const myBest = s.best[s.activeProfile] ?? {};
   const skills = ACTIVITIES.filter(a => QUIZ_IDS.includes(a.id) && !s.disabled.includes(a.id));
   const next = [...skills].sort((x, y) => (myBest[x.id] ?? 0) - (myBest[y.id] ?? 0)).find(a => (myBest[a.id] ?? 0) < 3);
-  const mins = Math.floor(s.usage.sec / 60);
+  const mins = Math.floor(playedToday(s.usage) / 60);
   const totalSessions = Object.values(mine).reduce((sum, count) => sum + count, 0);
   const earnedStars = s.stars[s.activeProfile] ?? 0;
   const activeChild = s.profiles.find(p => p.id === s.activeProfile);
