@@ -13,5 +13,5 @@ createRoot(document.getElementById('root')!).render(<React.StrictMode><ErrorBoun
 // Warm the sounds every activity uses so the first tap is instant.
 preloadSpeech(['cheer-1', 'cheer-2', 'cheer-3', ...Array.from({ length: 10 }, (_, i) => String(i + 1))]);
 
-// Development builds (or VITE_UNLOCK_ALL=1) start with every activity unlocked.
-if (import.meta.env.DEV || import.meta.env.VITE_UNLOCK_ALL) useStore.getState().set({ plus: true });
+// Everything is unlocked in every build for now (family testing). Remove this line to bring the paywall back.
+useStore.getState().set({ plus: true });
