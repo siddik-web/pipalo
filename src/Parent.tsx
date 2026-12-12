@@ -207,6 +207,10 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
           <label className="pill">↑ Restore data<input type="file" accept="application/json" hidden onChange={e => importData(e.target.files?.[0])} /></label>
         </div>
       </div>
+      <div className="panel">
+        <h3>Credits</h3>
+        <div className="sub">Piano sounds: Salamander Grand Piano V3 by Alexander Holm, licensed CC BY 3.0 (creativecommons.org/licenses/by/3.0). Trimmed and converted to MP3.</div>
+      </div>
       {paywall && <Paywall onClose={() => setPaywall(false)} />}
     </div>
   );
