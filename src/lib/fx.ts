@@ -35,3 +35,18 @@ export function cheer() {
   burst();
   useStore.getState().addStar();
 }
+
+let advancing = false;
+/**
+ * Celebrate, then load the next question after a pause so the praise is heard
+ * before the new prompt is spoken. Taps during the pause are ignored.
+ */
+export function cheerThen(next: () => void, ms = 1500) {
+  if (advancing) return;
+  advancing = true;
+  cheer();
+  setTimeout(() => { advancing = false; next(); }, ms);
+}
+
+/** True while a celebration is playing and the next question has not loaded yet. */
+export const isAdvancing = () => advancing;
