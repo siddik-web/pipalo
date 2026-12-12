@@ -13,6 +13,7 @@ function PairBoard({ p, faces, cols }: { p: Props; faces: (Face & { id: number }
   const [cards, setCards] = useState(faces);
   const [open, setOpen] = useState<number[]>([]);
   const [done, setDone] = useState<string[]>([]);
+  const [attempts, setAttempts] = useState(0);
   const pairs = new Set(faces.map(f => f.key)).size;
   const flip = (i: number) => {
     const c = cards[i];
@@ -20,11 +21,24 @@ function PairBoard({ p, faces, cols }: { p: Props; faces: (Face & { id: number }
     const o = [...open, i]; setOpen(o); pop();
     if (c.say) speak(c.say);
     if (o.length === 2) {
+      setAttempts(a => a + 1);
       if (cards[o[0]].key === cards[o[1]].key) setTimeout(() => { cheer(); setDone(d => [...d, c.key]); setOpen([]); }, 600);
       else setTimeout(() => { wobbleSound(); setOpen([]); }, 1000);
     }
   };
-  const again = () => { setCards(shuffle(cards)); setDone([]); setOpen([]); };
+  const again = () => { setCards(shuffle(faces)); setDone([]); setOpen([]); setAttempts(0); };
+  if (done.length === pairs) return (
+    <Frame {...p}>
+      <section className="game-complete" aria-live="polite">
+        <div className="game-complete-mascot">🎉</div>
+        <p className="game-complete-eyebrow">MATCHING MASTER</p>
+        <h2>All pairs found!</h2>
+        <p className="game-complete-copy">You matched every pair. Great memory and careful thinking!</p>
+        <div className="game-complete-stat"><strong>{pairs}</strong><span>pairs matched</span><strong>{attempts}</strong><span>tries taken</span></div>
+        <div className="game-complete-actions"><button className="pill on" onClick={again}>🔁 Play again</button><button className="pill" onClick={p.onBack}>← Activities</button></div>
+      </section>
+    </Frame>
+  );
   return (
     <Frame {...p}>
       <div className="glyphs" style={{ gridTemplateColumns: `repeat(${cols},1fr)` }}>
@@ -33,7 +47,6 @@ function PairBoard({ p, faces, cols }: { p: Props; faces: (Face & { id: number }
           return <button key={c.id} className={'card' + (up ? '' : ' down')} style={{ fontSize: c.label.length > 3 ? '1.3rem' : '2.2rem', fontWeight: 900 }} aria-label={up ? c.label : 'Hidden card'} onClick={() => flip(i)}>{up ? c.label : '?'}</button>;
         })}
       </div>
-      {done.length === pairs && <div className="row"><button className="pill on" onClick={again}>🎉 Again</button></div>}
     </Frame>
   );
 }
