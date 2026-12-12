@@ -125,30 +125,47 @@ export function Rhymes(p: Props) {
   );
 }
 
-const NOTES = [261.63, 293.66, 329.63, 349.23, 392, 440, 493.88, 523.25];
-const NAMES = ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C'];
+const NOTES = [261.63, 293.66, 329.63, 349.23, 392, 440, 493.88, 523.25, 587.33, 659.25];
+const NAMES = ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C', 'D', 'E'];
+const KEY_COLORS = ['#EF5350', '#FB8C00', '#FDD835', '#66BB6A', '#26C6DA', '#42A5F5', '#7E57C2', '#EF5350', '#FB8C00', '#FDD835'];
 const SONGS: { title: string; seq: number[] }[] = [
   { title: 'Twinkle', seq: [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0] },
   { title: 'Mary', seq: [2, 1, 0, 1, 2, 2, 2, 1, 1, 1, 2, 4, 4] },
-  { title: 'Ode to Joy', seq: [2, 2, 3, 4, 4, 3, 2, 1, 0, 0, 1, 2, 2, 1, 1] }
+  { title: 'Ode to Joy', seq: [2, 2, 3, 4, 4, 3, 2, 1, 0, 0, 1, 2, 2, 1, 1] },
+  { title: 'Hot Cross Buns', seq: [2, 1, 0, 2, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 1, 0] },
+  { title: 'Jingle Bells', seq: [2, 2, 2, 2, 2, 2, 2, 4, 0, 1, 2] },
+  { title: 'Row Your Boat', seq: [0, 0, 0, 1, 2, 2, 1, 2, 3, 4] },
+  { title: 'Happy Birthday', seq: [4, 4, 5, 4, 7, 6, 4, 4, 5, 4, 8, 7] }
 ];
 export function Piano(p: Props) {
   const [song, setSong] = useState<number | null>(null);
   const [step, setStep] = useState(0);
   const [act, setAct] = useState(-1);
+  const timers = useRef<number[]>([]);
+  const stopDemo = () => { timers.current.forEach(clearTimeout); timers.current = []; };
+  useEffect(() => stopDemo, []);
   const target = song !== null ? SONGS[song].seq[step] : -1;
+  const flash = (i: number) => { setAct(i); setTimeout(() => setAct(-1), 200); };
   const hit = (i: number) => {
-    tone(NOTES[i], 0.6, 'triangle', 0.3); setAct(i); setTimeout(() => setAct(-1), 200);
+    stopDemo();
+    tone(NOTES[i], 0.6, 'triangle', 0.3); flash(i);
     if (song !== null && i === target) { if (step + 1 >= SONGS[song].seq.length) { cheer(); setStep(0); } else setStep(step + 1); }
+  };
+  const pick = (i: number | null) => { stopDemo(); setSong(i); setStep(0); };
+  const listen = () => {
+    if (song === null) return;
+    stopDemo(); setStep(0);
+    SONGS[song].seq.forEach((n, k) => timers.current.push(window.setTimeout(() => { tone(NOTES[n], 0.6, 'triangle', 0.3); flash(n); }, k * 500)));
   };
   return (
     <Frame {...p}>
       <div className="row">
-        <button className={'pill' + (song === null ? ' on' : '')} onClick={() => { setSong(null); setStep(0); }}>Free play</button>
-        {SONGS.map((s, i) => <button key={s.title} className={'pill' + (song === i ? ' on' : '')} onClick={() => { setSong(i); setStep(0); }}>{s.title}</button>)}
+        <button className={'pill' + (song === null ? ' on' : '')} onClick={() => pick(null)}>Free play</button>
+        {SONGS.map((s, i) => <button key={s.title} className={'pill' + (song === i ? ' on' : '')} onClick={() => pick(i)}>{s.title}</button>)}
       </div>
+      {song !== null && <div className="row"><button className="pill" aria-label="Listen to the song" onClick={listen}>🔊 Listen</button><span className="sub">{step} / {SONGS[song].seq.length}</span></div>}
       <div className="keys">
-        {NOTES.map((_, i) => <button key={i} className={'key' + (act === i || target === i ? ' act' : '')} onPointerDown={() => hit(i)}>{NAMES[i]}</button>)}
+        {NOTES.map((_, i) => <button key={i} className={'key' + (act === i || target === i ? ' act' : '')} style={{ borderTop: `10px solid ${KEY_COLORS[i]}` }} onPointerDown={() => hit(i)}>{NAMES[i]}</button>)}
       </div>
     </Frame>
   );
