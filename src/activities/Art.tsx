@@ -127,7 +127,8 @@ export function Rhymes(p: Props) {
 
 const NOTES = [261.63, 293.66, 329.63, 349.23, 392, 440, 493.88, 523.25, 587.33, 659.25];
 const NAMES = ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C', 'D', 'E'];
-const KEY_COLORS = ['#EF5350', '#FB8C00', '#FDD835', '#66BB6A', '#26C6DA', '#42A5F5', '#7E57C2', '#EF5350', '#FB8C00', '#FDD835'];
+// Black keys sit on the seam after white key `after`.
+const BLACKS = [{ after: 0, f: 277.18 }, { after: 1, f: 311.13 }, { after: 3, f: 369.99 }, { after: 4, f: 415.3 }, { after: 5, f: 466.16 }, { after: 7, f: 554.37 }, { after: 8, f: 622.25 }];
 const SONGS: { title: string; seq: number[] }[] = [
   { title: 'Twinkle', seq: [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0] },
   { title: 'Mary', seq: [2, 1, 0, 1, 2, 2, 2, 1, 1, 1, 2, 4, 4] },
@@ -141,6 +142,7 @@ export function Piano(p: Props) {
   const [song, setSong] = useState<number | null>(null);
   const [step, setStep] = useState(0);
   const [act, setAct] = useState(-1);
+  const [actB, setActB] = useState(-1);
   const timers = useRef<number[]>([]);
   const stopDemo = () => { timers.current.forEach(clearTimeout); timers.current = []; };
   useEffect(() => stopDemo, []);
@@ -151,6 +153,7 @@ export function Piano(p: Props) {
     tone(NOTES[i], 0.6, 'triangle', 0.3); flash(i);
     if (song !== null && i === target) { if (step + 1 >= SONGS[song].seq.length) { cheer(); setStep(0); } else setStep(step + 1); }
   };
+  const hitBlack = (i: number) => { stopDemo(); tone(BLACKS[i].f, 0.6, 'triangle', 0.3); setActB(i); setTimeout(() => setActB(-1), 200); };
   const pick = (i: number | null) => { stopDemo(); setSong(i); setStep(0); };
   const listen = () => {
     if (song === null) return;
@@ -164,8 +167,12 @@ export function Piano(p: Props) {
         {SONGS.map((s, i) => <button key={s.title} className={'pill' + (song === i ? ' on' : '')} onClick={() => pick(i)}>{s.title}</button>)}
       </div>
       {song !== null && <div className="row"><button className="pill" aria-label="Listen to the song" onClick={listen}>🔊 Listen</button><span className="sub">{step} / {SONGS[song].seq.length}</span></div>}
-      <div className="keys">
-        {NOTES.map((_, i) => <button key={i} className={'key' + (act === i || target === i ? ' act' : '')} style={{ borderTop: `10px solid ${KEY_COLORS[i]}` }} onPointerDown={() => hit(i)}>{NAMES[i]}</button>)}
+      <div className="piano">
+        <div className="felt" />
+        <div className="keys">
+          {NOTES.map((_, i) => <button key={i} aria-label={NAMES[i]} className={'key' + (act === i ? ' act' : '') + (target === i ? ' hint' : '')} onPointerDown={() => hit(i)}>{NAMES[i]}</button>)}
+          {BLACKS.map((k, i) => <button key={'b' + i} aria-label="Sharp" className={'bkey' + (actB === i ? ' act' : '')} style={{ left: `${(k.after + 1) * 10}%` }} onPointerDown={() => hitBlack(i)} />)}
+        </div>
       </div>
     </Frame>
   );
