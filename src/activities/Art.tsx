@@ -3,6 +3,7 @@ import { Scene, SceneName } from './Scene';
 import { Frame, Props } from './Frame';
 import { COLORS } from '../data/content';
 import { speak, pianoNote, preloadPiano, yay } from '../lib/speech';
+import { useStore } from '../store';
 import { cheer } from '../lib/fx';
 import { saveFile, canvasBlob } from '../lib/files';
 
@@ -144,35 +145,71 @@ const SONGS: { title: string; seq: number[] }[] = [
   { title: 'Rain, Rain', seq: [4, 2, 4, 4, 2, 4, 4, 2, 4, 4, 2] },
   { title: 'Do Re Mi', seq: [0, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0] }
 ];
+const BASE_SONGS = SONGS.slice().sort((x, y) => x.seq.length - y.seq.length);
+const DRILLS = [[0, 1], [0, 1, 2], [2, 1, 0], [0, 2, 4], [4, 2, 0], [0, 1, 2, 3], [0, 1, 2, 3, 4]];
+/** Deterministic melodies so every child sees the same level. */
+function walk(seed: number, len: number, top: number): number[] {
+  let r = seed * 9301 + 49297; const next = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+  const out = [Math.floor(next() * 3)];
+  while (out.length < len) {
+    const d = (next() < 0.5 ? -1 : 1) * (next() < 0.7 ? 1 : 2);
+    const n = out[out.length - 1] + d;
+    out.push(n < 0 || n > top ? out[out.length - 1] - d : n);
+  }
+  return out;
+}
+/** 50 piano levels: note drills, then the songs shortest-first, then longer and wider melodies. */
+export const PIANO_LEVELS: { title: string; seq: number[] }[] = [
+  ...DRILLS.map(seq => ({ title: 'Notes', seq })),
+  ...BASE_SONGS,
+  ...Array.from({ length: 30 }, (_, i) => {
+    const top = Math.min(9, 4 + Math.floor(i / 4));
+    if (i % 5 === 4) {
+      const up = Array.from({ length: top + 1 }, (_, k) => k);
+      return { title: 'Scale', seq: [...up, ...up.slice(0, -1).reverse()] };
+    }
+    return { title: 'Melody', seq: walk(i + 1, 10 + Math.floor(i * 0.5), top) };
+  })
+];
 export function Piano(p: Props) {
   const [song, setSong] = useState<number | null>(null);
+  const [menu, setMenu] = useState(false);
+  const unlocked = useStore(st => st.pianoLevel[st.activeProfile] ?? 1);
   const [step, setStep] = useState(0);
   const [act, setAct] = useState(-1);
   const [actB, setActB] = useState(-1);
   const timers = useRef<number[]>([]);
   const stopDemo = () => { timers.current.forEach(clearTimeout); timers.current = []; };
   useEffect(() => { preloadPiano(); return stopDemo; }, []);
-  const target = song !== null ? SONGS[song].seq[step] : -1;
+  const target = song !== null ? PIANO_LEVELS[song].seq[step] : -1;
   const flash = (i: number) => { setAct(i); setTimeout(() => setAct(-1), 200); };
   const hit = (i: number) => {
     stopDemo();
     pianoNote(NOTES[i]); flash(i);
-    if (song !== null && i === target) { if (step + 1 >= SONGS[song].seq.length) { cheer(); setStep(0); } else setStep(step + 1); }
+    if (song !== null && i === target) { if (step + 1 >= PIANO_LEVELS[song].seq.length) { cheer(); useStore.getState().unlockPiano(Math.min(song + 2, PIANO_LEVELS.length)); setStep(0); } else setStep(step + 1); }
   };
   const hitBlack = (i: number) => { stopDemo(); pianoNote(BLACKS[i].f); setActB(i); setTimeout(() => setActB(-1), 200); };
   const pick = (i: number | null) => { stopDemo(); setSong(i); setStep(0); };
   const listen = () => {
     if (song === null) return;
     stopDemo(); setStep(0);
-    SONGS[song].seq.forEach((n, k) => timers.current.push(window.setTimeout(() => { pianoNote(NOTES[n]); flash(n); }, k * 500)));
+    PIANO_LEVELS[song].seq.forEach((n, k) => timers.current.push(window.setTimeout(() => { pianoNote(NOTES[n]); flash(n); }, k * 500)));
   };
   return (
     <Frame {...p}>
       <div className="row">
-        <button className={'pill' + (song === null ? ' on' : '')} onClick={() => pick(null)}>Free play</button>
-        {SONGS.map((s, i) => <button key={s.title} className={'pill' + (song === i ? ' on' : '')} onClick={() => pick(i)}>{s.title}</button>)}
+        <button className={'pill' + (song === null && !menu ? ' on' : '')} onClick={() => { pick(null); setMenu(false); }}>Free play</button>
+        <button className={'pill' + (menu ? ' on' : '')} onClick={() => setMenu(!menu)}>🎵 Levels{song !== null ? ` · ${song + 1}` : ''}</button>
       </div>
-      {song !== null && <div className="row"><button className="pill" aria-label="Listen to the song" onClick={listen}>🔊 Listen</button><span className="sub">{step} / {SONGS[song].seq.length}</span></div>}
+      {menu && <div className="row" style={{ maxWidth: 480, margin: '0 auto' }}>
+        {PIANO_LEVELS.map((l, i) => (
+          <button key={i} className={'pill' + (song === i ? ' on' : '')} disabled={i + 1 > unlocked} aria-label={`Level ${i + 1}`}
+            style={{ minWidth: 56, opacity: i + 1 > unlocked ? 0.45 : 1 }} onClick={() => { pick(i); setMenu(false); }}>{i + 1 > unlocked ? '🔒' : i + 1}</button>
+        ))}
+      </div>}
+      {song !== null && <div className="row"><span className="sub">{PIANO_LEVELS[song].title} {song + 1}/{PIANO_LEVELS.length}</span></div>}
+      {song !== null && step === 0 && song + 1 < unlocked && song + 1 < PIANO_LEVELS.length && <div className="row"><button className="pill" onClick={() => pick(song + 1)}>Next ➜</button></div>}
+      {song !== null && <div className="row"><button className="pill" aria-label="Listen to the song" onClick={listen}>🔊 Listen</button><span className="sub">{step} / {PIANO_LEVELS[song].seq.length}</span></div>}
       <div className="piano">
         <div className="felt" />
         <div className="keys">
