@@ -51,6 +51,10 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
   const skills = ACTIVITIES.filter(a => QUIZ_IDS.includes(a.id) && !s.disabled.includes(a.id));
   const next = [...skills].sort((x, y) => (myBest[x.id] ?? 0) - (myBest[y.id] ?? 0)).find(a => (myBest[a.id] ?? 0) < 3);
   const mins = Math.floor(s.usage.sec / 60);
+  const totalSessions = Object.values(mine).reduce((sum, count) => sum + count, 0);
+  const earnedStars = s.stars[s.activeProfile] ?? 0;
+  const masteredSkills = skills.filter(a => (myBest[a.id] ?? 0) >= 3).length;
+  const activeActivities = Object.keys(mine).length;
 
   const exportData = () => {
     const blob = new Blob([JSON.stringify({ progress: s.progress, profiles: s.profiles, stars: s.stars, best: s.best, jigsaw: s.jigsaw, pianoLevel: s.pianoLevel }, null, 2)], { type: 'application/json' });
@@ -65,9 +69,23 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
     <div className="screen">
       <div className="top">
         <button className="back" onClick={onExit}>←</button>
-        <h2 className="title">Parent area</h2>
+        <h2 className="title">Parent dashboard</h2>
         <span />
       </div>
+
+      <section className="parent-overview" aria-label="Child learning overview">
+        <div className="parent-overview-head">
+          <div><span className="parent-eyebrow">YOUR CHILD'S LEARNING</span><h3>{s.profiles.find(p => p.id === s.activeProfile)?.name || 'Little learner'}</h3><p>A little progress every day adds up.</p></div>
+          <span className="parent-avatar" aria-hidden="true">🌱</span>
+        </div>
+        <div className="parent-metrics">
+          <div><span>⭐</span><strong>{earnedStars}</strong><small>Stars earned</small></div>
+          <div><span>🎯</span><strong>{masteredSkills}/{skills.length}</strong><small>Skills mastered</small></div>
+          <div><span>📚</span><strong>{totalSessions}</strong><small>Activities tried</small></div>
+          <div><span>⏱️</span><strong>{mins}m</strong><small>Play today</small></div>
+        </div>
+        <div className="parent-overview-foot"><span>{activeActivities} activities explored</span><span>{s.age} years · {s.langs.length} languages</span></div>
+      </section>
 
       <div className="panel">
         <h3>Pipalo Plus</h3>
@@ -162,15 +180,16 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
         </div>
       )}
 
-      <div className="panel">
-        <h3>Progress</h3>
-        {Object.keys(mine).length === 0 && <div className="sub">Nothing yet.</div>}
-        {Object.entries(mine).map(([id, n]) => (
-          <div key={id} className="sw"><span>{note(ACTIVITIES.find(a => a.id === id)?.title.en ?? id, n)}</span></div>
-        ))}
-        <div className="row">
-          <button className="pill" onClick={exportData}>Back up</button>
-          <label className="pill">Restore<input type="file" accept="application/json" hidden onChange={e => importData(e.target.files?.[0])} /></label>
+      <div className="panel parent-progress-panel">
+        <div className="parent-section-heading"><div><span className="parent-eyebrow">LEARNING JOURNEY</span><h3>Activity history</h3></div><span className="parent-total">{totalSessions} sessions</span></div>
+        {Object.keys(mine).length === 0 && <div className="parent-empty"><span>🧸</span><strong>The learning journey starts here</strong><small>Completed activities will appear here as your child explores.</small></div>}
+        {Object.entries(mine).sort((a,b) => b[1]-a[1]).map(([id, n]) => {
+          const activity = ACTIVITIES.find(a => a.id === id);
+          return <div key={id} className="parent-history-row"><span className="parent-history-icon">{activity?.emoji ?? '🎈'}</span><div className="parent-history-copy"><strong>{activity?.title.en ?? id}</strong><small>{note(activity?.title.en ?? id, n)}</small></div><span className="parent-history-count">{n}×</span></div>;
+        })}
+        <div className="parent-backup-actions">
+          <button className="pill" onClick={exportData}>↓ Back up data</button>
+          <label className="pill">↑ Restore data<input type="file" accept="application/json" hidden onChange={e => importData(e.target.files?.[0])} /></label>
         </div>
       </div>
       {paywall && <Paywall onClose={() => setPaywall(false)} />}
