@@ -113,7 +113,13 @@ export const ANIMALS = [
   { name: 'Cow', emoji: '🐮', sound: 'Moo' }, { name: 'Dog', emoji: '🐶', sound: 'Woof' },
   { name: 'Cat', emoji: '🐱', sound: 'Meow' }, { name: 'Duck', emoji: '🦆', sound: 'Quack' },
   { name: 'Sheep', emoji: '🐑', sound: 'Baa' }, { name: 'Lion', emoji: '🦁', sound: 'Roar' },
-  { name: 'Pig', emoji: '🐷', sound: 'Oink' }, { name: 'Frog', emoji: '🐸', sound: 'Ribbit' }
+  { name: 'Pig', emoji: '🐷', sound: 'Oink' }, { name: 'Frog', emoji: '🐸', sound: 'Ribbit' },
+  { name: 'Horse', emoji: '🐴', sound: 'Neigh' }, { name: 'Rooster', emoji: '🐓', sound: 'Cock-a-doodle-doo' },
+  { name: 'Donkey', emoji: '🫏', sound: 'Hee-haw' }, { name: 'Owl', emoji: '🦉', sound: 'Hoot' },
+  { name: 'Snake', emoji: '🐍', sound: 'Hiss' }, { name: 'Bee', emoji: '🐝', sound: 'Buzz' },
+  { name: 'Mouse', emoji: '🐭', sound: 'Squeak' }, { name: 'Elephant', emoji: '🐘', sound: 'Toot' },
+  { name: 'Monkey', emoji: '🐵', sound: 'Ooh ooh ah ah' }, { name: 'Wolf', emoji: '🐺', sound: 'Howl' },
+  { name: 'Turkey', emoji: '🦃', sound: 'Gobble' }, { name: 'Bird', emoji: '🐦', sound: 'Tweet' }
 ];
 
 export const FIRST_WORDS: Record<string, { w: string; e: string }[]> = {
