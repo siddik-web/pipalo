@@ -193,3 +193,10 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
 .lt-prog i { display:block; height:100%; background:var(--blue); transition:width .3s; }
 .lt-opt { min-width:min(28vw,120px); min-height:min(28vw,120px); font-size:3.4rem; }
 @media (prefers-reduced-motion:reduce) { .lt-prog i { transition:none; } }
+
+/* Parent area skill meters */
+.skill { margin-bottom:10px; }
+.skill .meter { height:10px; border-radius:999px; background:rgba(39,65,90,.12); overflow:hidden; }
+.skill .meter i { display:block; height:100%; background:var(--blue); border-radius:999px; transition:width .3s; }
+.skill .meter[aria-valuenow="3"] i { background:#4CAF50; }
+@media (prefers-reduced-motion:reduce) { .skill .meter i { transition:none; } }

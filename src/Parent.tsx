@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useStore, Age } from './store';
-import { ACTIVITIES, isFree } from './data/registry';
+import { ACTIVITIES, QUIZ_IDS, isFree } from './data/registry';
 import { Paywall } from './Paywall';
 import { LANG_NAME, Lang } from './data/content';
 import { saveFile } from './lib/files';
@@ -47,6 +47,9 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
   const [name, setName] = useState('');
   const [paywall, setPaywall] = useState(false);
   const mine = s.progress[s.activeProfile] ?? {};
+  const myBest = s.best[s.activeProfile] ?? {};
+  const skills = ACTIVITIES.filter(a => QUIZ_IDS.includes(a.id) && !s.disabled.includes(a.id));
+  const next = [...skills].sort((x, y) => (myBest[x.id] ?? 0) - (myBest[y.id] ?? 0)).find(a => (myBest[a.id] ?? 0) < 3);
   const mins = Math.floor(s.usage.sec / 60);
 
   const exportData = () => {
@@ -141,6 +144,23 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
             <input type="checkbox" checked={!s.disabled.includes(a.id)} onChange={() => s.toggleActivity(a.id)} /></label>
         ))}
       </div>
+
+      {skills.length > 0 && (
+        <div className="panel">
+          <h3>Skills</h3>
+          {skills.map(a => {
+            const n = myBest[a.id] ?? 0;
+            return (
+              <div key={a.id} className="skill">
+                <div className="sw"><span>{a.emoji} {a.title.en}</span><span>{n ? `${'★'.repeat(n)}${'☆'.repeat(3 - n)}` : 'Not played yet'}</span></div>
+                <div className="meter" role="progressbar" aria-label={`${a.title.en} best result`} aria-valuemin={0} aria-valuemax={3} aria-valuenow={n}><i style={{ width: `${(n / 3) * 100}%` }} /></div>
+              </div>
+            );
+          })}
+          <div className="sub">{next ? `Practise next: ${next.title.en}.` : 'All quizzes at three stars. Well done!'}</div>
+          <div className="sub">Stars show your child's best round: three for at most one slip.</div>
+        </div>
+      )}
 
       <div className="panel">
         <h3>Progress</h3>

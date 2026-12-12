@@ -59,6 +59,9 @@ export const ACTIVITIES: Activity[] = [
   a('bubble-pop', 'play', '🫧', 'Bubble Pop', 'বুদবুদ ফোটাও', 'シャボンだま', '#81D4FA')
 ];
 
+/** Quizzes that save a best 1 to 3 star result (see Quiz.tsx). */
+export const QUIZ_IDS = ['listen-touch', 'find-letter', 'first-letter', 'big-small'];
+
 /** Free forever. Everything else needs the one-time Pipalo Plus unlock. */
 export const FREE_IDS = ['alphabet', 'listen-touch', 'find-letter', 'first-letter', 'big-small', 'numbers', 'shapes', 'first-words', 'coloring', 'memory', 'color-tap', 'bubble-pop', 'animal-sounds', 'body-parts', 'number-match', 'letter-match', 'color-echo', 'whats-missing'];
 export const isFree = (id: string) => FREE_IDS.includes(id);
