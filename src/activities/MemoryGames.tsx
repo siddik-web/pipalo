@@ -20,7 +20,7 @@ function PairBoard({ p, faces, cols }: { p: Props; faces: (Face & { id: number }
     const o = [...open, i]; setOpen(o); pop();
     if (c.say) speak(c.say);
     if (o.length === 2) {
-      if (cards[o[0]].key === cards[o[1]].key) setTimeout(() => { cheer(); setDone(d => [...d, c.key]); setOpen([]); }, 600);
+      if (cards[o[0]].key === cards[o[1]].key) setTimeout(() => { cheer(done.length + 1 === pairs); setDone(d => [...d, c.key]); setOpen([]); }, 600);
       else setTimeout(() => { wobbleSound(); setOpen([]); }, 1000);
     }
   };

@@ -10,11 +10,13 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   speechSynthesis.onvoiceschanged = load;
 }
 
-function nativeSpeak(text: string, lang: Lang, rate: number) {
+function nativeSpeak(text: string, lang: Lang, rate: number, onEnd?: () => void) {
   token++; // cancel any clip still loading
   if (source) { try { source.stop(); } catch { /* already stopped */ } source = null; }
+  const my = token;
+  const finished = () => { if (my === token) onEnd?.(); }; // skipped if a newer tap took over
   if (Capacitor.isNativePlatform()) {
-    TextToSpeech.stop().catch(() => {}).then(() => TextToSpeech.speak({ text, lang: LANG_TTS[lang], rate, pitch: 1.1, volume: 1, category: 'ambient' })).catch(() => {});
+    TextToSpeech.stop().catch(() => {}).then(() => TextToSpeech.speak({ text, lang: LANG_TTS[lang], rate, pitch: 1.1, volume: 1, category: 'ambient' })).then(finished).catch(() => {});
     return;
   }
   if (!('speechSynthesis' in window)) return;
@@ -27,6 +29,7 @@ function nativeSpeak(text: string, lang: Lang, rate: number) {
   const v = voices.find(x => x.lang.replace('_', '-').toLowerCase() === code.toLowerCase())
     ?? voices.find(x => x.lang.toLowerCase().startsWith(lang));
   if (v) u.voice = v;
+  u.onend = finished;
   speechSynthesis.speak(u);
 }
 
@@ -83,7 +86,7 @@ function stopAll() {
   else if ('speechSynthesis' in window) speechSynthesis.cancel();
 }
 
-function playUrl(url: string, onFail?: () => void) {
+function playUrl(url: string, onFail?: () => void, onEnd?: () => void) {
   stopAll();
   const my = token;
   const start = (buf: AudioBuffer | null) => {
@@ -93,7 +96,7 @@ function playUrl(url: string, onFail?: () => void) {
     const src = c.createBufferSource();
     src.buffer = buf;
     src.connect(c.destination);
-    src.onended = () => { if (source === src) source = null; };
+    src.onended = () => { if (source === src) { source = null; onEnd?.(); } }; // stop() clears source first, so only a natural end reaches onEnd
     source = src;
     src.start();
   };
@@ -101,7 +104,7 @@ function playUrl(url: string, onFail?: () => void) {
   if (have) start(have); // already decoded: start synchronously, no async hop
   else loadClip(url).then(start);
 }
-const playClip = (slug: string, onFail?: () => void) => playUrl(`${audioBase}${useStore.getState().voice}/${slug}.mp3`, onFail);
+const playClip = (slug: string, onFail?: () => void, onEnd?: () => void) => playUrl(`${audioBase}${useStore.getState().voice}/${slug}.mp3`, onFail, onEnd);
 
 /** Play any bundled sound file (e.g. animal calls) through the same low-latency path; cancels whatever is playing. */
 export function playSound(url: string, onFail?: () => void) { audioCtx(); playUrl(url, onFail); }
@@ -109,12 +112,13 @@ export function preloadSounds(urls: string[]) { urls.forEach(u => { if (!buffers
 /** Silence everything now (use when leaving a card or screen). */
 export function stopSpeech() { stopAll(); }
 
-export function speak(text: string, lang: Lang = 'en', rate = 0.85) {
+/** Say `text`; `onEnd` runs only if it plays to the end (not when interrupted by another sound). */
+export function speak(text: string, lang: Lang = 'en', rate = 0.85, onEnd?: () => void) {
   audioCtx(); // resume inside the tap so iOS allows sound
   whenReady(() => {
     const slug = manifest[useStore.getState().voice]?.[text];
-    if (slug) playClip(slug, () => nativeSpeak(text, lang, rate));
-    else nativeSpeak(text, lang, rate);
+    if (slug) playClip(slug, () => nativeSpeak(text, lang, rate, onEnd), onEnd);
+    else nativeSpeak(text, lang, rate, onEnd);
   });
 }
 
@@ -130,14 +134,14 @@ export function preloadSpeech(texts: string[]) {
 }
 
 /** Short spoken praise after the cheer jingle; skipped if something is already being said. */
-export function sayCheer() {
+export function sayCheer(delay = 560) {
   setTimeout(() => {
     if (source) return;
     manifestReady.then(() => {
       const n = 1 + Math.floor(Math.random() * 3);
       if (manifest[useStore.getState().voice]?.[`cheer-${n}`]) playClip(`cheer-${n}`);
     });
-  }, 560);
+  }, delay);
 }
 
 export function tone(freq: number, dur = 0.35, type: OscillatorType = 'sine', gain = 0.2) {
@@ -231,5 +235,7 @@ function synthPiano(freq: number, vol = 0.5) {
 }
 
 export const pop = () => tone(520 + Math.random() * 300, 0.12, 'triangle', 0.25);
+/** Longer rising run for finishing a whole game (about 0.7s). */
+export const fanfare = () => { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, i === 3 ? 0.45 : 0.15), i * 130)); };
 export const yay = () => { tone(523, 0.15); setTimeout(() => tone(659, 0.15), 120); setTimeout(() => tone(784, 0.3), 240); };
 export const wobbleSound = () => tone(180, 0.2, 'sine', 0.12);

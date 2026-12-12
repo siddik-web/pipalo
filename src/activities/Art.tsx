@@ -101,7 +101,7 @@ export function Storybooks(p: Props) {
         <button className="pill" aria-label="Back to books" onClick={() => setB(null)}>📚</button>
         <button className="pill" aria-label="Previous" disabled={pg === 0} onClick={() => { setPg(pg - 1); speak(s.pages[pg - 1].t); }}>◀</button>
         <button className="pill" aria-label="Listen" onClick={() => speak(page.t)}>🔊</button>
-        <button className="pill on" aria-label="Next" disabled={pg === s.pages.length - 1} onClick={() => { setPg(pg + 1); speak(s.pages[pg + 1].t); }}>▶</button>
+        <button className="pill on" aria-label="Next" disabled={pg === s.pages.length - 1} onClick={() => { setPg(pg + 1); speak(s.pages[pg + 1].t); if (pg + 1 === s.pages.length - 1) yay(); }}>▶</button>
       </div>
     </Frame>
   );
@@ -115,13 +115,13 @@ const RHYMES = [
 ];
 export function Rhymes(p: Props) {
   const [r, setR] = useState<number | null>(null);
-  if (r === null) return <Frame {...p}><Scene theme="candy" /><div className="grid">{RHYMES.map((x, i) => <button key={x.title} className="tile" style={{ background: RHYME_COLORS[i] }} onClick={() => { setR(i); speak(x.lines.join(' '), 'en', 0.8); }}><span className="em">🎵</span><span className="nm">{x.title}</span></button>)}</div></Frame>;
+  if (r === null) return <Frame {...p}><Scene theme="candy" /><div className="grid">{RHYMES.map((x, i) => <button key={x.title} className="tile" style={{ background: RHYME_COLORS[i] }} onClick={() => { setR(i); speak(x.lines.join(' '), 'en', 0.8, yay); }}><span className="em">🎵</span><span className="nm">{x.title}</span></button>)}</div></Frame>;
   const x = RHYMES[r];
   return (
     <Frame {...p}>
       <Scene theme={RHYME_SCENES[r]} />
       <div className="big">{x.lines.map(l => <div key={l} className="story">{l}</div>)}</div>
-      <div className="row"><button className="pill" aria-label="Back to songs" onClick={() => setR(null)}>🎵</button><button className="pill on" aria-label="Listen" onClick={() => speak(x.lines.join(' '), 'en', 0.8)}>🔊</button></div>
+      <div className="row"><button className="pill" aria-label="Back to songs" onClick={() => setR(null)}>🎵</button><button className="pill on" aria-label="Listen" onClick={() => speak(x.lines.join(' '), 'en', 0.8, yay)}>🔊</button></div>
     </Frame>
   );
 }
