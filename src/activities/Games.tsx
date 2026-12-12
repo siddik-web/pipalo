@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Frame, Props, rand, shuffle } from './Frame';
 import { COLORS, ANIMALS, SHAPES, FIRST_WORDS, enUpper, numberText } from '../data/content';
-import { speak, wobbleSound, pop, preloadSpeech } from '../lib/speech';
+import { speak, wobbleSound, pop, preloadSpeech, playSound, preloadSounds } from '../lib/speech';
 import { Reel } from './Reel';
 import { cheer } from '../lib/fx';
 import { useStore } from '../store';
@@ -91,17 +91,17 @@ export function Memory(p: Props) {
 }
 
 export function AnimalSounds(p: Props) {
-  const audio = useRef<HTMLAudioElement | null>(null);
   const timer = useRef<number>();
+  const url = (f: string) => `${import.meta.env.BASE_URL}sounds/${f}`;
+  useEffect(() => { preloadSpeech(ANIMALS.map(a => a.name)); preloadSounds(ANIMALS.filter(a => a.file).map(a => url(a.file!))); }, []);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const say = (i: number) => {
     const a = ANIMALS[i];
-    audio.current?.pause(); clearTimeout(timer.current);
+    clearTimeout(timer.current);
     if (!a.file) { speak(`${a.name}. ${a.sound}!`, 'en', 0.9); return; }
     speak(a.name, 'en', 0.9);
-    timer.current = window.setTimeout(() => {
-      audio.current = new Audio(`${import.meta.env.BASE_URL}sounds/${a.file}`);
-      audio.current.play().catch(() => speak(`${a.sound}!`, 'en', 0.9));
-    }, 900);
+    // Call plays right after the name; a newer swipe/tap clears this timer and cancels the sound.
+    timer.current = window.setTimeout(() => playSound(url(a.file!), () => speak(`${a.sound}!`, 'en', 0.9)), 700);
   };
   return (
     <Reel {...p} count={ANIMALS.length} onActive={say} onTap={say}

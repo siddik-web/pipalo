@@ -54,11 +54,15 @@ export function Reel({ activity, onBack, count, render, onActive, onTap, resetKe
       raf = requestAnimationFrame(() => {
         const i = Math.max(0, Math.min(count - 1, Math.round(el.scrollTop / el.clientHeight)));
         if (i !== live.current.active) { live.current.active = i; setActive(i); setMoved(true); }
+        // Speak as soon as a new card is mostly on screen (not after the scroll ends) so sound tracks fast swipes.
+        // The tiny delay skips cards a fling passes over; the latest card always wins.
+        clearTimeout(settle);
+        if (live.current.settled !== live.current.active) {
+          settle = window.setTimeout(() => {
+            if (live.current.settled !== live.current.active) { live.current.settled = live.current.active; live.current.onActive(live.current.active); }
+          }, 50);
+        }
       });
-      clearTimeout(settle);
-      settle = window.setTimeout(() => { // speak once the card has snapped into place
-        if (live.current.settled !== live.current.active) { live.current.settled = live.current.active; live.current.onActive(live.current.active); }
-      }, 140);
     };
     el.addEventListener('scroll', onScroll, { passive: true });
     return () => { el.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); clearTimeout(settle); };

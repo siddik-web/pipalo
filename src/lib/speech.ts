@@ -35,9 +35,12 @@ function nativeSpeak(text: string, lang: Lang, rate: number) {
 // Anything without a clip, or any playback failure, falls back to the device voice.
 const audioBase = `${import.meta.env.BASE_URL}audio/`;
 let manifest: Record<string, Record<string, string>> = {};
+let manifestLoaded = false;
 const manifestReady: Promise<void> = typeof fetch === 'undefined'
   ? Promise.resolve()
-  : fetch(`${audioBase}manifest.json`).then(r => (r.ok ? r.json() : {})).then(m => { manifest = m; }).catch(() => {});
+  : fetch(`${audioBase}manifest.json`).then(r => (r.ok ? r.json() : {})).then(m => { manifest = m; }).catch(() => {}).finally(() => { manifestLoaded = true; });
+/** Run now once the manifest is in (no microtask hop on rapid taps/swipes); otherwise wait for it. */
+const whenReady = (fn: () => void) => { if (manifestLoaded) fn(); else manifestReady.then(fn); };
 
 let ctx: AudioContext | null = null;
 function audioCtx(): AudioContext | null {
@@ -80,11 +83,11 @@ function stopAll() {
   else if ('speechSynthesis' in window) speechSynthesis.cancel();
 }
 
-function playClip(slug: string, onFail?: () => void) {
+function playUrl(url: string, onFail?: () => void) {
   stopAll();
   const my = token;
-  loadClip(`${audioBase}${useStore.getState().voice}/${slug}.mp3`).then(buf => {
-    if (my !== token) return;
+  const start = (buf: AudioBuffer | null) => {
+    if (my !== token) return; // a newer tap/swipe took over
     const c = audioCtx();
     if (!buf || !c) { onFail?.(); return; }
     const src = c.createBufferSource();
@@ -93,12 +96,22 @@ function playClip(slug: string, onFail?: () => void) {
     src.onended = () => { if (source === src) source = null; };
     source = src;
     src.start();
-  });
+  };
+  const have = buffers.get(url);
+  if (have) start(have); // already decoded: start synchronously, no async hop
+  else loadClip(url).then(start);
 }
+const playClip = (slug: string, onFail?: () => void) => playUrl(`${audioBase}${useStore.getState().voice}/${slug}.mp3`, onFail);
+
+/** Play any bundled sound file (e.g. animal calls) through the same low-latency path; cancels whatever is playing. */
+export function playSound(url: string, onFail?: () => void) { audioCtx(); playUrl(url, onFail); }
+export function preloadSounds(urls: string[]) { urls.forEach(u => { if (!buffers.has(u)) loadClip(u); }); }
+/** Silence everything now (use when leaving a card or screen). */
+export function stopSpeech() { stopAll(); }
 
 export function speak(text: string, lang: Lang = 'en', rate = 0.85) {
   audioCtx(); // resume inside the tap so iOS allows sound
-  manifestReady.then(() => {
+  whenReady(() => {
     const slug = manifest[useStore.getState().voice]?.[text];
     if (slug) playClip(slug, () => nativeSpeak(text, lang, rate));
     else nativeSpeak(text, lang, rate);
