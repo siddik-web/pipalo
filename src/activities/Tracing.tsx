@@ -172,8 +172,8 @@ function StrokeGuide({ strokes, image }: { strokes: string[]; image?: string }) 
     <svg ref={svg} className="strokeguide" viewBox={STROKE_VIEWBOX} aria-hidden="true">
       {image && <image href={image} x={STROKE_BOX.x} y={STROKE_BOX.y} width={STROKE_BOX.size} height={STROKE_BOX.size} />}
       {!image && strokes.map((d, i) => <path key={'g' + i} d={d} fill="none" stroke={GREY} strokeWidth={BODY} strokeLinecap="round" strokeLinejoin="round" />)}
+      {strokes.map((d, i) => <path key={'t' + i} className="trail" d={d} fill="none" stroke={ARROW} strokeOpacity={0.5} strokeWidth={BODY - 2} strokeLinecap="round" />)}
       {strokes.map((d, i) => <path key={'c' + i} className="centre" d={d} fill="none" stroke={DOTS} strokeWidth={2.8} strokeLinecap="round" strokeDasharray="0.1 6" />)}
-      {strokes.map((d, i) => <path key={'t' + i} className="trail" d={d} fill="none" stroke={ARROW} strokeOpacity={0.55} strokeWidth={4} strokeLinecap="round" />)}
       {starts.map((p, i) => (
         <g key={'s' + i}>
           <circle cx={p.x} cy={p.y} r={7} fill={ARROW} stroke="#fff" strokeWidth={1.5} />
@@ -181,7 +181,7 @@ function StrokeGuide({ strokes, image }: { strokes: string[]; image?: string }) 
         </g>
       ))}
       <g className="arrow" style={{ display: 'none' }}>
-        <polygon points="-7,-8 9,0 -7,8" fill={ARROW} stroke="#fff" strokeWidth={1.8} strokeLinejoin="round" />
+        <polygon points="-9,-11 13,0 -9,11" fill={ARROW} stroke="#fff" strokeWidth={1.8} strokeLinejoin="round" />
       </g>
     </svg>
   );
