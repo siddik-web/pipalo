@@ -346,3 +346,19 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
 .parent-setup-tips strong { margin-bottom:1px; color:#526E81; font-size:.72rem; }
 .parent-setup-tips span { color:#71869A; font-size:.7rem; line-height:1.4; }
 .parent-setup-skip { display:block; margin:12px auto 0; padding:5px 9px; background:transparent; color:#7C91A1; font-size:.68rem; font-weight:850; }
+
+
+/* Quiz completion: reward the effort with a clear, child-friendly finish */
+.quiz-complete { position:relative; display:flex; min-height:min(62dvh,560px); flex-direction:column; align-items:center; justify-content:center; padding:26px 18px; overflow:hidden; border:1px solid #E5EEF2; border-radius:28px; background:radial-gradient(circle at 50% 10%,#FFF7D8 0,transparent 36%),linear-gradient(155deg,#F5FBFF,#FFF9F2); text-align:center; }
+.quiz-confetti { position:absolute; top:18px; left:0; right:0; color:#E9B64F; font-size:1.35rem; letter-spacing:1.1rem; opacity:.85; }
+.quiz-complete-mascot { display:grid; place-items:center; width:86px; height:86px; margin:12px 0 13px; border:5px solid rgba(255,255,255,.9); border-radius:28px; background:#FFF0BF; box-shadow:0 8px 22px rgba(100,120,130,.1); font-size:3.5rem; animation:quiz-pop .45s cubic-bezier(.2,1.5,.5,1) both; }
+.quiz-complete-eyebrow { margin:0 0 6px; color:#8C9BA6; font-size:.64rem; font-weight:950; letter-spacing:.14em; }
+.quiz-complete h2 { margin:0; color:var(--pipalo-ink); font-size:clamp(1.5rem,6vw,2rem); font-weight:1000; letter-spacing:-.045em; }
+.quiz-complete-copy { max-width:260px; margin:9px 0 16px; color:#71869A; font-size:.8rem; line-height:1.5; }
+.quiz-earned-stars { display:flex; align-items:center; gap:3px; color:#F2B93F; font-size:clamp(2.3rem,10vw,3.3rem); line-height:1.1; filter:drop-shadow(0 3px 1px rgba(190,145,40,.12)); }
+.quiz-earned-stars span { color:#D9E0E4; }
+.quiz-star-caption { margin:7px 0 20px; color:#8395A2; font-size:.7rem; font-weight:850; }
+.quiz-complete-actions { display:flex; width:100%; max-width:340px; flex-wrap:wrap; justify-content:center; gap:9px; }
+.quiz-complete-actions .pill { min-height:46px; padding:0 16px; }
+@keyframes quiz-pop { from { opacity:0; transform:scale(.65) rotate(-8deg); } to { opacity:1; transform:scale(1) rotate(0); } }
+@media (prefers-reduced-motion:reduce) { .quiz-complete-mascot { animation:none; } }
