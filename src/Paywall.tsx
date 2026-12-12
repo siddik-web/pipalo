@@ -42,7 +42,7 @@ export function Paywall({ onClose }: { onClose: () => void }) {
       ) : !passed ? (
         <>
           <p className="sub">Grown-ups only: what is {q.a} × {q.b}?</p>
-          <input inputMode="numeric" value={ans} onChange={e => setAns(e.target.value.replace(/\D/g, ''))} style={{ width: 120, textAlign: 'center', fontSize: '1.4rem' }} aria-label="Answer" />
+          <input inputMode="numeric" value={ans} autoFocus onKeyDown={e => e.key === 'Enter' && check()} onChange={e => setAns(e.target.value.replace(/\D/g, ''))} style={{ width: 120, textAlign: 'center', fontSize: '1.4rem' }} aria-label="Answer" />
           <div className="sub" style={{ minHeight: 24 }}>{msg}</div>
           <div className="row"><button className="pill on" onClick={check}>OK</button><button className="pill" onClick={onClose}>Not now</button></div>
         </>
