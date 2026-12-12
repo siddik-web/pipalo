@@ -5,7 +5,10 @@ import { Lang } from './data/content';
 export type Age = '2-3' | '4-5' | '6-8';
 export type Voice = 'jessica' | 'laura';
 export interface Profile { id: string; name: string }
-const today = () => new Date().toISOString().slice(0, 10);
+/** Calendar day in the device's own timezone, so the daily limit resets at local midnight. */
+export const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/** Seconds played today. Usage saved on an earlier day counts as zero. */
+export const playedToday = (u: { date: string; sec: number }) => (u.date === today() ? u.sec : 0);
 
 interface S {
   age: Age;
@@ -78,8 +81,9 @@ export const useStore = create<S>()(
         set({ profiles: [...ps, { id, name }], activeProfile: id });
       },
       tick: () => {
-        const u = get().usage;
-        set({ usage: u.date === today() ? { date: u.date, sec: u.sec + 1 } : { date: today(), sec: 1 } });
+        const { usage, limitMin } = get();
+        const sec = playedToday(usage);
+        if (sec < limitMin * 60) set({ usage: { date: today(), sec: sec + 1 } });
       },
       resetUsage: () => set({ usage: { date: today(), sec: 0 } }),
       bump: activity => {
@@ -119,9 +123,14 @@ export const useStore = create<S>()(
     }),
     {
       name: 'pipalo-v1',
-      version: 1,
-      // Existing installs saved langs before Korean existed: switch it on once.
-      migrate: (old: any, v) => (v < 1 && Array.isArray(old?.langs) && !old.langs.includes('ko') ? { ...old, langs: [...old.langs, 'ko'] } : old)
+      version: 2,
+      migrate: (old: any, v) => {
+        // Existing installs saved langs before Korean existed: switch it on once.
+        if (v < 1 && Array.isArray(old?.langs) && !old.langs.includes('ko')) old = { ...old, langs: [...old.langs, 'ko'] };
+        // Family-testing builds saved plus: true for everyone. Clear it once; real purchases are granted again by the store at launch.
+        if (v < 2) old = { ...old, plus: false };
+        return old;
+      }
     }
   )
 );

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useStore } from './store';
+import { useStore, playedToday } from './store';
 import { Home } from './Home';
 import { Parent, PinPad } from './Parent';
 import { ACTIVITIES, isFree } from './data/registry';
@@ -12,15 +12,16 @@ export function App() {
   const [route, setRoute] = useState<Route>({ name: 'home' });
   const { usage, limitMin, tick, resetUsage, pin, plus, age } = useStore();
   const [unlock, setUnlock] = useState(false);
-  const overLimit = usage.sec >= limitMin * 60;
+  const overLimit = playedToday(usage) >= limitMin * 60;
 
   useEffect(() => { initPurchases(); }, []);
 
   useEffect(() => {
-    if (route.name === 'parent' || overLimit) return;
+    // Keeps running on the lock screen: tick() stops counting at the limit and unlocks when the day changes.
+    if (route.name === 'parent') return;
     const t = setInterval(() => { if (!document.hidden) tick(); }, 1000);
     return () => clearInterval(t);
-  }, [route.name, overLimit, tick]);
+  }, [route.name, tick]);
 
   if (overLimit && route.name !== 'parent') {
     return (
@@ -29,8 +30,8 @@ export function App() {
         <h2>Time to rest!</h2>
         <p className="sub">Great playing today. See you tomorrow.</p>
         {unlock
-          ? <PinPad mode="verify" onDone={() => { setUnlock(false); setRoute({ name: 'parent' }); }} onCancel={() => setUnlock(false)} />
-          : <button className="pill" onClick={() => (pin ? setUnlock(true) : setRoute({ name: 'parent' }))}>🔒 Parent</button>}
+          ? <PinPad mode={pin ? 'verify' : 'set'} onDone={() => { setUnlock(false); setRoute({ name: 'parent' }); }} onCancel={() => setUnlock(false)} />
+          : <button className="pill" onClick={() => setUnlock(true)}>🔒 Parent</button>}
       </div>
     );
   }

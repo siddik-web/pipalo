@@ -66,20 +66,23 @@ const CFG: Record<string, Cfg> = {
 export function Quiz(p: Props) {
   const cfg = CFG[p.activity.id];
   const setBest = useStore(s => s.setBest);
+  const previousBest = useStore(s => s.best[s.activeProfile]?.[p.activity.id] ?? 0);
   const [round, setRound] = useState(cfg.make);
   const [i, setI] = useState(0);
   const [mistakes, setMistakes] = useState(0);
   const [missed, setMissed] = useState(false);
   const [wob, setWob] = useState('');
   const [done, setDone] = useState(0);
+  const [newBest, setNewBest] = useState(false);
   useEffect(() => { if (cfg.preload) preloadSpeech(cfg.preload); }, [cfg]);
   useEffect(() => { if (!done) speak(round.say); }, [round, done]);
-  const again = () => { setI(0); setMistakes(0); setMissed(false); setDone(0); setRound(cfg.make()); };
+  const again = () => { setI(0); setMistakes(0); setMissed(false); setDone(0); setNewBest(false); setRound(cfg.make()); };
   const pick = (o: Opt) => {
     if (isAdvancing()) return;
     if (o.v === round.answer) {
       if (i + 1 >= ROUNDS) {
         const n = starsFor(mistakes);
+        setNewBest(n > previousBest);
         setBest(p.activity.id, n);
         cheerThen(() => setDone(n));
       } else cheerThen(() => { setI(i + 1); setMissed(false); setRound(cfg.make()); }, 1100);
@@ -91,16 +94,26 @@ export function Quiz(p: Props) {
   };
   if (done) return (
     <Frame {...p} bump={false}>
-      <div className="big">
-        <div className="g" style={{ fontSize: '4rem' }} role="img" aria-label={`${done} of 3 stars`}>{'⭐'.repeat(done)}</div>
-        <div className="h">Great job!</div>
-        <button className="pill" onClick={again}>Play again</button>
-      </div>
+      <section className="quiz-complete" aria-live="polite">
+        <div className="quiz-confetti" aria-hidden="true">🎉 ✨ 🎈</div>
+        <div className="quiz-complete-mascot" aria-hidden="true">🐥</div>
+        <p className="quiz-complete-eyebrow">LESSON COMPLETE</p>
+        <h2>{newBest ? 'A new personal best!' : 'You did it!'}</h2>
+        <p className="quiz-complete-copy">You finished all {ROUNDS} rounds. Every try helps you learn.</p>
+        <div className="quiz-earned-stars" role="img" aria-label={`${done} of 3 stars earned`}>
+          {'⭐'.repeat(done)}<span>{'☆'.repeat(3 - done)}</span>
+        </div>
+        <p className="quiz-star-caption">{done} of 3 stars earned</p>
+        <div className="quiz-complete-actions">
+          <button className="pill on" onClick={again}>↻ Play again</button>
+          <button className="pill" onClick={p.onBack}>← Back to activities</button>
+        </div>
+      </section>
     </Frame>
   );
   return (
     <Frame {...p}>
-      <div className="lt-prog" aria-label={`Round ${i + 1} of ${ROUNDS}`}><i style={{ width: `${(i / ROUNDS) * 100}%` }} /></div>
+      <div className="lt-prog" aria-label={`Round ${i + 1} of ${ROUNDS}`}><i style={{ width: `${((i + 1) / ROUNDS) * 100}%` }} /></div>
       <div className="big">
         {round.show && <div className="g">{round.show}</div>}
         <div className="h">{round.text}</div>

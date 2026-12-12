@@ -35,6 +35,7 @@ export function Reel({ activity, onBack, count, render, onActive, onTap, resetKe
   const live = useRef({ onActive, active: 0, settled: -1 });
   live.current.onActive = onActive;
   const gl = GROUP_LANG[activity.group];
+  const progress = count > 0 ? ((active + 1) / count) * 100 : 0;
 
   useEffect(() => { bump(activity.id); }, [activity.id, bump]);
 
@@ -77,6 +78,9 @@ export function Reel({ activity, onBack, count, render, onActive, onTap, resetKe
 
   return (
     <div className="reelscreen">
+      <div className="reel-progress" role="progressbar" aria-label="Learning progress" aria-valuemin={0} aria-valuemax={count} aria-valuenow={Math.min(active + 1, count)}>
+        <span style={{ width: progress + '%' }} />
+      </div>
       <div className="reeltop">
         <button className="back" onClick={onBack} aria-label="Back">←</button>
         <h2 className="reeltitle">{gl ? activity.title[gl] : activity.title.en}</h2>

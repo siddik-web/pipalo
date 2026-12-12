@@ -74,6 +74,7 @@ function Board({ level, onLevel, onMenu, ...p }: Props & { level: number; onLeve
   const [tiles, setTiles] = useState(() => mix(cols * rows));
   const [sel, setSel] = useState<number | null>(null);
   const [peek, setPeek] = useState(false);
+  const [moves, setMoves] = useState(0);
   const won = solved(tiles);
   const size = Math.min(window.innerWidth - 40, 480);
   const cell = size / cols;
@@ -82,7 +83,7 @@ function Board({ level, onLevel, onMenu, ...p }: Props & { level: number; onLeve
     pop();
     if (sel === null) return setSel(i);
     if (sel === i) return setSel(null);
-    const t = [...tiles]; [t[sel], t[i]] = [t[i], t[sel]]; setTiles(t); setSel(null);
+    const t = [...tiles]; [t[sel], t[i]] = [t[i], t[sel]]; setTiles(t); setSel(null); setMoves(m => m + 1);
     if (solved(t)) { cheer(); useStore.getState().unlockJigsaw(Math.min(level + 1, JIGSAW_LEVELS)); }
   };
   return (
@@ -99,10 +100,14 @@ function Board({ level, onLevel, onMenu, ...p }: Props & { level: number; onLeve
         ))}
         {peek && <div style={{ position: 'absolute', inset: 0, borderRadius: 10, backgroundImage: bg, backgroundSize: '100% 100%' }} />}
       </div>
-      {won && <div className="row">
-        <button className="pill" onClick={() => onLevel(level)}>🔁</button>
-        <button className="pill on" onClick={() => onLevel(level + 1)}>{level >= JIGSAW_LEVELS ? '🏆' : `🎉 ${level + 1} →`}</button>
-      </div>}
+      {won && <section className="game-complete jigsaw-complete" aria-live="polite" ref={el => el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}>
+        <div className="game-complete-mascot">🧩</div>
+        <p className="game-complete-eyebrow">PUZZLE COMPLETE</p>
+        <h2>{level === JIGSAW_LEVELS ? 'You finished every level!' : 'Beautifully solved!'}</h2>
+        <p className="game-complete-copy">You put all {cols * rows} pieces in the right place. Keep puzzling!</p>
+        <div className="game-complete-stat"><strong>{cols * rows}</strong><span>pieces placed</span><strong>{moves}</strong><span>moves made</span></div>
+        <div className="game-complete-actions"><button className="pill" onClick={() => onLevel(level)}>🔁 Try again</button><button className="pill on" onClick={() => onLevel(level + 1)}>{level >= JIGSAW_LEVELS ? '🏆 All levels' : `Next level →`}</button><button className="pill" onClick={onMenu}>Level list</button></div>
+      </section>}
     </Frame>
   );
 }

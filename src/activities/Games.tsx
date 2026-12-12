@@ -6,19 +6,32 @@ import { Reel } from './Reel';
 import { cheer, cheerThen, isAdvancing } from '../lib/fx';
 import { useStore } from '../store';
 
+
+function PracticeProgress({ total, correct, feedback }: { total: number; correct: number; feedback: 'correct' | 'try' | '' }) {
+  const goal = 10, pct = Math.min(100, total / goal * 100);
+  return <div className="practice-progress-wrap">
+    <div className="practice-progress-meta"><span>🎯 Practice</span><strong>{correct}/{goal} correct</strong><span>{total} tried</span></div>
+    <div className="practice-progress" role="progressbar" aria-label="Practice questions" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={Math.min(total, goal)}><i style={{ width: pct + '%' }} /></div>
+    <div className={'practice-feedback' + (feedback ? ' visible ' + feedback : '')} aria-live="polite">{feedback === 'correct' ? '✨ Great job! Correct!' : feedback === 'try' ? '💛 Good try — have another go!' : ' '}</div>
+  </div>;
+}
+
 export function ColorTap(p: Props) {
   const mk = () => { const t = rand(COLORS); return { t, opts: shuffle([t, ...shuffle(COLORS.filter(c => c !== t)).slice(0, 3)]) }; };
   const [q, setQ] = useState(mk);
   const [wob, setWob] = useState('');
+  const [attempts, setAttempts] = useState(0), [correct, setCorrect] = useState(0);
+  const [feedback, setFeedback] = useState<'correct' | 'try' | ''>('');
   useEffect(() => { speak(q.t.name); }, [q]);
   return (
     <Frame {...p}>
+      <PracticeProgress total={attempts} correct={correct} feedback={feedback} />
       <div className="big"><div className="g" style={{ fontSize: '3rem' }}>{q.t.name}</div>
         <button className="pill" aria-label="Listen" onClick={() => speak(q.t.name)}>🔊</button></div>
       <div className="row">
         {q.opts.map(o => (
           <button key={o.hex} className={'swatch' + (wob === o.hex ? ' wobble' : '')} style={{ background: o.hex, width: 'min(40vw,170px)', height: 'min(40vw,170px)' }}
-            onClick={() => { if (isAdvancing()) return; if (o === q.t) { cheerThen(() => setQ(mk())); } else { wobbleSound(); setWob(o.hex); setTimeout(() => setWob(''), 400); } }} />
+            onClick={() => { if (isAdvancing()) return; setAttempts(n => n + 1); if (o === q.t) { setCorrect(n => n + 1); setFeedback('correct'); cheerThen(() => { setQ(mk()); setFeedback(''); }); } else { wobbleSound(); setFeedback('try'); setWob(o.hex); setTimeout(() => { setWob(''); setFeedback(''); }, 650); } }} />
         ))}
       </div>
     </Frame>
@@ -68,15 +81,29 @@ export function Memory(p: Props) {
   const [cards, setCards] = useState(deal);
   const [open, setOpen] = useState<number[]>([]);
   const [done, setDone] = useState<string[]>([]);
+  const [attempts, setAttempts] = useState(0);
   const flip = (i: number) => {
     if (open.length === 2 || open.includes(i) || done.includes(cards[i].e)) return;
     const o = [...open, i]; setOpen(o); pop();
     if (o.length === 2) {
+      setAttempts(a => a + 1);
       if (cards[o[0]].e === cards[o[1]].e) { setTimeout(() => { cheer(done.length + 1 === pairs); setDone(d => [...d, cards[o[0]].e]); setOpen([]); }, 500); }
       else setTimeout(() => { wobbleSound(); setOpen([]); }, 900);
     }
   };
-  const won = done.length === pairs;
+  const again = () => { setCards(deal()); setDone([]); setOpen([]); setAttempts(0); };
+  if (done.length === pairs) return (
+    <Frame {...p}>
+      <section className="game-complete" aria-live="polite">
+        <div className="game-complete-mascot">🎉</div>
+        <p className="game-complete-eyebrow">MATCHING MASTER</p>
+        <h2>All pairs found!</h2>
+        <p className="game-complete-copy">You matched every pair. Great memory and careful thinking!</p>
+        <div className="game-complete-stat"><strong>{pairs}</strong><span>pairs matched</span><strong>{attempts}</strong><span>tries taken</span></div>
+        <div className="game-complete-actions"><button className="pill on" onClick={again}>🔁 Play again</button><button className="pill" onClick={p.onBack}>← Activities</button></div>
+      </section>
+    </Frame>
+  );
   return (
     <Frame {...p}>
       <div className="glyphs" style={{ gridTemplateColumns: 'repeat(4,1fr)' }}>
@@ -85,7 +112,6 @@ export function Memory(p: Props) {
           return <button key={c.id} className={'card' + (up ? '' : ' down')} onClick={() => flip(i)}>{up ? c.e : '?'}</button>;
         })}
       </div>
-      {won && <div className="row"><button className="pill on" onClick={() => { setCards(deal()); setDone([]); setOpen([]); }}>🎉 Again</button></div>}
     </Frame>
   );
 }
@@ -147,9 +173,12 @@ export function BasicMath(p: Props) {
   };
   const [q, setQ] = useState(mk);
   const [wob, setWob] = useState(-1);
+  const [attempts, setAttempts] = useState(0), [correct, setCorrect] = useState(0);
+  const [feedback, setFeedback] = useState<'correct' | 'try' | ''>('');
   const dots = (n: number) => '🍎'.repeat(Math.min(n, 12));
   return (
     <Frame {...p}>
+      <PracticeProgress total={attempts} correct={correct} feedback={feedback} />
       <div className="big">
         <div className="g" style={{ fontSize: '4rem' }}>{q.a} {q.op} {q.b} = ?</div>
         {(q.op === '+' || q.op === '-') && <div style={{ fontSize: '1.8rem' }}>{dots(q.a)} {q.op} {dots(q.b)}</div>}
@@ -157,7 +186,7 @@ export function BasicMath(p: Props) {
       <div className="row">
         {q.opts.map(o => (
           <button key={o} className={'opt' + (wob === o ? ' wobble' : '')}
-            onClick={() => { if (isAdvancing()) return; if (o === q.ans) { speak(numberText(o, 'en')); cheerThen(() => setQ(mk())); } else { wobbleSound(); setWob(o); setTimeout(() => setWob(-1), 400); } }}>{o}</button>
+            onClick={() => { if (isAdvancing()) return; setAttempts(n => n + 1); if (o === q.ans) { setCorrect(n => n + 1); setFeedback('correct'); speak(numberText(o, 'en')); cheerThen(() => { setQ(mk()); setFeedback(''); }); } else { wobbleSound(); setFeedback('try'); setWob(o); setTimeout(() => { setWob(-1); setFeedback(''); }, 650); } }}>{o}</button>
         ))}
       </div>
     </Frame>
@@ -210,17 +239,20 @@ function FindBodyPart({ onMode, lang, setBL, ...p }: Props & { onMode: () => voi
   const mk = () => { const t = rand(BODY_PARTS); return { t, opts: shuffle([t, ...shuffle(BODY_PARTS.filter(b => b !== t)).slice(0, 3)]) }; };
   const [q, setQ] = useState(mk);
   const [wob, setWob] = useState('');
+  const [attempts, setAttempts] = useState(0), [correct, setCorrect] = useState(0);
+  const [feedback, setFeedback] = useState<'correct' | 'try' | ''>('');
   const name = q.t[lang].name;
   useEffect(() => { speak(bodyAsk(name, lang), lang); }, [q, lang]);
   return (
     <Frame {...p}>
+      <PracticeProgress total={attempts} correct={correct} feedback={feedback} />
       <div className="row"><button className="pill" onClick={onMode}>📖 Learn</button><button className="pill on">🎯 Find it</button><BodyBLChips lang={lang} setBL={setBL} /></div>
       <div className="big"><div className="g" style={{ fontSize: '2.4rem' }}>{name}</div>
         <button className="pill" aria-label="Listen" onClick={() => speak(bodyAsk(name, lang), lang)}>🔊</button></div>
       <div className="row">
         {q.opts.map(o => (
           <button key={o.emoji} className={'opt' + (wob === o.emoji ? ' wobble' : '')} aria-label={o[lang].name} style={{ fontSize: '3.5rem' }}
-            onClick={() => { if (isAdvancing()) return; if (o === q.t) { speak(o[lang].name, lang); cheerThen(() => setQ(mk())); } else { wobbleSound(); setWob(o.emoji); setTimeout(() => setWob(''), 400); } }}>{o.emoji}</button>
+            onClick={() => { if (isAdvancing()) return; setAttempts(n => n + 1); if (o === q.t) { setCorrect(n => n + 1); setFeedback('correct'); speak(o[lang].name, lang); cheerThen(() => { setQ(mk()); setFeedback(''); }); } else { wobbleSound(); setFeedback('try'); setWob(o.emoji); setTimeout(() => { setWob(''); setFeedback(''); }, 650); } }}>{o.emoji}</button>
         ))}
       </div>
     </Frame>

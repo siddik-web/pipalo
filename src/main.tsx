@@ -5,13 +5,9 @@ import { ErrorBoundary } from './ErrorBoundary';
 import './styles.css';
 import { registerSW } from 'virtual:pwa-register';
 import { preloadSpeech } from './lib/speech';
-import { useStore } from './store';
 
 registerSW({ immediate: true });
 createRoot(document.getElementById('root')!).render(<React.StrictMode><ErrorBoundary><App /></ErrorBoundary></React.StrictMode>);
 
 // Warm the sounds every activity uses so the first tap is instant.
 preloadSpeech(['cheer-1', 'cheer-2', 'cheer-3', ...Array.from({ length: 10 }, (_, i) => String(i + 1))]);
-
-// Everything is unlocked in every build for now (family testing). Remove this line to bring the paywall back.
-useStore.getState().set({ plus: true });
