@@ -328,3 +328,21 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
 .parent-backup-actions .pill { font-size:.72rem; }
 @media (min-width:600px) { .parent-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 @media (max-width:380px) { .parent-overview { padding:16px; } .parent-overview-foot { flex-direction:column; gap:4px; } .parent-metrics>div { padding:9px; } }
+
+
+/* First-run parent setup: one calm, optional step before the detailed controls */
+.parent-setup { margin:0 0 16px; padding:18px; border:1px solid #DDEBE3; border-radius:22px; background:linear-gradient(145deg,#F2FBF5,#F7FAFF); }
+.parent-setup-heading { display:flex; align-items:center; gap:11px; }
+.parent-setup-heading>span { display:grid; place-items:center; flex:0 0 44px; width:44px; height:44px; border-radius:15px; background:#E1F3E7; font-size:1.45rem; }
+.parent-setup-heading h3 { margin:4px 0 0; color:var(--pipalo-ink); font-size:1.05rem; font-weight:1000; letter-spacing:-.025em; }
+.parent-setup>p { margin:11px 0 15px; color:#71869A; font-size:.76rem; line-height:1.5; }
+.parent-setup-label { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; color:#506A7D; font-size:.74rem; font-weight:900; }
+.parent-setup-label span { color:#98A6B2; font-size:.65rem; font-weight:750; }
+.parent-setup-input { display:flex; gap:8px; }
+.parent-setup-input input { min-width:0; flex:1; padding:11px 12px; border:1px solid #DCE6E9; border-radius:13px; background:#fff; color:var(--pipalo-ink); font:inherit; font-size:.82rem; }
+.parent-setup-input .pill { min-width:70px; }
+.parent-setup-input .pill:disabled { opacity:.45; cursor:not-allowed; }
+.parent-setup-tips { display:grid; gap:8px; margin-top:15px; padding:12px; border:1px solid rgba(255,255,255,.9); border-radius:15px; background:rgba(255,255,255,.72); }
+.parent-setup-tips strong { margin-bottom:1px; color:#526E81; font-size:.72rem; }
+.parent-setup-tips span { color:#71869A; font-size:.7rem; line-height:1.4; }
+.parent-setup-skip { display:block; margin:12px auto 0; padding:5px 9px; background:transparent; color:#7C91A1; font-size:.68rem; font-weight:850; }
