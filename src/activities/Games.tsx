@@ -164,63 +164,6 @@ export function BasicMath(p: Props) {
   );
 }
 
-const ROUNDS = 8;
-const starsFor = (mistakes: number) => (mistakes <= 1 ? 3 : mistakes <= 3 ? 2 : 1);
-const ALL_WORDS = Object.values(FIRST_WORDS).flat();
-const mkRound = () => {
-  const t = rand(ALL_WORDS);
-  return { t, opts: shuffle([t, ...shuffle(ALL_WORDS.filter(w => w.w !== t.w)).slice(0, 2)]) };
-};
-
-/** Hear a word, touch its picture. Eight rounds, then 1 to 3 stars: three for at most one slip. */
-export function ListenTouch(p: Props) {
-  const setBest = useStore(s => s.setBest);
-  const [round, setRound] = useState(mkRound);
-  const [i, setI] = useState(0);
-  const [mistakes, setMistakes] = useState(0);
-  const [missed, setMissed] = useState(false);
-  const [wob, setWob] = useState('');
-  const [done, setDone] = useState(0);
-  useEffect(() => { preloadSpeech(ALL_WORDS.map(w => w.w)); }, []);
-  useEffect(() => { if (!done) speak(round.t.w); }, [round, done]);
-  const again = () => { setI(0); setMistakes(0); setMissed(false); setDone(0); setRound(mkRound()); };
-  const pick = (w: { w: string }) => {
-    if (isAdvancing()) return;
-    if (w.w === round.t.w) {
-      if (i + 1 >= ROUNDS) {
-        const n = starsFor(mistakes);
-        setBest(p.activity.id, n);
-        cheerThen(() => setDone(n));
-      } else cheerThen(() => { setI(i + 1); setMissed(false); setRound(mkRound()); }, 1100);
-    } else {
-      wobbleSound(); setWob(w.w); setTimeout(() => setWob(''), 400);
-      if (!missed) { setMissed(true); setMistakes(m => m + 1); }
-      speak('Try again');
-    }
-  };
-  if (done) return (
-    <Frame {...p} bump={false}>
-      <div className="big">
-        <div className="g" style={{ fontSize: '4rem' }} role="img" aria-label={`${done} of 3 stars`}>{'⭐'.repeat(done)}</div>
-        <div className="h">Great job!</div>
-        <button className="pill" onClick={again}>Play again</button>
-      </div>
-    </Frame>
-  );
-  return (
-    <Frame {...p}>
-      <div className="lt-prog" aria-label={`Round ${i + 1} of ${ROUNDS}`}><i style={{ width: `${(i / ROUNDS) * 100}%` }} /></div>
-      <div className="big"><div className="h">Listen and touch the picture</div>
-        <button className="pill" aria-label="Listen" onClick={() => speak(round.t.w)}>🔊</button></div>
-      <div className="row">
-        {round.opts.map(o => (
-          <button key={o.w} className={'opt lt-opt' + (wob === o.w ? ' wobble' : '')} aria-label={o.w} onClick={() => pick(o)}>{o.e}</button>
-        ))}
-      </div>
-    </Frame>
-  );
-}
-
 export function FirstWords(p: Props) {
   const groups = Object.keys(FIRST_WORDS);
   const [g, setG] = useState(groups[0]);
