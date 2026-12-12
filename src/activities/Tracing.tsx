@@ -24,12 +24,103 @@ const PEN = ['#EF5350', '#42A5F5', '#66BB6A', '#AB47BC', '#27415A'];
 const GREY = '#DCE6F0', DOTS = '#8FA8C0', ARROW = '#FF7043', BODY = 16;
 const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const SK = 320; // offscreen raster size used to derive a centre line for letters that have no hand-made stroke data
+
+function glyphRaster(glyph: string) {
+  const c = document.createElement('canvas');
+  c.width = c.height = SK;
+  const x = c.getContext('2d', { willReadFrequently: true })!;
+  x.fillStyle = '#DCE6F0';
+  x.font = `800 ${SK * 0.8}px 'Nunito', sans-serif`;
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(glyph, SK / 2, SK * 0.54);
+  return { c, x };
+}
+
+/** Zhang-Suen thinning of the glyph's pixels, then walks the 1px skeleton into ordered strokes (left to right, top to bottom). */
+function skeletonStrokes(x: CanvasRenderingContext2D): string[] {
+  const d = x.getImageData(0, 0, SK, SK).data;
+  const g = new Uint8Array(SK * SK);
+  for (let i = 0; i < g.length; i++) g[i] = d[i * 4 + 3] > 110 ? 1 : 0;
+  const at = (i: number, dx: number, dy: number) => g[i + dy * SK + dx];
+  const N = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
+  for (let changed = true, guard = 0; changed && guard < 80; guard++) {
+    changed = false;
+    for (let pass = 0; pass < 2; pass++) {
+      const kill: number[] = [];
+      for (let y = 1; y < SK - 1; y++) for (let xx = 1; xx < SK - 1; xx++) {
+        const i = y * SK + xx;
+        if (!g[i]) continue;
+        const p = N.map(([dx, dy]) => at(i, dx, dy));
+        const B = p.reduce((a, b) => a + b, 0);
+        if (B < 2 || B > 6) continue;
+        let A = 0;
+        for (let k = 0; k < 8; k++) if (!p[k] && p[(k + 1) % 8]) A++;
+        if (A !== 1) continue;
+        if (pass === 0 ? (p[0] && p[2] && p[4]) || (p[2] && p[4] && p[6]) : (p[0] && p[2] && p[6]) || (p[0] && p[4] && p[6])) continue;
+        kill.push(i);
+      }
+      if (kill.length) changed = true;
+      kill.forEach(i => { g[i] = 0; });
+    }
+  }
+  const seen = new Uint8Array(SK * SK);
+  const free = (i: number) => N.map(([dx, dy]) => i + dy * SK + dx).filter(j => j >= 0 && j < g.length && g[j] && !seen[j]);
+  const pix: number[] = [];
+  for (let i = 0; i < g.length; i++) if (g[i]) pix.push(i);
+  const raw: number[][] = [];
+  for (;;) {
+    let start = -1, best = Infinity, any = -1, anyScore = Infinity;
+    for (const i of pix) {
+      if (seen[i]) continue;
+      const sc = (i % SK) + 0.6 * Math.floor(i / SK);
+      if (sc < anyScore) { anyScore = sc; any = i; }
+      if (free(i).length <= 1 && sc < best) { best = sc; start = i; }
+    }
+    if (start < 0) start = any;
+    if (start < 0) break;
+    const path = [start]; seen[start] = 1;
+    let cur = start, dir = [0, 0];
+    for (;;) {
+      const nx = free(cur);
+      if (!nx.length) break;
+      const score = (j: number) => { const dx = (j % SK) - (cur % SK), dy = Math.floor(j / SK) - Math.floor(cur / SK); return dx * dir[0] + dy * dir[1] - (dx && dy ? 0.3 : 0); };
+      const j = nx.reduce((a, b) => (score(b) > score(a) ? b : a));
+      dir = [(j % SK) - (cur % SK), Math.floor(j / SK) - Math.floor(cur / SK)];
+      seen[j] = 1; path.push(j); cur = j;
+    }
+    raw.push(path);
+  }
+  const k = STROKE_BOX.size / SK;
+  return raw.filter(p => p.length >= 14).slice(0, 8).map(p => {
+    const pts = p.filter((_, i) => i % 4 === 0 || i === p.length - 1);
+    return pts.map((i, n) => `${n ? 'L' : 'M'}${((i % SK) * k + STROKE_BOX.x).toFixed(1)} ${(Math.floor(i / SK) * k + STROKE_BOX.y).toFixed(1)}`).join(' ');
+  });
+}
+
+/** For letters without hand-made strokes (Bangla...): the grey glyph as an image plus a derived centre-line stroke list. */
+function useGlyphGuide(glyph: string, enabled: boolean) {
+  const [guide, setGuide] = useState<{ glyph: string; image: string; strokes: string[] } | null>(null);
+  useEffect(() => {
+    if (!enabled) { setGuide(null); return; }
+    let live = true;
+    (document.fonts?.ready ?? Promise.resolve()).then(() => {
+      if (!live) return;
+      const { c, x } = glyphRaster(glyph);
+      const strokes = skeletonStrokes(x);
+      if (live) setGuide({ glyph, image: c.toDataURL(), strokes });
+    });
+    return () => { live = false; };
+  }, [glyph, enabled]);
+  return guide && guide.glyph === glyph ? guide : null;
+}
+
 /**
  * Solid grey letter drawn from stroke paths, a dotted centre line down each stroke, numbered start dots,
  * and an arrow that travels each stroke in order (1, 2, 3...) so children see where to start and which way to go.
  * Sits behind the transparent drawing canvas.
  */
-function StrokeGuide({ strokes }: { strokes: string[] }) {
+function StrokeGuide({ strokes, image }: { strokes: string[]; image?: string }) {
   const svg = useRef<SVGSVGElement>(null);
   const [starts, setStarts] = useState<{ x: number; y: number }[]>([]);
 
@@ -79,7 +170,8 @@ function StrokeGuide({ strokes }: { strokes: string[] }) {
 
   return (
     <svg ref={svg} className="strokeguide" viewBox={STROKE_VIEWBOX} aria-hidden="true">
-      {strokes.map((d, i) => <path key={'g' + i} d={d} fill="none" stroke={GREY} strokeWidth={BODY} strokeLinecap="round" strokeLinejoin="round" />)}
+      {image && <image href={image} x={STROKE_BOX.x} y={STROKE_BOX.y} width={STROKE_BOX.size} height={STROKE_BOX.size} />}
+      {!image && strokes.map((d, i) => <path key={'g' + i} d={d} fill="none" stroke={GREY} strokeWidth={BODY} strokeLinecap="round" strokeLinejoin="round" />)}
       {strokes.map((d, i) => <path key={'c' + i} className="centre" d={d} fill="none" stroke={DOTS} strokeWidth={2.8} strokeLinecap="round" strokeDasharray="0.1 6" />)}
       {strokes.map((d, i) => <path key={'t' + i} className="trail" d={d} fill="none" stroke={ARROW} strokeOpacity={0.55} strokeWidth={4} strokeLinecap="round" />)}
       {starts.map((p, i) => (
@@ -128,18 +220,12 @@ export function Tracing(p: Props) {
   const drawing = useRef(false);
   const glyph = free ? '' : sets[si].items[idx];
   const strokes = glyph ? STROKES[glyph] : undefined;
+  const derived = useGlyphGuide(glyph, !!glyph && !strokes); // Bangla etc.: same arrow animation from a derived centre line
 
   const clear = () => {
     const c = cv.current!;
     const ctx = c.getContext('2d')!;
     ctx.clearRect(0, 0, c.width, c.height);
-    if (glyph && !strokes) { // letters without stroke data (Bangla): plain solid grey glyph
-      ctx.fillStyle = '#DCE6F0';
-      ctx.font = `800 ${c.height * 0.8}px 'Nunito', sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(glyph, c.width / 2, c.height * 0.54);
-    }
   };
 
   useEffect(() => {
@@ -195,6 +281,7 @@ export function Tracing(p: Props) {
       )}
       <div className="boardwrap">
         {strokes && <StrokeGuide key={glyph} strokes={strokes} />}
+        {derived && <StrokeGuide key={'d' + glyph} strokes={derived.strokes} image={derived.image} />}
         <canvas ref={cv} className="board" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
       </div>
       <div className="row" style={{ flexDirection: leftHand ? 'row-reverse' : 'row' }}>
