@@ -156,6 +156,47 @@ export function tone(freq: number, dur = 0.35, type: OscillatorType = 'sine', ga
   } catch { /* audio unavailable */ }
 }
 
+/** Synthesized piano note: inharmonic partials that decay at different rates, a hammer thump and a gentle low-pass. */
+export function pianoNote(freq: number, vol = 0.5) {
+  try {
+    const c = audioCtx();
+    if (!c) return;
+    const t = c.currentTime;
+    const len = 2.2 - Math.min(1, freq / 1200) * 1.2; // high notes ring shorter
+    const master = c.createGain();
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(Math.min(9000, freq * 9), t);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(900, freq * 2), t + len);
+    master.gain.setValueAtTime(0, t);
+    master.gain.linearRampToValueAtTime(vol, t + 0.006);
+    master.gain.exponentialRampToValueAtTime(vol * 0.35, t + 0.25);
+    master.gain.exponentialRampToValueAtTime(0.0008, t + len);
+    master.connect(lp).connect(c.destination);
+    const amps = [1, 0.6, 0.38, 0.22, 0.14, 0.09, 0.05];
+    amps.forEach((a, k) => {
+      const n = k + 1, f = freq * n * Math.sqrt(1 + 0.0004 * n * n); // slight string stiffness
+      if (f > 12000) return;
+      for (const det of [-1.2, 1.2]) { // two detuned "strings" give the shimmer
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine'; o.frequency.value = f; o.detune.value = det;
+        g.gain.setValueAtTime(a * 0.5, t);
+        g.gain.exponentialRampToValueAtTime(0.0005, t + len / (1 + k * 0.45));
+        o.connect(g).connect(master);
+        o.start(t); o.stop(t + len);
+      }
+    });
+    // hammer thump
+    const nb = c.createBuffer(1, Math.floor(c.sampleRate * 0.04), c.sampleRate), d = nb.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    const ns = c.createBufferSource(), ng = c.createGain(), nf = c.createBiquadFilter();
+    ns.buffer = nb; nf.type = 'bandpass'; nf.frequency.value = Math.min(4000, freq * 3);
+    ng.gain.value = vol * 0.25;
+    ns.connect(nf).connect(ng).connect(master);
+    ns.start(t);
+  } catch { /* audio unavailable */ }
+}
+
 export const pop = () => tone(520 + Math.random() * 300, 0.12, 'triangle', 0.25);
 export const yay = () => { tone(523, 0.15); setTimeout(() => tone(659, 0.15), 120); setTimeout(() => tone(784, 0.3), 240); };
 export const wobbleSound = () => tone(180, 0.2, 'sine', 0.12);

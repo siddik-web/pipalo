@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Scene, SceneName } from './Scene';
 import { Frame, Props } from './Frame';
 import { COLORS } from '../data/content';
-import { speak, tone, yay } from '../lib/speech';
+import { speak, pianoNote, yay } from '../lib/speech';
 import { cheer } from '../lib/fx';
 import { saveFile, canvasBlob } from '../lib/files';
 
@@ -150,15 +150,15 @@ export function Piano(p: Props) {
   const flash = (i: number) => { setAct(i); setTimeout(() => setAct(-1), 200); };
   const hit = (i: number) => {
     stopDemo();
-    tone(NOTES[i], 0.6, 'triangle', 0.3); flash(i);
+    pianoNote(NOTES[i]); flash(i);
     if (song !== null && i === target) { if (step + 1 >= SONGS[song].seq.length) { cheer(); setStep(0); } else setStep(step + 1); }
   };
-  const hitBlack = (i: number) => { stopDemo(); tone(BLACKS[i].f, 0.6, 'triangle', 0.3); setActB(i); setTimeout(() => setActB(-1), 200); };
+  const hitBlack = (i: number) => { stopDemo(); pianoNote(BLACKS[i].f); setActB(i); setTimeout(() => setActB(-1), 200); };
   const pick = (i: number | null) => { stopDemo(); setSong(i); setStep(0); };
   const listen = () => {
     if (song === null) return;
     stopDemo(); setStep(0);
-    SONGS[song].seq.forEach((n, k) => timers.current.push(window.setTimeout(() => { tone(NOTES[n], 0.6, 'triangle', 0.3); flash(n); }, k * 500)));
+    SONGS[song].seq.forEach((n, k) => timers.current.push(window.setTimeout(() => { pianoNote(NOTES[n]); flash(n); }, k * 500)));
   };
   return (
     <Frame {...p}>
