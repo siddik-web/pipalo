@@ -177,37 +177,6 @@ export function FirstWords(p: Props) {
   );
 }
 
-const SCENE = encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'><rect width='300' height='300' fill='#BFE6FF'/><circle cx='230' cy='60' r='34' fill='#FFD54F'/><ellipse cx='80' cy='70' rx='46' ry='18' fill='#fff'/><path d='M0 220 Q80 140 160 210 T300 190 V300 H0Z' fill='#81C784'/><rect x='70' y='170' width='60' height='50' fill='#FF8A65'/><polygon points='62,172 100,135 138,172' fill='#E57373'/><rect x='92' y='192' width='16' height='28' fill='#fff'/></svg>`);
-export function Jigsaw(p: Props) {
-  const age = useStore(s => s.age);
-  const n = age === '2-3' ? 2 : age === '4-5' ? 3 : 4;
-  const init = () => { let a: number[]; do { a = shuffle(Array.from({ length: n * n }, (_, i) => i)); } while (a.every((v, i) => v === i)); return a; };
-  const [tiles, setTiles] = useState(init);
-  const [sel, setSel] = useState<number | null>(null);
-  const won = tiles.every((v, i) => v === i);
-  const tap = (i: number) => {
-    pop();
-    if (sel === null) return setSel(i);
-    const t = [...tiles]; [t[sel], t[i]] = [t[i], t[sel]]; setTiles(t); setSel(null);
-    if (t.every((v, k) => v === k)) cheer();
-  };
-  const size = Math.min(window.innerWidth - 40, 480);
-  const cell = size / n;
-  return (
-    <Frame {...p}>
-      <div style={{ width: size, margin: '0 auto', display: 'grid', gridTemplateColumns: `repeat(${n},1fr)`, gap: 3 }}>
-        {tiles.map((v, i) => (
-          <button key={i} onClick={() => !won && tap(i)} style={{
-            height: cell, borderRadius: 10, backgroundImage: `url("data:image/svg+xml,${SCENE}")`, backgroundSize: `${size}px ${size}px`,
-            backgroundPosition: `${-(v % n) * cell}px ${-Math.floor(v / n) * cell}px`, outline: sel === i ? '4px solid #27415A' : 'none'
-          }} />
-        ))}
-      </div>
-      {won && <div className="row"><button className="pill on" onClick={() => { setTiles(init()); setSel(null); }}>🎉 Again</button></div>}
-    </Frame>
-  );
-}
-
 type BL = 'en' | 'bn' | 'ja';
 const BODY_LANGS: BL[] = ['en', 'bn', 'ja'];
 const bodyAsk = (n: string, l: BL) => l === 'bn' ? `${n} কোথায়?` : l === 'ja' ? `${n}はどこ？` : `Where is the ${n}?`;

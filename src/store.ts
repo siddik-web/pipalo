@@ -23,6 +23,7 @@ interface S {
   usage: { date: string; sec: number };
   progress: Record<string, Record<string, number>>;
   stars: Record<string, number>;
+  jigsaw: Record<string, number>;
   set: (p: Partial<S>) => void;
   toggleLang: (l: Lang) => void;
   toggleActivity: (id: string) => void;
@@ -31,6 +32,7 @@ interface S {
   resetUsage: () => void;
   bump: (activity: string) => void;
   addStar: () => void;
+  unlockJigsaw: (level: number) => void;
   restore: (json: string) => boolean;
 }
 
@@ -52,6 +54,7 @@ export const useStore = create<S>()(
       usage: { date: today(), sec: 0 },
       progress: {},
       stars: {},
+      jigsaw: {},
       set: p => set(p),
       toggleLang: l => {
         const cur = get().langs;
@@ -83,11 +86,16 @@ export const useStore = create<S>()(
         const { stars, activeProfile } = get();
         set({ stars: { ...stars, [activeProfile]: (stars[activeProfile] ?? 0) + 1 } });
       },
+      unlockJigsaw: level => {
+        const { jigsaw, activeProfile } = get();
+        if ((jigsaw[activeProfile] ?? 1) >= level) return;
+        set({ jigsaw: { ...jigsaw, [activeProfile]: level } });
+      },
       restore: json => {
         try {
           const d = JSON.parse(json);
           if (typeof d !== 'object' || !d || !d.progress) return false;
-          set({ progress: d.progress, profiles: d.profiles ?? get().profiles, stars: d.stars ?? get().stars });
+          set({ progress: d.progress, profiles: d.profiles ?? get().profiles, stars: d.stars ?? get().stars, jigsaw: d.jigsaw ?? get().jigsaw });
           return true;
         } catch { return false; }
       }
