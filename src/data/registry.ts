@@ -22,6 +22,7 @@ export const ACTIVITIES: Activity[] = [
   a('writing-board', 'letters', '🖍️', 'Writing Board', 'লেখার বোর্ড', 'かきボード', '#4DB6AC'),
   a('numbers', 'numbers', '🔢', 'Numbers', 'সংখ্যা', 'かず', '#4FC3F7'),
   a('basic-math', 'numbers', '➕', 'Basic Math', 'সহজ অঙ্ক', 'さんすう', '#7986CB', ['4-5', '6-8']),
+  a('times-tables', 'numbers', '✖️', 'Times Tables', 'নামতা', 'かけざん', '#5C6BC0', ['6-8']),
   a('shapes', 'numbers', '🔷', 'Shapes', 'আকৃতি', 'かたち', '#BA68C8'),
   a('bn-vowels', 'bn', 'অ', 'Bangla Vowels', 'স্বরবর্ণ', 'ベンガルぼいん', '#F06292'),
   a('bn-consonants', 'bn', 'ক', 'Bangla Consonants', 'ব্যঞ্জনবর্ণ', 'ベンガルしいん', '#E57373'),
@@ -42,6 +43,11 @@ export const ACTIVITIES: Activity[] = [
   a('rhymes', 'art', '🎵', 'Rhymes & Songs', 'ছড়া ও গান', 'うた', '#FFCC80'),
   a('piano', 'art', '🎹', 'Piano', 'পিয়ানো', 'ピアノ', '#90CAF9'),
   a('memory', 'play', '🃏', 'Memory', 'স্মৃতি খেলা', 'メモリー', '#A5D6A7'),
+  a('number-match', 'play', '🔢', 'Number Match', 'সংখ্যা মেলাও', 'かずマッチ', '#80CBC4'),
+  a('letter-match', 'play', '🔡', 'Letter Match', 'অক্ষর মেলাও', 'もじマッチ', '#9FA8DA', ['4-5', '6-8']),
+  a('math-match', 'play', '🧮', 'Math Match', 'অঙ্ক মেলাও', 'けいさんマッチ', '#F48FB1', ['6-8']),
+  a('color-echo', 'play', '🎶', 'Color Echo', 'রং মনে রাখো', 'いろエコー', '#FFAB91'),
+  a('whats-missing', 'play', '🕵️', "What's Missing?", 'কী নেই?', 'なにがない？', '#CE93D8'),
   a('jigsaw', 'play', '🧩', 'Jigsaw', 'ধাঁধা', 'パズル', '#FFE082'),
   a('animal-sounds', 'play', '🐄', 'Animal Sounds', 'প্রাণীর ডাক', 'どうぶつのこえ', '#BCAAA4'),
   a('color-tap', 'play', '🌈', 'Color Tap', 'রং ছোঁয়া', 'いろタップ', '#EF9A9A'),
@@ -49,7 +55,7 @@ export const ACTIVITIES: Activity[] = [
 ];
 
 /** Free forever. Everything else needs the one-time Pipalo Plus unlock. */
-export const FREE_IDS = ['alphabet', 'numbers', 'shapes', 'first-words', 'coloring', 'memory', 'color-tap', 'bubble-pop', 'animal-sounds'];
+export const FREE_IDS = ['alphabet', 'numbers', 'shapes', 'first-words', 'coloring', 'memory', 'color-tap', 'bubble-pop', 'animal-sounds', 'number-match', 'letter-match', 'color-echo', 'whats-missing'];
 export const isFree = (id: string) => FREE_IDS.includes(id);
 
 export const GROUP_LABEL: Record<Group, string> = {

@@ -4,6 +4,8 @@ import { GlyphBoard, KanaSounds } from './GlyphBoard';
 import { NumberBoard } from './NumberBoard';
 import { Tracing } from './Tracing';
 import { ColorTap, BubblePop, Memory, AnimalSounds, Shapes, BasicMath, FirstWords, Jigsaw } from './Games';
+import { NumberMatch, LetterMatch, MathMatch, ColorEcho, WhatsMissing } from './MemoryGames';
+import { TimesTables } from './TimesTables';
 import { Coloring, Storybooks, Rhymes, Piano } from './Art';
 
 export const RENDERERS: Record<string, ComponentType<Props>> = {
@@ -14,5 +16,7 @@ export const RENDERERS: Record<string, ComponentType<Props>> = {
   tracing: Tracing, 'bn-tracing': Tracing, 'writing-board': Tracing,
   'color-tap': ColorTap, 'bubble-pop': BubblePop, memory: Memory, 'animal-sounds': AnimalSounds, shapes: Shapes,
   'basic-math': BasicMath, 'first-words': FirstWords, jigsaw: Jigsaw,
+  'number-match': NumberMatch, 'letter-match': LetterMatch, 'math-match': MathMatch, 'color-echo': ColorEcho, 'whats-missing': WhatsMissing,
+  'times-tables': TimesTables,
   coloring: Coloring, storybooks: Storybooks, rhymes: Rhymes, piano: Piano
 };
