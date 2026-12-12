@@ -123,3 +123,7 @@ public/audio/   voice clips per voice, plus manifest.json
 
 To add an activity: add an entry to `src/data/registry.ts`, build a component that
 renders inside `<Frame>`, and map it in `src/activities/index.tsx`.
+
+## Credits
+
+Piano sounds: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Trimmed MP3 versions from the `@audio-samples/piano-mp3-velocity8` package.
