@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useStore } from './store';
 import { ACTIVITIES, GROUP_LABEL, Group, GROUP_LANG, isFree } from './data/registry';
 import { Paywall } from './Paywall';
@@ -25,16 +25,17 @@ export function Home({ onOpen, onParent }: { onOpen: (id: string) => void; onPar
 
   if (age === '2-3') return <ToddlerHome onOpen={onOpen} onParent={onParent} />;
 
-  const visible = useMemo(() => ACTIVITIES.filter(a => {
+  const visible = ACTIVITIES.filter(a => {
     if (disabled.includes(a.id)) return false;
     const gl = GROUP_LANG[a.group];
     if (gl && !langs.includes(gl)) return false;
     if (a.group === 'letters' && !langs.includes('en') && a.id !== 'writing-board') return false;
     return true;
-  }), [disabled, langs]);
+  });
 
   const groups = section === 'play' ? ['art', 'play'] as Group[]
     : section === 'learn' ? ['letters', 'numbers', 'bn', 'ja', 'ko'] as Group[]
+    : section === 'home' ? ['letters', 'numbers', 'play'] as Group[]
     : ORDER;
   const sorted = (items: typeof visible) => [...items].sort((x, y) =>
     Number(y.ages.includes(age)) - Number(x.ages.includes(age)) ||
