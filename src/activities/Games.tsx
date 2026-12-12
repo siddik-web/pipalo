@@ -81,15 +81,29 @@ export function Memory(p: Props) {
   const [cards, setCards] = useState(deal);
   const [open, setOpen] = useState<number[]>([]);
   const [done, setDone] = useState<string[]>([]);
+  const [attempts, setAttempts] = useState(0);
   const flip = (i: number) => {
     if (open.length === 2 || open.includes(i) || done.includes(cards[i].e)) return;
     const o = [...open, i]; setOpen(o); pop();
     if (o.length === 2) {
+      setAttempts(a => a + 1);
       if (cards[o[0]].e === cards[o[1]].e) { setTimeout(() => { cheer(); setDone(d => [...d, cards[o[0]].e]); setOpen([]); }, 500); }
       else setTimeout(() => { wobbleSound(); setOpen([]); }, 900);
     }
   };
-  const won = done.length === pairs;
+  const again = () => { setCards(deal()); setDone([]); setOpen([]); setAttempts(0); };
+  if (done.length === pairs) return (
+    <Frame {...p}>
+      <section className="game-complete" aria-live="polite">
+        <div className="game-complete-mascot">🎉</div>
+        <p className="game-complete-eyebrow">MATCHING MASTER</p>
+        <h2>All pairs found!</h2>
+        <p className="game-complete-copy">You matched every pair. Great memory and careful thinking!</p>
+        <div className="game-complete-stat"><strong>{pairs}</strong><span>pairs matched</span><strong>{attempts}</strong><span>tries taken</span></div>
+        <div className="game-complete-actions"><button className="pill on" onClick={again}>🔁 Play again</button><button className="pill" onClick={p.onBack}>← Activities</button></div>
+      </section>
+    </Frame>
+  );
   return (
     <Frame {...p}>
       <div className="glyphs" style={{ gridTemplateColumns: 'repeat(4,1fr)' }}>
@@ -98,7 +112,6 @@ export function Memory(p: Props) {
           return <button key={c.id} className={'card' + (up ? '' : ' down')} onClick={() => flip(i)}>{up ? c.e : '?'}</button>;
         })}
       </div>
-      {won && <div className="row"><button className="pill on" onClick={() => { setCards(deal()); setDone([]); setOpen([]); }}>🎉 Again</button></div>}
     </Frame>
   );
 }

@@ -357,7 +357,7 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
 .quiz-complete-copy { max-width:260px; margin:9px 0 16px; color:#71869A; font-size:.8rem; line-height:1.5; }
 .quiz-earned-stars { display:flex; align-items:center; gap:3px; color:#F2B93F; font-size:clamp(2.3rem,10vw,3.3rem); line-height:1.1; filter:drop-shadow(0 3px 1px rgba(190,145,40,.12)); }
 .quiz-earned-stars span { color:#D9E0E4; }
-.quiz-star-caption { margin:7px 0 20px; color:#8395A2; font-size:.7rem; font-weight:850; }
+.quiz-star-caption { margin:7px 0 20px; color:#667886; font-size:.72rem; font-weight:850; }
 .quiz-complete-actions { display:flex; width:100%; max-width:340px; flex-wrap:wrap; justify-content:center; gap:9px; }
 .quiz-complete-actions .pill { min-height:46px; padding:0 16px; }
 @keyframes quiz-pop { from { opacity:0; transform:scale(.65) rotate(-8deg); } to { opacity:1; transform:scale(1) rotate(0); } }
@@ -369,10 +369,10 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
 .game-complete-mascot { display:grid; place-items:center; width:78px; height:78px; margin:0 0 12px; border:5px solid white; border-radius:26px; background:#FFF0BF; box-shadow:0 7px 20px rgba(100,120,130,.1); font-size:3rem; animation:quiz-pop .4s cubic-bezier(.2,1.5,.5,1) both; }
 .game-complete-eyebrow { margin:0 0 6px; color:#667886; font-size:.72rem; font-weight:950; letter-spacing:.14em; }
 .game-complete h2 { margin:0; color:var(--pipalo-ink); font-size:clamp(1.45rem,6vw,1.9rem); font-weight:1000; letter-spacing:-.04em; }
-.game-complete-copy { max-width:280px; margin:9px 0 17px; color:#71869A; font-size:.8rem; line-height:1.5; }
+.game-complete-copy { max-width:280px; margin:9px 0 17px; color:#5B6F80; font-size:.8rem; line-height:1.5; }
 .game-complete-stat { display:grid; grid-template-columns:auto auto; align-items:baseline; column-gap:8px; row-gap:2px; margin-bottom:20px; padding:12px 18px; border:1px solid #E9EFF2; border-radius:17px; background:rgba(255,255,255,.8); }
 .game-complete-stat strong { color:#397FB7; font-size:1.45rem; font-weight:1000; }
-.game-complete-stat span { color:#8395A2; font-size:.7rem; font-weight:800; text-align:left; }
+.game-complete-stat span { color:#667886; font-size:.72rem; font-weight:800; text-align:left; }
 .game-complete-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:9px; }
 .game-complete-actions .pill { min-height:45px; }
 .jigsaw-complete { margin-top:14px; min-height:300px; }

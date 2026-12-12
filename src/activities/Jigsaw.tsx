@@ -100,7 +100,7 @@ function Board({ level, onLevel, onMenu, ...p }: Props & { level: number; onLeve
         ))}
         {peek && <div style={{ position: 'absolute', inset: 0, borderRadius: 10, backgroundImage: bg, backgroundSize: '100% 100%' }} />}
       </div>
-      {won && <section className="game-complete jigsaw-complete" aria-live="polite">
+      {won && <section className="game-complete jigsaw-complete" aria-live="polite" ref={el => el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}>
         <div className="game-complete-mascot">🧩</div>
         <p className="game-complete-eyebrow">PUZZLE COMPLETE</p>
         <h2>{level === JIGSAW_LEVELS ? 'You finished every level!' : 'Beautifully solved!'}</h2>
