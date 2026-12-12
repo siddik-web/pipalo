@@ -96,7 +96,7 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
         <div className="parent-metrics">
           <div><span>⭐</span><strong>{earnedStars}</strong><small>Stars earned</small></div>
           <div><span>🎯</span><strong>{masteredSkills}/{skills.length}</strong><small>Skills mastered</small></div>
-          <div><span>📚</span><strong>{totalSessions}</strong><small>Activities tried</small></div>
+          <div><span>📚</span><strong>{totalSessions}</strong><small>Play sessions</small></div>
           <div><span>⏱️</span><strong>{mins}m</strong><small>Play today</small></div>
         </div>
         <div className="parent-overview-foot"><span>{activeActivities} activities explored</span><span>{s.age} years · {s.langs.length} languages</span></div>

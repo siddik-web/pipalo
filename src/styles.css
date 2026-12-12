@@ -44,6 +44,7 @@ canvas.board { width:100%; background:#fff; border-radius:28px; touch-action:non
 .swatch.sel { outline:4px solid var(--ink); }
 .panel { background:#fff; border-radius:24px; padding:16px; margin-bottom:12px; box-shadow:0 4px 0 rgba(39,65,90,.1); }
 .panel h3 { margin:0 0 10px; }
+.sw input[type=checkbox] { width:22px; height:22px; accent-color:#397FB7; }
 .sw { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #eef3f8; }
 input,select { font:inherit; padding:10px 12px; border-radius:14px; border:2px solid #cfe3f3; }
 .lock { position:fixed; inset:0; background:rgba(234,246,255,.97); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; z-index:50; padding:24px; text-align:center; }
@@ -346,7 +347,7 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
 .parent-setup-tips { display:grid; gap:8px; margin-top:15px; padding:12px; border:1px solid rgba(255,255,255,.9); border-radius:15px; background:rgba(255,255,255,.72); }
 .parent-setup-tips strong { margin-bottom:1px; color:#526E81; font-size:.72rem; }
 .parent-setup-tips span { color:#71869A; font-size:.7rem; line-height:1.4; }
-.parent-setup-skip { display:block; margin:12px auto 0; padding:5px 9px; background:transparent; color:#7C91A1; font-size:.72rem; font-weight:850; }
+.parent-setup-skip { display:block; margin:12px auto 0; padding:11px 16px; background:transparent; color:#5B6F80; font-size:.8rem; font-weight:850; }
 
 
 /* Quiz completion: reward the effort with a clear, child-friendly finish */
