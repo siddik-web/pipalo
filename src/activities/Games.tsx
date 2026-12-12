@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Frame, Props, rand, shuffle } from './Frame';
-import { COLORS, ANIMALS, SHAPES, FIRST_WORDS, enUpper, numberText } from '../data/content';
+import { COLORS, ANIMALS, BODY_PARTS, SHAPES, FIRST_WORDS, enUpper, numberText } from '../data/content';
 import { speak, wobbleSound, pop, preloadSpeech, playSound, preloadSounds } from '../lib/speech';
 import { Reel } from './Reel';
 import { cheer } from '../lib/fx';
@@ -204,6 +204,38 @@ export function Jigsaw(p: Props) {
         ))}
       </div>
       {won && <div className="row"><button className="pill on" onClick={() => { setTiles(init()); setSel(null); }}>🎉 Again</button></div>}
+    </Frame>
+  );
+}
+
+export function BodyParts(p: Props) {
+  const [mode, setMode] = useState<'learn' | 'find'>('learn');
+  useEffect(() => { preloadSpeech(BODY_PARTS.flatMap(b => [b.name, b.fact])); }, []);
+  if (mode === 'find') return <FindBodyPart {...p} onMode={() => setMode('learn')} />;
+  const say = (i: number) => speak(`${BODY_PARTS[i].name}. ${BODY_PARTS[i].fact}`, 'en', 0.9);
+  return (
+    <Reel {...p} count={BODY_PARTS.length} onActive={say} onTap={say}
+      chips={<><button className="pill on">📖 Learn</button><button className="pill" onClick={() => setMode('find')}>🎯 Find it</button></>}
+      render={i => <><div className="em">{BODY_PARTS[i].emoji}</div><div className="h">{BODY_PARTS[i].name}</div><div className="h" style={{ fontSize: '1.2rem' }}>{BODY_PARTS[i].fact}</div></>} />
+  );
+}
+
+function FindBodyPart({ onMode, ...p }: Props & { onMode: () => void }) {
+  const mk = () => { const t = rand(BODY_PARTS); return { t, opts: shuffle([t, ...shuffle(BODY_PARTS.filter(b => b !== t)).slice(0, 3)]) }; };
+  const [q, setQ] = useState(mk);
+  const [wob, setWob] = useState('');
+  useEffect(() => { speak(`Where is the ${q.t.name}?`); }, [q]);
+  return (
+    <Frame {...p}>
+      <div className="row"><button className="pill" onClick={onMode}>📖 Learn</button><button className="pill on">🎯 Find it</button></div>
+      <div className="big"><div className="g" style={{ fontSize: '2.4rem' }}>{q.t.name}</div>
+        <button className="pill" aria-label="Listen" onClick={() => speak(`Where is the ${q.t.name}?`)}>🔊</button></div>
+      <div className="row">
+        {q.opts.map(o => (
+          <button key={o.name} className={'opt' + (wob === o.name ? ' wobble' : '')} aria-label={o.name} style={{ fontSize: '3.5rem' }}
+            onClick={() => { if (o === q.t) { cheer(); speak(o.name); setQ(mk()); } else { wobbleSound(); setWob(o.name); setTimeout(() => setWob(''), 400); } }}>{o.emoji}</button>
+        ))}
+      </div>
     </Frame>
   );
 }
