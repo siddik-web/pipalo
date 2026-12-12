@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Frame, Props, rand, shuffle } from './Frame';
 import { speak, wobbleSound } from '../lib/speech';
-import { cheer } from '../lib/fx';
+import { cheerThen, isAdvancing } from '../lib/fx';
 
 const NUMS = Array.from({ length: 10 }, (_, i) => i + 1);
 type Pick = number | 'mix';
@@ -22,9 +22,10 @@ export function TimesTables(p: Props) {
   useEffect(() => { setQ(mk()); setStreak(0); }, [table]);
   const say = (a: number, b: number) => speak(`${a} times ${b} is ${a * b}`);
   const answer = (o: number) => {
+    if (isAdvancing()) return;
     if (o === q.ans) {
-      cheer(); setStreak(s => s + 1); setScore(s => ({ ok: s.ok + 1, total: s.total + 1 }));
-      say(q.a, q.b); setQ(mk());
+      setStreak(s => s + 1); setScore(s => ({ ok: s.ok + 1, total: s.total + 1 }));
+      say(q.a, q.b); cheerThen(() => setQ(mk()), 2200);
     } else { wobbleSound(); setStreak(0); setScore(s => ({ ...s, total: s.total + 1 })); setWob(o); setTimeout(() => setWob(-1), 400); }
   };
   return (
