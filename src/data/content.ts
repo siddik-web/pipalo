@@ -123,21 +123,22 @@ export const ANIMALS: { name: string; emoji: string; sound: string; file?: strin
   { name: 'Turkey', emoji: '🦃', sound: 'Gobble' }, { name: 'Bird', emoji: '🐦', sound: 'Tweet' }
 ];
 
-export const BODY_PARTS: { name: string; emoji: string; fact: string }[] = [
-  { name: 'Eyes', emoji: '👀', fact: 'We see with our eyes' },
-  { name: 'Ear', emoji: '👂', fact: 'We hear with our ears' },
-  { name: 'Nose', emoji: '👃', fact: 'We smell with our nose' },
-  { name: 'Mouth', emoji: '👄', fact: 'We eat and talk with our mouth' },
-  { name: 'Tongue', emoji: '👅', fact: 'We taste with our tongue' },
-  { name: 'Tooth', emoji: '🦷', fact: 'We chew with our teeth' },
-  { name: 'Hand', emoji: '✋', fact: 'We wave with our hands' },
-  { name: 'Arm', emoji: '💪', fact: 'Our arms are strong' },
-  { name: 'Leg', emoji: '🦵', fact: 'We run with our legs' },
-  { name: 'Foot', emoji: '🦶', fact: 'We stand on our feet' },
-  { name: 'Brain', emoji: '🧠', fact: 'We think with our brain' },
-  { name: 'Heart', emoji: '🫀', fact: 'Our heart goes thump-thump' },
-  { name: 'Lungs', emoji: '🫁', fact: 'We breathe with our lungs' },
-  { name: 'Bone', emoji: '🦴', fact: 'Bones keep us strong' }
+type BodyText = { name: string; fact: string };
+export const BODY_PARTS: { emoji: string; en: BodyText; bn: BodyText; ja: BodyText }[] = [
+  { emoji: '👀', en: { name: 'Eyes', fact: 'We see with our eyes' }, bn: { name: 'চোখ', fact: 'আমরা চোখ দিয়ে দেখি' }, ja: { name: 'め', fact: 'めでみるよ' } },
+  { emoji: '👂', en: { name: 'Ear', fact: 'We hear with our ears' }, bn: { name: 'কান', fact: 'আমরা কান দিয়ে শুনি' }, ja: { name: 'みみ', fact: 'みみできくよ' } },
+  { emoji: '👃', en: { name: 'Nose', fact: 'We smell with our nose' }, bn: { name: 'নাক', fact: 'আমরা নাক দিয়ে গন্ধ নিই' }, ja: { name: 'はな', fact: 'はなでにおいをかぐよ' } },
+  { emoji: '👄', en: { name: 'Mouth', fact: 'We eat and talk with our mouth' }, bn: { name: 'মুখ', fact: 'আমরা মুখ দিয়ে খাই আর কথা বলি' }, ja: { name: 'くち', fact: 'くちでたべて、おはなしするよ' } },
+  { emoji: '👅', en: { name: 'Tongue', fact: 'We taste with our tongue' }, bn: { name: 'জিভ', fact: 'আমরা জিভ দিয়ে স্বাদ নিই' }, ja: { name: 'した', fact: 'したであじをかんじるよ' } },
+  { emoji: '🦷', en: { name: 'Tooth', fact: 'We chew with our teeth' }, bn: { name: 'দাঁত', fact: 'আমরা দাঁত দিয়ে চিবাই' }, ja: { name: 'は', fact: 'はでかむよ' } },
+  { emoji: '✋', en: { name: 'Hand', fact: 'We wave with our hands' }, bn: { name: 'হাত', fact: 'আমরা হাত নাড়াই' }, ja: { name: 'て', fact: 'てをふるよ' } },
+  { emoji: '💪', en: { name: 'Arm', fact: 'Our arms are strong' }, bn: { name: 'বাহু', fact: 'আমাদের বাহু শক্তিশালী' }, ja: { name: 'うで', fact: 'うではつよいよ' } },
+  { emoji: '🦵', en: { name: 'Leg', fact: 'We run with our legs' }, bn: { name: 'পা', fact: 'আমরা পা দিয়ে দৌড়াই' }, ja: { name: 'あし', fact: 'あしではしるよ' } },
+  { emoji: '🦶', en: { name: 'Foot', fact: 'We stand on our feet' }, bn: { name: 'পায়ের পাতা', fact: 'আমরা পায়ের পাতার ওপর দাঁড়াই' }, ja: { name: 'あしのうら', fact: 'あしのうらでたつよ' } },
+  { emoji: '🧠', en: { name: 'Brain', fact: 'We think with our brain' }, bn: { name: 'মস্তিষ্ক', fact: 'আমরা মস্তিষ্ক দিয়ে ভাবি' }, ja: { name: 'のう', fact: 'のうでかんがえるよ' } },
+  { emoji: '🫀', en: { name: 'Heart', fact: 'Our heart goes thump-thump' }, bn: { name: 'হৃদয়', fact: 'হৃদয় ধুকপুক করে' }, ja: { name: 'しんぞう', fact: 'しんぞうはドキドキするよ' } },
+  { emoji: '🫁', en: { name: 'Lungs', fact: 'We breathe with our lungs' }, bn: { name: 'ফুসফুস', fact: 'আমরা ফুসফুস দিয়ে শ্বাস নিই' }, ja: { name: 'はい', fact: 'はいでいきをするよ' } },
+  { emoji: '🦴', en: { name: 'Bone', fact: 'Bones keep us strong' }, bn: { name: 'হাড়', fact: 'হাড় আমাদের শক্ত রাখে' }, ja: { name: 'ほね', fact: 'ほねはからだをささえるよ' } }
 ];
 
 export const FIRST_WORDS: Record<string, { w: string; e: string }[]> = {
