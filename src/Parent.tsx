@@ -50,7 +50,7 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
   const mins = Math.floor(s.usage.sec / 60);
 
   const exportData = () => {
-    const blob = new Blob([JSON.stringify({ progress: s.progress, profiles: s.profiles, stars: s.stars, jigsaw: s.jigsaw }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ progress: s.progress, profiles: s.profiles, stars: s.stars, jigsaw: s.jigsaw, pianoLevel: s.pianoLevel }, null, 2)], { type: 'application/json' });
     saveFile('pipalo-backup.json', blob).catch(() => {});
   };
   const importData = (f?: File) => f?.text().then(t => s.restore(t));
