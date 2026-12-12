@@ -1,4 +1,4 @@
-import { yay, sayCheer } from './speech';
+import { yay, fanfare, sayCheer } from './speech';
 import { useStore } from '../store';
 
 const COLORS = ['#FF8A65', '#FFD54F', '#81C784', '#4FC3F7', '#BA68C8', '#F06292'];
@@ -28,10 +28,9 @@ function burst() {
   setTimeout(() => layer.remove(), 1400);
 }
 
-/** Celebrate a correct answer: sound, confetti, and one star for the active child. */
-export function cheer() {
-  yay();
-  sayCheer();
+/** Celebrate a correct answer: sound, confetti, and one star for the active child. `finale` swaps the chime for a longer fanfare. */
+export function cheer(finale = false) {
+  if (finale) { fanfare(); sayCheer(950); } else { yay(); sayCheer(); }
   burst();
   useStore.getState().addStar();
 }

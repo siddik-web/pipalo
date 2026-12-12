@@ -134,14 +134,14 @@ export function preloadSpeech(texts: string[]) {
 }
 
 /** Short spoken praise after the cheer jingle; skipped if something is already being said. */
-export function sayCheer() {
+export function sayCheer(delay = 560) {
   setTimeout(() => {
     if (source) return;
     manifestReady.then(() => {
       const n = 1 + Math.floor(Math.random() * 3);
       if (manifest[useStore.getState().voice]?.[`cheer-${n}`]) playClip(`cheer-${n}`);
     });
-  }, 560);
+  }, delay);
 }
 
 export function tone(freq: number, dur = 0.35, type: OscillatorType = 'sine', gain = 0.2) {
@@ -235,5 +235,7 @@ function synthPiano(freq: number, vol = 0.5) {
 }
 
 export const pop = () => tone(520 + Math.random() * 300, 0.12, 'triangle', 0.25);
+/** Longer rising run for finishing a whole game (about 0.7s). */
+export const fanfare = () => { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, i === 3 ? 0.45 : 0.15), i * 130)); };
 export const yay = () => { tone(523, 0.15); setTimeout(() => tone(659, 0.15), 120); setTimeout(() => tone(784, 0.3), 240); };
 export const wobbleSound = () => tone(180, 0.2, 'sine', 0.12);
