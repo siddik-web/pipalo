@@ -61,9 +61,16 @@ export function KanaSounds(p: Props) {
   };
   const [q, setQ] = useState(next);
   const [wob, setWob] = useState('');
+  const [attempts, setAttempts] = useState(0), [correct, setCorrect] = useState(0);
+  const [feedback, setFeedback] = useState<'correct' | 'try' | ''>('');
   const ask = () => speak(q.t.g, 'ja', 0.7);
   return (
     <Frame {...p}>
+      <div className="practice-progress-wrap">
+        <div className="practice-progress-meta"><span>🎯 Practice</span><strong>{correct}/10 correct</strong><span>{attempts} tried</span></div>
+        <div className="practice-progress" role="progressbar" aria-label="Kana practice questions" aria-valuemin={0} aria-valuemax={10} aria-valuenow={Math.min(attempts, 10)}><i style={{ width: Math.min(100, attempts * 10) + '%' }} /></div>
+        <div className={'practice-feedback' + (feedback ? ' visible ' + feedback : '')} aria-live="polite">{feedback === 'correct' ? '✨ Great job! Correct!' : feedback === 'try' ? '💛 Good try — listen and try again!' : ' '}</div>
+      </div>
       <div className="big"><button className="pill" onClick={ask}>🔊 Listen</button></div>
       <div className="row">
         {q.opts.map(o => (
