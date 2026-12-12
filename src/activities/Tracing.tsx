@@ -3,7 +3,7 @@ import { Frame, Props } from './Frame';
 import { enUpper, enLower, bnVowels, bnConsonants, Lang } from '../data/content';
 import { STROKES, STROKE_BOX, STROKE_VIEWBOX } from '../data/strokes';
 import { useStore } from '../store';
-import { speak } from '../lib/speech';
+import { speak, yay } from '../lib/speech';
 import { cheer } from '../lib/fx';
 import { saveFile, canvasBlob } from '../lib/files';
 
@@ -218,6 +218,7 @@ export function Tracing(p: Props) {
   const [pen, setPen] = useState(PEN[1]);
   const cv = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
+  const drawn = useRef({ strokes: 0, chimed: false }); // pen-downs on this letter, and whether its chime has played
   const glyph = free ? '' : sets[si].items[idx];
   const strokes = glyph ? STROKES[glyph] : undefined;
   const derived = useGlyphGuide(glyph, !!glyph && !strokes); // Bangla etc.: same arrow animation from a derived centre line
@@ -226,6 +227,7 @@ export function Tracing(p: Props) {
     const c = cv.current!;
     const ctx = c.getContext('2d')!;
     ctx.clearRect(0, 0, c.width, c.height);
+    drawn.current = { strokes: 0, chimed: false };
   };
 
   useEffect(() => {
@@ -255,7 +257,15 @@ export function Tracing(p: Props) {
     const { x, y } = pos(e);
     ctx.lineTo(x, y); ctx.stroke();
   };
-  const up = () => { drawing.current = false; };
+  /** Chime once when the child has drawn as many strokes as the guide shows (a count, not an accuracy check). */
+  const need = (strokes ?? derived?.strokes)?.length ?? 0;
+  const up = () => {
+    if (!drawing.current) return;
+    drawing.current = false;
+    const d = drawn.current;
+    d.strokes++;
+    if (need && !d.chimed && d.strokes >= need) { d.chimed = true; yay(); }
+  };
 
   const print = async () => {
     const items = sets[si].items, cols = 5, cell = 220, rows = Math.ceil(items.length / cols);

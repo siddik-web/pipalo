@@ -87,7 +87,7 @@ export function Memory(p: Props) {
     const o = [...open, i]; setOpen(o); pop();
     if (o.length === 2) {
       setAttempts(a => a + 1);
-      if (cards[o[0]].e === cards[o[1]].e) { setTimeout(() => { cheer(); setDone(d => [...d, cards[o[0]].e]); setOpen([]); }, 500); }
+      if (cards[o[0]].e === cards[o[1]].e) { setTimeout(() => { cheer(done.length + 1 === pairs); setDone(d => [...d, cards[o[0]].e]); setOpen([]); }, 500); }
       else setTimeout(() => { wobbleSound(); setOpen([]); }, 900);
     }
   };
