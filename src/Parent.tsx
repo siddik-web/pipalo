@@ -45,6 +45,8 @@ export function PinPad({ mode, onDone, onCancel }: { mode: 'set' | 'verify'; onD
 export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () => void }) {
   const s = useStore();
   const [name, setName] = useState('');
+  const [profileName, setProfileName] = useState('');
+  const [setupDismissed, setSetupDismissed] = useState(false);
   const [paywall, setPaywall] = useState(false);
   const mine = s.progress[s.activeProfile] ?? {};
   const myBest = s.best[s.activeProfile] ?? {};
@@ -53,6 +55,8 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
   const mins = Math.floor(s.usage.sec / 60);
   const totalSessions = Object.values(mine).reduce((sum, count) => sum + count, 0);
   const earnedStars = s.stars[s.activeProfile] ?? 0;
+  const activeChild = s.profiles.find(p => p.id === s.activeProfile);
+  const needsProfileSetup = !activeChild?.name.trim() && !setupDismissed;
   const masteredSkills = skills.filter(a => (myBest[a.id] ?? 0) >= 3).length;
   const activeActivities = Object.keys(mine).length;
 
@@ -73,9 +77,20 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
         <span />
       </div>
 
+      {needsProfileSetup && (
+        <section className="parent-setup" aria-labelledby="parent-setup-title">
+          <div className="parent-setup-heading"><span aria-hidden="true">👋</span><div><span className="parent-eyebrow">A QUICK START FOR GROWN-UPS</span><h3 id="parent-setup-title">Let’s set up your little learner</h3></div></div>
+          <p>Personalise Pipalo in a few seconds. You can change these choices any time.</p>
+          <label className="parent-setup-label" htmlFor="learner-name">Child’s name <span>Optional</span></label>
+          <div className="parent-setup-input"><input id="learner-name" value={profileName} maxLength={24} placeholder="e.g. Sam" onChange={e => setProfileName(e.target.value)} /><button className="pill on" disabled={!profileName.trim()} onClick={() => { s.set({ profiles: s.profiles.map(p => p.id === s.activeProfile ? { ...p, name: profileName.trim() } : p) }); setProfileName(''); }}>Save</button></div>
+          <div className="parent-setup-tips"><strong>Three gentle tips</strong><span>⏱️ Start with 5–10 minutes.</span><span>🌱 Let your child choose what feels fun.</span><span>💛 Celebrate trying, not just getting it right.</span></div>
+          <button className="parent-setup-skip" onClick={() => setSetupDismissed(true)}>I’ll do this later</button>
+        </section>
+      )}
+
       <section className="parent-overview" aria-label="Child learning overview">
         <div className="parent-overview-head">
-          <div><span className="parent-eyebrow">YOUR CHILD'S LEARNING</span><h3>{s.profiles.find(p => p.id === s.activeProfile)?.name || 'Little learner'}</h3><p>A little progress every day adds up.</p></div>
+          <div><span className="parent-eyebrow">YOUR CHILD'S LEARNING</span><h3>{activeChild?.name || 'Little learner'}</h3><p>A little progress every day adds up.</p></div>
           <span className="parent-avatar" aria-hidden="true">🌱</span>
         </div>
         <div className="parent-metrics">
