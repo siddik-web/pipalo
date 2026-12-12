@@ -38,7 +38,7 @@ function glyphRaster(glyph: string) {
 }
 
 /** Zhang-Suen thinning of the glyph's pixels, then walks the 1px skeleton into ordered strokes (left to right, top to bottom). */
-function skeletonStrokes(x: CanvasRenderingContext2D): string[] {
+function skeletonStrokes(x: CanvasRenderingContext2D, matra = false): string[] {
   const d = x.getImageData(0, 0, SK, SK).data;
   const g = new Uint8Array(SK * SK);
   for (let i = 0; i < g.length; i++) g[i] = d[i * 4 + 3] > 110 ? 1 : 0;
@@ -62,6 +62,24 @@ function skeletonStrokes(x: CanvasRenderingContext2D): string[] {
       }
       if (kill.length) changed = true;
       kill.forEach(i => { g[i] = 0; });
+    }
+  }
+  // Bangla headline (matra): lift the long horizontal bar out of the skeleton so it is drawn last, left to right.
+  let bar: number[] | null = null;
+  if (matra) {
+    let top = SK, bot = 0, left = SK, right = 0;
+    for (let i = 0; i < g.length; i++) if (g[i]) { const y = Math.floor(i / SK), c = i % SK; top = Math.min(top, y); bot = Math.max(bot, y); left = Math.min(left, c); right = Math.max(right, c); }
+    let run = { len: 0, y: 0, x0: 0 };
+    for (let y = top; y <= top + (bot - top) * 0.45; y++) {
+      for (let c = left, st = -1; c <= right + 1; c++) {
+        if (c <= right && g[y * SK + c]) { if (st < 0) st = c; }
+        else if (st >= 0) { if (c - st > run.len) run = { len: c - st, y, x0: st }; st = -1; }
+      }
+    }
+    if (run.len >= (right - left) * 0.5) {
+      bar = [];
+      for (let c = run.x0; c < run.x0 + run.len; c++) bar.push(run.y * SK + c);
+      for (let y = run.y - 2; y <= run.y + 2; y++) for (let c = run.x0; c < run.x0 + run.len; c++) g[y * SK + c] = 0;
     }
   }
   const seen = new Uint8Array(SK * SK);
@@ -92,14 +110,16 @@ function skeletonStrokes(x: CanvasRenderingContext2D): string[] {
     raw.push(path);
   }
   const k = STROKE_BOX.size / SK;
-  return raw.filter(p => p.length >= 14).slice(0, 8).map(p => {
+  const body = raw.filter(p => p.length >= 14).slice(0, bar ? 7 : 8);
+  if (bar) body.push(bar);
+  return body.map(p => {
     const pts = p.filter((_, i) => i % 4 === 0 || i === p.length - 1);
     return pts.map((i, n) => `${n ? 'L' : 'M'}${((i % SK) * k + STROKE_BOX.x).toFixed(1)} ${(Math.floor(i / SK) * k + STROKE_BOX.y).toFixed(1)}`).join(' ');
   });
 }
 
 /** For letters without hand-made strokes (Bangla...): the grey glyph as an image plus a derived centre-line stroke list. */
-function useGlyphGuide(glyph: string, enabled: boolean) {
+function useGlyphGuide(glyph: string, enabled: boolean, matra = false) {
   const [guide, setGuide] = useState<{ glyph: string; image: string; strokes: string[] } | null>(null);
   useEffect(() => {
     if (!enabled) { setGuide(null); return; }
@@ -107,11 +127,11 @@ function useGlyphGuide(glyph: string, enabled: boolean) {
     (document.fonts?.ready ?? Promise.resolve()).then(() => {
       if (!live) return;
       const { c, x } = glyphRaster(glyph);
-      const strokes = skeletonStrokes(x);
+      const strokes = skeletonStrokes(x, matra);
       if (live) setGuide({ glyph, image: c.toDataURL(), strokes });
     });
     return () => { live = false; };
-  }, [glyph, enabled]);
+  }, [glyph, enabled, matra]);
   return guide && guide.glyph === glyph ? guide : null;
 }
 
@@ -220,7 +240,7 @@ export function Tracing(p: Props) {
   const drawing = useRef(false);
   const glyph = free ? '' : sets[si].items[idx];
   const strokes = glyph ? STROKES[glyph] : undefined;
-  const derived = useGlyphGuide(glyph, !!glyph && !strokes); // Bangla etc.: same arrow animation from a derived centre line
+  const derived = useGlyphGuide(glyph, !!glyph && !strokes, lang === 'bn'); // Bangla etc.: same arrow animation from a derived centre line
 
   const clear = () => {
     const c = cv.current!;
