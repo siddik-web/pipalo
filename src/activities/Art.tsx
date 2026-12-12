@@ -136,7 +136,13 @@ const SONGS: { title: string; seq: number[] }[] = [
   { title: 'Hot Cross Buns', seq: [2, 1, 0, 2, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 1, 0] },
   { title: 'Jingle Bells', seq: [2, 2, 2, 2, 2, 2, 2, 4, 0, 1, 2] },
   { title: 'Row Your Boat', seq: [0, 0, 0, 1, 2, 2, 1, 2, 3, 4] },
-  { title: 'Happy Birthday', seq: [4, 4, 5, 4, 7, 6, 4, 4, 5, 4, 8, 7] }
+  { title: 'Happy Birthday', seq: [4, 4, 5, 4, 7, 6, 4, 4, 5, 4, 8, 7] },
+  { title: 'Old MacDonald', seq: [0, 0, 0, 4, 5, 5, 4, 2, 2, 1, 1, 0] },
+  { title: 'London Bridge', seq: [4, 5, 4, 3, 2, 3, 4, 1, 2, 3, 2, 3, 4] },
+  { title: 'Itsy Bitsy Spider', seq: [4, 0, 0, 0, 1, 2, 2, 2, 1, 0, 1, 2, 0] },
+  { title: 'Frère Jacques', seq: [0, 1, 2, 0, 0, 1, 2, 0, 2, 3, 4, 2, 3, 4] },
+  { title: 'Rain, Rain', seq: [4, 2, 4, 4, 2, 4, 4, 2, 4, 4, 2] },
+  { title: 'Do Re Mi', seq: [0, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0] }
 ];
 export function Piano(p: Props) {
   const [song, setSong] = useState<number | null>(null);
