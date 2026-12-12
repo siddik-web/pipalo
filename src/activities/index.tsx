@@ -3,7 +3,7 @@ import { Props } from './Frame';
 import { GlyphBoard, KanaSounds } from './GlyphBoard';
 import { NumberBoard } from './NumberBoard';
 import { Tracing } from './Tracing';
-import { ColorTap, BubblePop, Memory, AnimalSounds, Shapes, BasicMath, FirstWords, BodyParts } from './Games';
+import { ColorTap, BubblePop, Memory, AnimalSounds, Shapes, BasicMath, FirstWords, BodyParts, ListenTouch } from './Games';
 import { Jigsaw } from './Jigsaw';
 import { NumberMatch, LetterMatch, MathMatch, ColorEcho, WhatsMissing } from './MemoryGames';
 import { TimesTables } from './TimesTables';
@@ -16,7 +16,7 @@ export const RENDERERS: Record<string, ComponentType<Props>> = {
   numbers: NumberBoard, 'bn-numbers': NumberBoard, 'ja-numbers': NumberBoard, 'ko-numbers': NumberBoard,
   tracing: Tracing, 'bn-tracing': Tracing, 'writing-board': Tracing,
   'color-tap': ColorTap, 'bubble-pop': BubblePop, memory: Memory, 'animal-sounds': AnimalSounds, 'body-parts': BodyParts, shapes: Shapes,
-  'basic-math': BasicMath, 'first-words': FirstWords, jigsaw: Jigsaw,
+  'basic-math': BasicMath, 'first-words': FirstWords, 'listen-touch': ListenTouch, jigsaw: Jigsaw,
   'number-match': NumberMatch, 'letter-match': LetterMatch, 'math-match': MathMatch, 'color-echo': ColorEcho, 'whats-missing': WhatsMissing,
   'times-tables': TimesTables,
   coloring: Coloring, storybooks: Storybooks, rhymes: Rhymes, piano: Piano

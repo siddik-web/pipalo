@@ -184,3 +184,12 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
 .opt.good { background:#6FD08C; color:#fff; transform:scale(1.05); }
 .opt.bad { background:#FFB3B3; }
 @media (prefers-reduced-motion:reduce) { .tt-row, .tt-progress i, .tt-opts .opt { transition:none; } }
+
+/* Phonics letter card and quiz stars */
+.reelcard .snd { font-size:clamp(1.2rem,5vw,1.8rem); font-weight:800; opacity:.85; }
+.reelcard .hl { color:#FFE082; text-decoration:underline; text-underline-offset:.15em; }
+.tilestars { font-size:.95rem; letter-spacing:.1em; color:#FFE082; text-shadow:0 1px 0 rgba(0,0,0,.35); line-height:1; }
+.lt-prog { height:10px; border-radius:999px; background:rgba(255,255,255,.7); margin:0 4px 14px; overflow:hidden; }
+.lt-prog i { display:block; height:100%; background:var(--blue); transition:width .3s; }
+.lt-opt { min-width:min(28vw,120px); min-height:min(28vw,120px); font-size:3.4rem; }
+@media (prefers-reduced-motion:reduce) { .lt-prog i { transition:none; } }
