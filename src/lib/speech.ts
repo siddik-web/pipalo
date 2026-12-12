@@ -156,8 +156,41 @@ export function tone(freq: number, dur = 0.35, type: OscillatorType = 'sine', ga
   } catch { /* audio unavailable */ }
 }
 
-/** Synthesized piano note: inharmonic partials that decay at different rates, a hammer thump and a gentle low-pass. */
-export function pianoNote(freq: number, vol = 0.5) {
+// Real piano samples (Salamander Grand Piano, CC BY 3.0) every minor third; other pitches are reached by speeding a sample up or down.
+const PIANO_SAMPLES: [number, string][] = [[60, 'C4'], [63, 'Ds4'], [66, 'Fs4'], [69, 'A4'], [72, 'C5'], [75, 'Ds5']];
+const pianoBuffers = new Map<number, AudioBuffer>();
+let pianoLoading = false;
+export function preloadPiano() {
+  const c = audioCtx();
+  if (!c || pianoLoading) return;
+  pianoLoading = true;
+  PIANO_SAMPLES.forEach(([midi, name]) => {
+    fetch(`${import.meta.env.BASE_URL}sounds/piano/${name}.mp3`)
+      .then(r => r.arrayBuffer()).then(b => c.decodeAudioData(b)).then(buf => { pianoBuffers.set(midi, buf); })
+      .catch(() => { pianoLoading = false; });
+  });
+}
+
+/** Play a piano note: a real sample when loaded, otherwise the synthesized version below. */
+export function pianoNote(freq: number, vol = 0.9) {
+  const c = audioCtx();
+  const midi = 69 + 12 * Math.log2(freq / 440);
+  let best = -1;
+  for (const [m] of PIANO_SAMPLES) if (pianoBuffers.has(m) && (best < 0 || Math.abs(m - midi) < Math.abs(best - midi))) best = m;
+  if (!c || best < 0) { synthPiano(freq, vol * 0.55); return; }
+  try {
+    const t = c.currentTime, src = c.createBufferSource(), g = c.createGain();
+    src.buffer = pianoBuffers.get(best)!;
+    src.playbackRate.value = Math.pow(2, (midi - best) / 12);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.setTargetAtTime(0, t + 1.6, 0.5); // let the note ring, then fade
+    src.connect(g).connect(c.destination);
+    src.start(t); src.stop(t + 4);
+  } catch { synthPiano(freq, vol * 0.55); }
+}
+
+/** Synthesized piano note (fallback): inharmonic partials that decay at different rates, a hammer thump and a gentle low-pass. */
+function synthPiano(freq: number, vol = 0.5) {
   try {
     const c = audioCtx();
     if (!c) return;

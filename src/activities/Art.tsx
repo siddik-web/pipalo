@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Scene, SceneName } from './Scene';
 import { Frame, Props } from './Frame';
 import { COLORS } from '../data/content';
-import { speak, pianoNote, yay } from '../lib/speech';
+import { speak, pianoNote, preloadPiano, yay } from '../lib/speech';
 import { useStore } from '../store';
 import { cheer } from '../lib/fx';
 import { saveFile, canvasBlob } from '../lib/files';
@@ -180,7 +180,7 @@ export function Piano(p: Props) {
   const [actB, setActB] = useState(-1);
   const timers = useRef<number[]>([]);
   const stopDemo = () => { timers.current.forEach(clearTimeout); timers.current = []; };
-  useEffect(() => stopDemo, []);
+  useEffect(() => { preloadPiano(); return stopDemo; }, []);
   const target = song !== null ? PIANO_LEVELS[song].seq[step] : -1;
   const flash = (i: number) => { setAct(i); setTimeout(() => setAct(-1), 200); };
   const hit = (i: number) => {
