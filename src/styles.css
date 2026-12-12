@@ -362,3 +362,19 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
 .quiz-complete-actions .pill { min-height:46px; padding:0 16px; }
 @keyframes quiz-pop { from { opacity:0; transform:scale(.65) rotate(-8deg); } to { opacity:1; transform:scale(1) rotate(0); } }
 @media (prefers-reduced-motion:reduce) { .quiz-complete-mascot { animation:none; } }
+
+
+/* Shared game finish state for memory matches and jigsaw puzzles */
+.game-complete { display:flex; min-height:clamp(330px,58dvh,520px); flex-direction:column; align-items:center; justify-content:center; padding:24px 18px; border:1px solid #E4EEF2; border-radius:28px; background:radial-gradient(circle at 50% 8%,#FFF4D2,transparent 38%),linear-gradient(155deg,#F5FBFF,#F7FFF7); text-align:center; }
+.game-complete-mascot { display:grid; place-items:center; width:78px; height:78px; margin:0 0 12px; border:5px solid white; border-radius:26px; background:#FFF0BF; box-shadow:0 7px 20px rgba(100,120,130,.1); font-size:3rem; animation:quiz-pop .4s cubic-bezier(.2,1.5,.5,1) both; }
+.game-complete-eyebrow { margin:0 0 6px; color:#8C9BA6; font-size:.64rem; font-weight:950; letter-spacing:.14em; }
+.game-complete h2 { margin:0; color:var(--pipalo-ink); font-size:clamp(1.45rem,6vw,1.9rem); font-weight:1000; letter-spacing:-.04em; }
+.game-complete-copy { max-width:280px; margin:9px 0 17px; color:#71869A; font-size:.8rem; line-height:1.5; }
+.game-complete-stat { display:grid; grid-template-columns:auto auto; align-items:baseline; column-gap:8px; row-gap:2px; margin-bottom:20px; padding:12px 18px; border:1px solid #E9EFF2; border-radius:17px; background:rgba(255,255,255,.8); }
+.game-complete-stat strong { color:#397FB7; font-size:1.45rem; font-weight:1000; }
+.game-complete-stat span { color:#8395A2; font-size:.7rem; font-weight:800; text-align:left; }
+.game-complete-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:9px; }
+.game-complete-actions .pill { min-height:45px; }
+.jigsaw-complete { margin-top:14px; min-height:300px; }
+.jigsaw-complete .game-complete-mascot { width:64px; height:64px; font-size:2.4rem; }
+@media (prefers-reduced-motion:reduce) { .game-complete-mascot { animation:none; } }
