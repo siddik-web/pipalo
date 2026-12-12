@@ -28,6 +28,20 @@ async function main() {
   get().tick();
   ok(get().usage === full, 'count stops at the limit');
 
+  const restore = (d: unknown) => get().restore(JSON.stringify(d));
+  const good = { progress: { p2: { memory: 4 } }, profiles: [{ id: 'p2', name: 'Sam' }], stars: { p2: 5 }, best: { p2: { 'find-letter': 3 } }, jigsaw: { p2: 2 }, pianoLevel: { p2: 3 } };
+  const before = get().profiles;
+  const bad: [string, unknown][] = [
+    ['not an object', 'hello'], ['no progress', {}], ['progress is a list', { progress: [] }],
+    ['profiles is not a list', { ...good, profiles: {} }], ['no profiles left', { ...good, profiles: [] }],
+    ['profile without id', { ...good, profiles: [{ name: 'x' }] }], ['stars are text', { ...good, stars: { p2: 'many' } }],
+    ['more than three quiz stars', { ...good, best: { p2: { 'find-letter': 4 } } }], ['best is not nested', { ...good, best: { p2: 3 } }]
+  ];
+  for (const [name, d] of bad) ok(restore(d) === false && get().profiles === before, 'rejects backup: ' + name);
+  ok(get().restore('not json') === false, 'rejects backup: not json');
+  ok(restore(good) === true && get().profiles[0].name === 'Sam', 'restores a good backup');
+  ok(get().activeProfile === 'p2', 'selects a profile that exists after restore');
+
   console.log('store checks passed');
 }
 main().catch(e => { console.error(e.message); process.exit(1); });

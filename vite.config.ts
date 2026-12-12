@@ -21,7 +21,8 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // The animal and piano sounds are small, so they are stored at install for offline play.
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'sounds/**/*.mp3'],
         runtimeCaching: [
           // Voice clips: cache on first play, then serve from the device (instant, and works offline).
           { urlPattern: ({ url }) => /\/audio\/.+\.mp3$/.test(url.pathname), handler: 'CacheFirst',

@@ -48,6 +48,7 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
   const [profileName, setProfileName] = useState('');
   const [setupDismissed, setSetupDismissed] = useState(false);
   const [paywall, setPaywall] = useState(false);
+  const [restoreMsg, setRestoreMsg] = useState('');
   const mine = s.progress[s.activeProfile] ?? {};
   const myBest = s.best[s.activeProfile] ?? {};
   const skills = ACTIVITIES.filter(a => QUIZ_IDS.includes(a.id) && !s.disabled.includes(a.id));
@@ -64,7 +65,7 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
     const blob = new Blob([JSON.stringify({ progress: s.progress, profiles: s.profiles, stars: s.stars, best: s.best, jigsaw: s.jigsaw, pianoLevel: s.pianoLevel }, null, 2)], { type: 'application/json' });
     saveFile('pipalo-backup.json', blob).catch(() => {});
   };
-  const importData = (f?: File) => f?.text().then(t => s.restore(t));
+  const importData = (f?: File) => f?.text().then(t => setRestoreMsg(s.restore(t) ? 'Backup restored.' : 'That file is not a Pipalo backup. Nothing was changed.'));
 
   const note = (id: string, n: number) =>
     n === 0 ? null : n < 5 ? `Has started exploring ${id}.` : n < 20 ? `Enjoys ${id}; keeps coming back to it.` : `Spends lots of happy time with ${id}.`;
@@ -204,8 +205,9 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
         })}
         <div className="parent-backup-actions">
           <button className="pill" onClick={exportData}>↓ Back up data</button>
-          <label className="pill">↑ Restore data<input type="file" accept="application/json" hidden onChange={e => importData(e.target.files?.[0])} /></label>
+          <label className="pill">↑ Restore data<input type="file" accept="application/json" hidden onChange={e => { importData(e.target.files?.[0]); e.target.value = ''; }} /></label>
         </div>
+        <div className="sub" aria-live="polite">{restoreMsg}</div>
       </div>
       <div className="panel">
         <h3>Credits</h3>

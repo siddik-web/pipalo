@@ -43,6 +43,20 @@ interface S {
   restore: (json: string) => boolean;
 }
 
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const recordOf = (v: unknown, valid: (x: unknown) => boolean) => isObj(v) && Object.values(v).every(valid);
+const counts = (v: unknown) => recordOf(v, n => typeof n === 'number' && n >= 0);
+
+/** What a backup file may hold. A wrong shape would be saved and could crash the app on every launch. */
+const BACKUP: Record<string, (v: unknown) => boolean> = {
+  progress: v => recordOf(v, counts),
+  profiles: v => Array.isArray(v) && v.length > 0 && v.every(p => isObj(p) && typeof p.id === 'string' && typeof p.name === 'string'),
+  stars: counts,
+  best: v => recordOf(v, m => recordOf(m, n => [0, 1, 2, 3].includes(n as number))),
+  jigsaw: counts,
+  pianoLevel: counts
+};
+
 export const useStore = create<S>()(
   persist(
     (set, get) => ({
@@ -115,8 +129,16 @@ export const useStore = create<S>()(
       restore: json => {
         try {
           const d = JSON.parse(json);
-          if (typeof d !== 'object' || !d || !d.progress) return false;
-          set({ progress: d.progress, profiles: d.profiles ?? get().profiles, stars: d.stars ?? get().stars, best: d.best ?? get().best, jigsaw: d.jigsaw ?? get().jigsaw, pianoLevel: d.pianoLevel ?? get().pianoLevel });
+          if (!isObj(d) || !d.progress) return false;
+          const found: Partial<S> = {};
+          for (const [key, valid] of Object.entries(BACKUP)) {
+            if (d[key] === undefined) continue;
+            if (!valid(d[key])) return false;
+            Object.assign(found, { [key]: d[key] });
+          }
+          const profiles = found.profiles ?? get().profiles;
+          const active = get().activeProfile;
+          set({ ...found, activeProfile: profiles.some(p => p.id === active) ? active : profiles[0].id });
           return true;
         } catch { return false; }
       }
