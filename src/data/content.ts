@@ -109,10 +109,11 @@ export const SHAPES = [
   { name: 'Rectangle', sides: 4 }, { name: 'Star', sides: 5 }, { name: 'Heart', sides: -1 }
 ];
 
-export const ANIMALS = [
-  { name: 'Cow', emoji: '🐮', sound: 'Moo' }, { name: 'Dog', emoji: '🐶', sound: 'Woof' },
-  { name: 'Cat', emoji: '🐱', sound: 'Meow' }, { name: 'Duck', emoji: '🦆', sound: 'Quack' },
-  { name: 'Sheep', emoji: '🐑', sound: 'Baa' }, { name: 'Lion', emoji: '🦁', sound: 'Roar' },
+/** `file` = real recording in public/sounds; animals without one fall back to spoken text. */
+export const ANIMALS: { name: string; emoji: string; sound: string; file?: string }[] = [
+  { name: 'Cow', emoji: '🐮', sound: 'Moo', file: 'cow.mp3' }, { name: 'Dog', emoji: '🐶', sound: 'Woof', file: 'dog.mp3' },
+  { name: 'Cat', emoji: '🐱', sound: 'Meow', file: 'cat.mp3' }, { name: 'Duck', emoji: '🦆', sound: 'Quack', file: 'duck.mp3' },
+  { name: 'Sheep', emoji: '🐑', sound: 'Baa', file: 'sheep.mp3' }, { name: 'Lion', emoji: '🦁', sound: 'Roar', file: 'lion.mp3' },
   { name: 'Pig', emoji: '🐷', sound: 'Oink' }, { name: 'Frog', emoji: '🐸', sound: 'Ribbit' },
   { name: 'Horse', emoji: '🐴', sound: 'Neigh' }, { name: 'Rooster', emoji: '🐓', sound: 'Cock-a-doodle-doo' },
   { name: 'Donkey', emoji: '🫏', sound: 'Hee-haw' }, { name: 'Owl', emoji: '🦉', sound: 'Hoot' },

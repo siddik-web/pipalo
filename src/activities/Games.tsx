@@ -91,7 +91,18 @@ export function Memory(p: Props) {
 }
 
 export function AnimalSounds(p: Props) {
-  const say = (i: number) => speak(`${ANIMALS[i].name}. ${ANIMALS[i].sound}!`, 'en', 0.9);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const timer = useRef<number>();
+  const say = (i: number) => {
+    const a = ANIMALS[i];
+    audio.current?.pause(); clearTimeout(timer.current);
+    if (!a.file) { speak(`${a.name}. ${a.sound}!`, 'en', 0.9); return; }
+    speak(a.name, 'en', 0.9);
+    timer.current = window.setTimeout(() => {
+      audio.current = new Audio(`${import.meta.env.BASE_URL}sounds/${a.file}`);
+      audio.current.play().catch(() => speak(`${a.sound}!`, 'en', 0.9));
+    }, 900);
+  };
   return (
     <Reel {...p} count={ANIMALS.length} onActive={say} onTap={say}
       render={i => <><div className="em">{ANIMALS[i].emoji}</div><div className="h">{ANIMALS[i].name}</div><div className="h">{ANIMALS[i].sound}!</div></>} />
