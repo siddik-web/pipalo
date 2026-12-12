@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Frame, Props, shuffle } from './Frame';
 import { COLORS } from '../data/content';
 import { speak, pop, wobbleSound, tone } from '../lib/speech';
-import { cheer } from '../lib/fx';
+import { cheer, cheerThen, isAdvancing } from '../lib/fx';
 import { useStore } from '../store';
 
 const EMO = ['🐶', '🐱', '🐸', '🦁', '🐼', '🐵', '🐰', '🦊', '🐯', '🐷', '🐮', '🐙', '🍎', '🍌', '🚗', '⭐'];
@@ -138,7 +138,7 @@ export function WhatsMissing(p: Props) {
         <div className="row">
           {options.map(o => (
             <button key={o} className={'opt' + (wob === o ? ' wobble' : '')}
-              onClick={() => { if (o === target) { cheer(); setQ(mk()); } else { wobbleSound(); setWob(o); setTimeout(() => setWob(''), 400); } }}>{o}</button>
+              onClick={() => { if (isAdvancing()) return; if (o === target) { cheerThen(() => setQ(mk())); } else { wobbleSound(); setWob(o); setTimeout(() => setWob(''), 400); } }}>{o}</button>
           ))}
         </div>
       )}

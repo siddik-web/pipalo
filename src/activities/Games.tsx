@@ -3,7 +3,7 @@ import { Frame, Props, rand, shuffle } from './Frame';
 import { COLORS, ANIMALS, BODY_PARTS, LANG_NAME, Lang, SHAPES, FIRST_WORDS, enUpper, numberText } from '../data/content';
 import { speak, wobbleSound, pop, preloadSpeech, playSound, preloadSounds } from '../lib/speech';
 import { Reel } from './Reel';
-import { cheer } from '../lib/fx';
+import { cheer, cheerThen, isAdvancing } from '../lib/fx';
 import { useStore } from '../store';
 
 export function ColorTap(p: Props) {
@@ -18,7 +18,7 @@ export function ColorTap(p: Props) {
       <div className="row">
         {q.opts.map(o => (
           <button key={o.hex} className={'swatch' + (wob === o.hex ? ' wobble' : '')} style={{ background: o.hex, width: 'min(40vw,170px)', height: 'min(40vw,170px)' }}
-            onClick={() => { if (o === q.t) { cheer(); setQ(mk()); } else { wobbleSound(); setWob(o.hex); setTimeout(() => setWob(''), 400); } }} />
+            onClick={() => { if (isAdvancing()) return; if (o === q.t) { cheerThen(() => setQ(mk())); } else { wobbleSound(); setWob(o.hex); setTimeout(() => setWob(''), 400); } }} />
         ))}
       </div>
     </Frame>
@@ -157,7 +157,7 @@ export function BasicMath(p: Props) {
       <div className="row">
         {q.opts.map(o => (
           <button key={o} className={'opt' + (wob === o ? ' wobble' : '')}
-            onClick={() => { if (o === q.ans) { cheer(); speak(numberText(o, 'en')); setQ(mk()); } else { wobbleSound(); setWob(o); setTimeout(() => setWob(-1), 400); } }}>{o}</button>
+            onClick={() => { if (isAdvancing()) return; if (o === q.ans) { speak(numberText(o, 'en')); cheerThen(() => setQ(mk())); } else { wobbleSound(); setWob(o); setTimeout(() => setWob(-1), 400); } }}>{o}</button>
         ))}
       </div>
     </Frame>
@@ -251,7 +251,7 @@ function FindBodyPart({ onMode, lang, setBL, ...p }: Props & { onMode: () => voi
       <div className="row">
         {q.opts.map(o => (
           <button key={o.emoji} className={'opt' + (wob === o.emoji ? ' wobble' : '')} aria-label={o[lang].name} style={{ fontSize: '3.5rem' }}
-            onClick={() => { if (o === q.t) { cheer(); speak(o[lang].name, lang); setQ(mk()); } else { wobbleSound(); setWob(o.emoji); setTimeout(() => setWob(''), 400); } }}>{o.emoji}</button>
+            onClick={() => { if (isAdvancing()) return; if (o === q.t) { speak(o[lang].name, lang); cheerThen(() => setQ(mk())); } else { wobbleSound(); setWob(o.emoji); setTimeout(() => setWob(''), 400); } }}>{o.emoji}</button>
         ))}
       </div>
     </Frame>
