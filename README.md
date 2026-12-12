@@ -89,10 +89,10 @@ Android and iOS projects are already in `android/` and `ios/`. The app id is `ap
 
 ### Android release (Google Play)
 
-The Android project is Kotlin-based (`MainActivity.kt`), targets API 35 and builds a signed **app bundle (.aab)** for Play Console. App id `app.pipalo.kids`.
+The Android project is Kotlin-based (`MainActivity.kt`), targets API 36 and builds a signed **app bundle (.aab)** for Play Console. App id `app.pipalo.kids`.
 
 1. Create an upload key once: `keytool -genkeypair -v -keystore pipalo-upload.jks -alias pipalo -keyalg RSA -keysize 2048 -validity 10000`. Keep it and its passwords safe; never commit it.
-2. **Local build** (needs JDK 17 and the Android SDK): copy `android/keystore.properties.example` to `android/keystore.properties`, fill it in, then `npm run build && npx cap sync android && cd android && ./gradlew bundleRelease`. The file is `android/app/build/outputs/bundle/release/app-release.aab`.
+2. **Local build** (needs JDK 21 and the Android SDK): copy `android/keystore.properties.example` to `android/keystore.properties`, fill it in, then `npm run build && npx cap sync android && cd android && ./gradlew bundleRelease`. The file is `android/app/build/outputs/bundle/release/app-release.aab`.
 3. **CI build**: add repo secrets `PIPALO_KEYSTORE_BASE64` (`base64 -w0 pipalo-upload.jks`), `PIPALO_KEYSTORE_PASSWORD`, `PIPALO_KEY_ALIAS`, `PIPALO_KEY_PASSWORD`, then run *Android release (AAB)* from the Actions tab and download the artifact.
 4. Raise `versionCode` on every upload (set by the `version_code` input in CI, or `PIPALO_VERSION_CODE` locally).
 5. In Play Console: create the app, enrol in Play App Signing, upload the .aab, add the `app.pipalo.kids.plus` in-app product, complete the Families/Kids declarations and data safety form (no data collected), then test via internal testing with a licence tester.

@@ -18,8 +18,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
+        with: { distribution: temurin, java-version: 21 }
       - uses: android-actions/setup-android@v3
+        # The default package list includes the removed 'tools' package, which fails the job.
+        with: { packages: platform-tools }
       - run: npm ci
       - run: npm run build && npx cap sync android
       - name: Decode upload keystore (only when secrets exist)
