@@ -5,7 +5,7 @@ import { speak } from './lib/speech';
 import { PinPad } from './Parent';
 
 // Free, toddler-friendly activities only: no lock or paywall is ever shown at age 2-3.
-const IDS = ['animal-sounds', 'bubble-pop', 'color-tap', 'shapes', 'numbers', 'alphabet'];
+const IDS = ['animal-sounds', 'bubble-pop', 'color-tap', 'shapes', 'body-parts', 'numbers', 'alphabet'];
 
 export function ToddlerHome({ onOpen, onParent }: { onOpen: (id: string) => void; onParent: () => void }) {
   const { disabled, pin, childLock } = useStore();

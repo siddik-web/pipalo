@@ -3,7 +3,7 @@ import { Props } from './Frame';
 import { GlyphBoard, KanaSounds } from './GlyphBoard';
 import { NumberBoard } from './NumberBoard';
 import { Tracing } from './Tracing';
-import { ColorTap, BubblePop, Memory, AnimalSounds, Shapes, BasicMath, FirstWords, Jigsaw } from './Games';
+import { ColorTap, BubblePop, Memory, AnimalSounds, Shapes, BasicMath, FirstWords, Jigsaw, BodyParts } from './Games';
 import { NumberMatch, LetterMatch, MathMatch, ColorEcho, WhatsMissing } from './MemoryGames';
 import { TimesTables } from './TimesTables';
 import { Coloring, Storybooks, Rhymes, Piano } from './Art';
@@ -14,7 +14,7 @@ export const RENDERERS: Record<string, ComponentType<Props>> = {
   hiragana: GlyphBoard, katakana: GlyphBoard, kanji: GlyphBoard, 'kana-sounds': KanaSounds,
   numbers: NumberBoard, 'bn-numbers': NumberBoard, 'ja-numbers': NumberBoard, 'ko-numbers': NumberBoard,
   tracing: Tracing, 'bn-tracing': Tracing, 'writing-board': Tracing,
-  'color-tap': ColorTap, 'bubble-pop': BubblePop, memory: Memory, 'animal-sounds': AnimalSounds, shapes: Shapes,
+  'color-tap': ColorTap, 'bubble-pop': BubblePop, memory: Memory, 'animal-sounds': AnimalSounds, 'body-parts': BodyParts, shapes: Shapes,
   'basic-math': BasicMath, 'first-words': FirstWords, jigsaw: Jigsaw,
   'number-match': NumberMatch, 'letter-match': LetterMatch, 'math-match': MathMatch, 'color-echo': ColorEcho, 'whats-missing': WhatsMissing,
   'times-tables': TimesTables,

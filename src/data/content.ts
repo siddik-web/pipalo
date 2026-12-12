@@ -123,6 +123,23 @@ export const ANIMALS: { name: string; emoji: string; sound: string; file?: strin
   { name: 'Turkey', emoji: '🦃', sound: 'Gobble' }, { name: 'Bird', emoji: '🐦', sound: 'Tweet' }
 ];
 
+export const BODY_PARTS: { name: string; emoji: string; fact: string }[] = [
+  { name: 'Eyes', emoji: '👀', fact: 'We see with our eyes' },
+  { name: 'Ear', emoji: '👂', fact: 'We hear with our ears' },
+  { name: 'Nose', emoji: '👃', fact: 'We smell with our nose' },
+  { name: 'Mouth', emoji: '👄', fact: 'We eat and talk with our mouth' },
+  { name: 'Tongue', emoji: '👅', fact: 'We taste with our tongue' },
+  { name: 'Tooth', emoji: '🦷', fact: 'We chew with our teeth' },
+  { name: 'Hand', emoji: '✋', fact: 'We wave with our hands' },
+  { name: 'Arm', emoji: '💪', fact: 'Our arms are strong' },
+  { name: 'Leg', emoji: '🦵', fact: 'We run with our legs' },
+  { name: 'Foot', emoji: '🦶', fact: 'We stand on our feet' },
+  { name: 'Brain', emoji: '🧠', fact: 'We think with our brain' },
+  { name: 'Heart', emoji: '🫀', fact: 'Our heart goes thump-thump' },
+  { name: 'Lungs', emoji: '🫁', fact: 'We breathe with our lungs' },
+  { name: 'Bone', emoji: '🦴', fact: 'Bones keep us strong' }
+];
+
 export const FIRST_WORDS: Record<string, { w: string; e: string }[]> = {
   Animals: [{ w: 'cat', e: '🐱' }, { w: 'dog', e: '🐶' }, { w: 'fish', e: '🐟' }, { w: 'bird', e: '🐦' }, { w: 'cow', e: '🐮' }],
   Food: [{ w: 'apple', e: '🍎' }, { w: 'milk', e: '🥛' }, { w: 'egg', e: '🥚' }, { w: 'bread', e: '🍞' }, { w: 'rice', e: '🍚' }],

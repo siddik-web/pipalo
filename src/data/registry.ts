@@ -49,13 +49,14 @@ export const ACTIVITIES: Activity[] = [
   a('color-echo', 'play', '🎶', 'Color Echo', 'রং মনে রাখো', 'いろエコー', '#FFAB91'),
   a('whats-missing', 'play', '🕵️', "What's Missing?", 'কী নেই?', 'なにがない？', '#CE93D8'),
   a('jigsaw', 'play', '🧩', 'Jigsaw', 'ধাঁধা', 'パズル', '#FFE082'),
+  a('body-parts', 'play', '🧍', 'Body Parts', 'শরীরের অঙ্গ', 'からだ', '#FFAB91'),
   a('animal-sounds', 'play', '🐄', 'Animal Sounds', 'প্রাণীর ডাক', 'どうぶつのこえ', '#BCAAA4'),
   a('color-tap', 'play', '🌈', 'Color Tap', 'রং ছোঁয়া', 'いろタップ', '#EF9A9A'),
   a('bubble-pop', 'play', '🫧', 'Bubble Pop', 'বুদবুদ ফোটাও', 'シャボンだま', '#81D4FA')
 ];
 
 /** Free forever. Everything else needs the one-time Pipalo Plus unlock. */
-export const FREE_IDS = ['alphabet', 'numbers', 'shapes', 'first-words', 'coloring', 'memory', 'color-tap', 'bubble-pop', 'animal-sounds', 'number-match', 'letter-match', 'color-echo', 'whats-missing'];
+export const FREE_IDS = ['alphabet', 'numbers', 'shapes', 'first-words', 'coloring', 'memory', 'color-tap', 'bubble-pop', 'animal-sounds', 'body-parts', 'number-match', 'letter-match', 'color-echo', 'whats-missing'];
 export const isFree = (id: string) => FREE_IDS.includes(id);
 
 export const GROUP_LABEL: Record<Group, string> = {
