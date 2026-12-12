@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Frame, Props, rand, shuffle } from './Frame';
-import { COLORS, ANIMALS, BODY_PARTS, SHAPES, FIRST_WORDS, enUpper, numberText } from '../data/content';
+import { COLORS, ANIMALS, BODY_PARTS, LANG_NAME, Lang, SHAPES, FIRST_WORDS, enUpper, numberText } from '../data/content';
 import { speak, wobbleSound, pop, preloadSpeech, playSound, preloadSounds } from '../lib/speech';
 import { Reel } from './Reel';
 import { cheer } from '../lib/fx';
@@ -208,32 +208,50 @@ export function Jigsaw(p: Props) {
   );
 }
 
+type BL = 'en' | 'bn' | 'ja';
+const BODY_LANGS: BL[] = ['en', 'bn', 'ja'];
+const bodyAsk = (n: string, l: BL) => l === 'bn' ? `${n} কোথায়?` : l === 'ja' ? `${n}はどこ？` : `Where is the ${n}?`;
+
+function BodyBLChips({ lang, setBL }: { lang: BL; setBL: (l: BL) => void }) {
+  const langs = useStore(s => s.langs).filter((l): l is BL => (BODY_LANGS as Lang[]).includes(l));
+  if (langs.length < 2) return null;
+  return <>{langs.map(l => <button key={l} className={'pill' + (l === lang ? ' on' : '')} onClick={() => setBL(l)}>{LANG_NAME[l]}</button>)}</>;
+}
+
+function useBodyBL(): [BL, (l: BL) => void] {
+  const langs = useStore(s => s.langs).filter((l): l is BL => (BODY_LANGS as Lang[]).includes(l));
+  const [l, setL] = useState<BL>('en');
+  return [langs.includes(l) ? l : langs[0] ?? 'en', setL];
+}
+
 export function BodyParts(p: Props) {
   const [mode, setMode] = useState<'learn' | 'find'>('learn');
-  useEffect(() => { preloadSpeech(BODY_PARTS.flatMap(b => [b.name, b.fact])); }, []);
-  if (mode === 'find') return <FindBodyPart {...p} onMode={() => setMode('learn')} />;
-  const say = (i: number) => speak(`${BODY_PARTS[i].name}. ${BODY_PARTS[i].fact}`, 'en', 0.9);
+  const [lang, setBL] = useBodyBL();
+  useEffect(() => { preloadSpeech(BODY_PARTS.flatMap(b => [b.en.name, b.en.fact])); }, []);
+  if (mode === 'find') return <FindBodyPart {...p} lang={lang} setBL={setBL} onMode={() => setMode('learn')} />;
+  const say = (i: number) => { const t = BODY_PARTS[i][lang]; speak(`${t.name}. ${t.fact}`, lang, 0.9); };
   return (
-    <Reel {...p} count={BODY_PARTS.length} onActive={say} onTap={say}
-      chips={<><button className="pill on">📖 Learn</button><button className="pill" onClick={() => setMode('find')}>🎯 Find it</button></>}
-      render={i => <><div className="em">{BODY_PARTS[i].emoji}</div><div className="h">{BODY_PARTS[i].name}</div><div className="h" style={{ fontSize: '1.2rem' }}>{BODY_PARTS[i].fact}</div></>} />
+    <Reel {...p} count={BODY_PARTS.length} resetKey={lang} onActive={say} onTap={say}
+      chips={<><button className="pill on">📖 Learn</button><button className="pill" onClick={() => setMode('find')}>🎯 Find it</button><BodyBLChips lang={lang} setBL={setBL} /></>}
+      render={i => <><div className="em">{BODY_PARTS[i].emoji}</div><div className="h">{BODY_PARTS[i][lang].name}</div><div className="h" style={{ fontSize: '1.2rem' }}>{BODY_PARTS[i][lang].fact}</div></>} />
   );
 }
 
-function FindBodyPart({ onMode, ...p }: Props & { onMode: () => void }) {
+function FindBodyPart({ onMode, lang, setBL, ...p }: Props & { onMode: () => void; lang: BL; setBL: (l: BL) => void }) {
   const mk = () => { const t = rand(BODY_PARTS); return { t, opts: shuffle([t, ...shuffle(BODY_PARTS.filter(b => b !== t)).slice(0, 3)]) }; };
   const [q, setQ] = useState(mk);
   const [wob, setWob] = useState('');
-  useEffect(() => { speak(`Where is the ${q.t.name}?`); }, [q]);
+  const name = q.t[lang].name;
+  useEffect(() => { speak(bodyAsk(name, lang), lang); }, [q, lang]);
   return (
     <Frame {...p}>
-      <div className="row"><button className="pill" onClick={onMode}>📖 Learn</button><button className="pill on">🎯 Find it</button></div>
-      <div className="big"><div className="g" style={{ fontSize: '2.4rem' }}>{q.t.name}</div>
-        <button className="pill" aria-label="Listen" onClick={() => speak(`Where is the ${q.t.name}?`)}>🔊</button></div>
+      <div className="row"><button className="pill" onClick={onMode}>📖 Learn</button><button className="pill on">🎯 Find it</button><BodyBLChips lang={lang} setBL={setBL} /></div>
+      <div className="big"><div className="g" style={{ fontSize: '2.4rem' }}>{name}</div>
+        <button className="pill" aria-label="Listen" onClick={() => speak(bodyAsk(name, lang), lang)}>🔊</button></div>
       <div className="row">
         {q.opts.map(o => (
-          <button key={o.name} className={'opt' + (wob === o.name ? ' wobble' : '')} aria-label={o.name} style={{ fontSize: '3.5rem' }}
-            onClick={() => { if (o === q.t) { cheer(); speak(o.name); setQ(mk()); } else { wobbleSound(); setWob(o.name); setTimeout(() => setWob(''), 400); } }}>{o.emoji}</button>
+          <button key={o.emoji} className={'opt' + (wob === o.emoji ? ' wobble' : '')} aria-label={o[lang].name} style={{ fontSize: '3.5rem' }}
+            onClick={() => { if (o === q.t) { cheer(); speak(o[lang].name, lang); setQ(mk()); } else { wobbleSound(); setWob(o.emoji); setTimeout(() => setWob(''), 400); } }}>{o.emoji}</button>
         ))}
       </div>
     </Frame>
