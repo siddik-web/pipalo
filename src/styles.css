@@ -267,3 +267,32 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
 .home-empty { color:var(--pipalo-muted); font-size:.82rem; line-height:1.5; }
 @media (min-width:600px) { .activity-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .welcome-card { min-height:210px; padding:28px; } .welcome-art .welcome-bird { right:65px; font-size:5.3rem; } }
 @media (max-width:380px) { .home-screen { padding-left:13px; padding-right:13px; } .home-parent { padding:0 9px; } .home-parent span { display:none; } .welcome-copy { max-width:72%; } .activity-card { min-height:120px; padding:11px; } }
+
+
+/* Shared activity chrome: clearer context, larger title and consistent spacing */
+.activity-screen { max-width:820px; padding-top:calc(env(safe-area-inset-top) + 18px); }
+.activity-top { display:flex; align-items:center; gap:13px; margin:0 auto 22px; padding:8px 2px 16px; border-bottom:1px solid rgba(255,255,255,.62); }
+.activity-top .back { flex:0 0 58px; }
+.activity-heading { flex:1; min-width:0; }
+.activity-heading>span { display:block; margin-bottom:4px; color:#6D879B; font-size:.67rem; font-weight:950; letter-spacing:.09em; text-transform:uppercase; }
+.activity-heading h2 { margin:0; color:var(--pipalo-ink); font-size:clamp(1.25rem,5vw,1.7rem); font-weight:1000; letter-spacing:-.035em; line-height:1.12; overflow-wrap:anywhere; }
+.activity-emblem { display:grid; place-items:center; flex:0 0 52px; width:52px; height:52px; border:1px solid rgba(255,255,255,.8); border-radius:17px; background:rgba(255,255,255,.72); font-size:1.75rem; }
+.activity-content { width:100%; max-width:720px; margin:0 auto; }
+.activity-content .big { border:1px solid rgba(255,255,255,.85); }
+.activity-content .row { margin-top:14px; margin-bottom:14px; }
+.activity-content .glyphs { gap:10px; }
+.activity-content .card { min-height:76px; }
+@media (max-width:380px) {
+  .activity-top { gap:9px; margin-bottom:17px; }
+  .activity-top .back { flex-basis:52px; width:52px; height:52px; }
+  .activity-emblem { flex-basis:46px; width:46px; height:46px; font-size:1.5rem; }
+  .activity-heading>span { font-size:.58rem; }
+}
+@media (min-width:700px) {
+  .activity-content .stage { height:min(68dvh,620px); }
+}
+
+/* Learning reels now show a quiet, always-visible lesson progress indicator */
+.reel-progress { position:absolute; z-index:6; top:env(safe-area-inset-top); left:0; right:0; height:4px; overflow:hidden; background:rgba(255,255,255,.28); }
+.reel-progress span { display:block; height:100%; border-radius:0 99px 99px 0; background:#FFF3B0; transition:width .22s ease; }
+@media (prefers-reduced-motion:reduce) { .reel-progress span { transition:none; } }
