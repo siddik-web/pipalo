@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Frame, Props, rand, shuffle } from './Frame';
-import { Glyph, Lang, enUpper, enLower, bnVowels, bnConsonants, bnSigns, hiragana, katakana, kanji, koVowels, koConsonants, koSyllables } from '../data/content';
+import { Glyph, Lang, enUpper, enLower, enSounds, bnVowels, bnConsonants, bnSigns, hiragana, katakana, kanji, koVowels, koConsonants, koSyllables } from '../data/content';
 import { speak, wobbleSound, preloadSpeech } from '../lib/speech';
 import { cheer } from '../lib/fx';
 import { Reel } from './Reel';
@@ -24,6 +24,14 @@ const CFG: Record<string, Cfg> = {
   'ko-syllables': { lang: 'ko', sets: [{ label: '가나다', items: koSyllables }] }
 };
 
+/** The example word with its letter picked out, like "<b>B</b>all". */
+function Phonic({ g }: { g: Glyph }) {
+  const w = g.hint ?? '';
+  const k = w.toLowerCase().indexOf(g.g.toLowerCase());
+  if (k < 0) return <>{w}</>;
+  return <>{w.slice(0, k)}<b className="hl">{w[k]}</b>{w.slice(k + 1)}</>;
+}
+
 export function GlyphBoard(p: Props) {
   const toddler = useStore(s => s.age === '2-3');
   const cfg = CFG[p.activity.id];
@@ -38,7 +46,8 @@ export function GlyphBoard(p: Props) {
       render={i => { const g = items[i]; return <>
         <div className="g">{g.g}</div>
         {g.emoji && <div className="em">{g.emoji}</div>}
-        {g.hint && <div className="h">{g.hint}</div>}
+        {g.hint && <div className="h">{p.activity.id === 'alphabet' ? <Phonic g={g} /> : g.hint}</div>}
+        {p.activity.id === 'alphabet' && <div className="snd">says /{enSounds[g.g.toUpperCase().charCodeAt(0) - 65]}/</div>}
       </>; }} />
   );
 }

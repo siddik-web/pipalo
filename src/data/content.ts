@@ -7,6 +7,8 @@ export const LANG_NAME: Record<Lang, string> = { en: 'English', bn: 'বাং�
 const enWords = ['Apple','Ball','Cat','Dog','Egg','Fish','Goat','Hat','Ice cream','Jam','Kite','Lion','Moon','Nest','Orange','Pig','Queen','Rabbit','Sun','Tree','Umbrella','Van','Water','Fox','Yo-yo','Zebra'];
 const enEmoji = ['🍎','⚽','🐱','🐶','🥚','🐟','🐐','🎩','🍦','🍯','🪁','🦁','🌙','🪺','🍊','🐷','👑','🐰','☀️','🌳','☂️','🚐','💧','🦊','🪀','🦓'];
 
+export const enSounds = ['a','b','k','d','e','f','g','h','i','j','k','l','m','n','o','p','kw','r','s','t','u','v','w','ks','y','z'];
+
 export const enUpper: Glyph[] = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((c, i) => ({
   g: c, say: `${c}. ${c} for ${enWords[i]}`, hint: enWords[i], emoji: enEmoji[i]
 }));

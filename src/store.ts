@@ -23,6 +23,7 @@ interface S {
   usage: { date: string; sec: number };
   progress: Record<string, Record<string, number>>;
   stars: Record<string, number>;
+  best: Record<string, Record<string, number>>;
   jigsaw: Record<string, number>;
   pianoLevel: Record<string, number>;
   set: (p: Partial<S>) => void;
@@ -33,6 +34,7 @@ interface S {
   resetUsage: () => void;
   bump: (activity: string) => void;
   addStar: () => void;
+  setBest: (activity: string, n: number) => void;
   unlockJigsaw: (level: number) => void;
   unlockPiano: (level: number) => void;
   restore: (json: string) => boolean;
@@ -56,6 +58,7 @@ export const useStore = create<S>()(
       usage: { date: today(), sec: 0 },
       progress: {},
       stars: {},
+      best: {},
       jigsaw: {},
       pianoLevel: {},
       set: p => set(p),
@@ -89,6 +92,12 @@ export const useStore = create<S>()(
         const { stars, activeProfile } = get();
         set({ stars: { ...stars, [activeProfile]: (stars[activeProfile] ?? 0) + 1 } });
       },
+      setBest: (activity, n) => {
+        const { best, activeProfile } = get();
+        const mine = best[activeProfile] ?? {};
+        if ((mine[activity] ?? 0) >= n) return;
+        set({ best: { ...best, [activeProfile]: { ...mine, [activity]: n } } });
+      },
       unlockJigsaw: level => {
         const { jigsaw, activeProfile } = get();
         if ((jigsaw[activeProfile] ?? 1) >= level) return;
@@ -103,7 +112,7 @@ export const useStore = create<S>()(
         try {
           const d = JSON.parse(json);
           if (typeof d !== 'object' || !d || !d.progress) return false;
-          set({ progress: d.progress, profiles: d.profiles ?? get().profiles, stars: d.stars ?? get().stars, jigsaw: d.jigsaw ?? get().jigsaw, pianoLevel: d.pianoLevel ?? get().pianoLevel });
+          set({ progress: d.progress, profiles: d.profiles ?? get().profiles, stars: d.stars ?? get().stars, best: d.best ?? get().best, jigsaw: d.jigsaw ?? get().jigsaw, pianoLevel: d.pianoLevel ?? get().pianoLevel });
           return true;
         } catch { return false; }
       }
