@@ -144,8 +144,9 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
 /* Toddler home (age 2-3): picture-only, no scrolling, hard-to-hit parent button */
 .toddler { display:flex; flex-direction:column; align-items:center; gap:12px; height:100dvh; overflow:hidden; }
 .toddler .mascot { font-size:3rem; line-height:1; }
-.tgrid { flex:1; width:100%; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(3,1fr); gap:16px; min-height:0; }
+.tgrid { flex:1; width:100%; display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:1fr; gap:16px; min-height:0; }
 .ttile { min-height:0; padding:0; }
+.ttile:last-child:nth-child(odd) { grid-column:1 / -1; }
 .ttile .em { font-size:5rem; }
 .thold { position:fixed; right:10px; bottom:calc(env(safe-area-inset-bottom) + 10px); width:44px; height:44px; border-radius:50%; background:transparent; opacity:.25; font-size:1.2rem; }
 
