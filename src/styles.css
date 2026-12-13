@@ -340,3 +340,14 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
 .kid-tile small { font-size:1.1rem; }
 .phold { width:60px; height:60px; border-radius:50%; background:#fff; font-size:1.4rem; opacity:.6; }
 .kid-tile:last-child:nth-child(odd) { grid-column:1 / -1; }
+
+/* Toddler home, phone held sideways: four across instead of two */
+@media (orientation:landscape) {
+  .toddler { padding-left:max(16px, env(safe-area-inset-left)); padding-right:calc(env(safe-area-inset-right) + 60px); }
+  .toddler .mascot { display:none; }
+  .toddler .tgrid { grid-template-columns:repeat(4,1fr); }
+  .toddler .ttile:last-child { grid-column:auto; }
+  .toddler .ttile:last-child:nth-child(4n+1) { grid-column:span 4; }
+  .toddler .ttile:last-child:nth-child(4n+2) { grid-column:span 3; }
+  .toddler .ttile:last-child:nth-child(4n+3) { grid-column:span 2; }
+}
