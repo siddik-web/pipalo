@@ -1,0 +1,29 @@
+<h2>One screen pattern for every activity</h2>
+<p class="subtitle">Back arrow top left, 🔊 repeat top right, one big thing in the middle, big buttons at the bottom. No titles, counters or instructions to read.</p>
+<style>
+  .row3{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+  .ph{width:220px;height:440px;border-radius:28px;border:6px solid #333;background:#f6fafd;color:#222;display:flex;flex-direction:column;padding:12px;box-sizing:border-box}
+  .top{display:flex;justify-content:space-between;font-size:30px}
+  .mid{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px}
+  .card1{width:170px;height:230px;border-radius:30px;background:#FFCCBC;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:90px;font-weight:900}
+  .bot{display:flex;justify-content:space-around;align-items:center;font-size:44px}
+  .o{width:56px;height:56px;border-radius:18px;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font-size:32px}
+  p.cap{text-align:center;width:220px}
+</style>
+<div class="row3">
+  <div><div class="ph">
+    <div class="top"><span>⬅️</span><span>🔊</span></div>
+    <div class="mid"><div class="card1">A<span style="font-size:56px">🍎</span></div></div>
+    <div class="bot"><span>◀️</span><span>▶️</span></div>
+  </div><p class="cap"><b>Learn</b><br>Tap card to hear. Arrows or swipe sideways.</p></div>
+  <div><div class="ph">
+    <div class="top"><span>⬅️</span><span>🔊</span></div>
+    <div class="mid"><div style="font-size:110px">👂</div></div>
+    <div class="bot"><div class="o">A</div><div class="o">B</div><div class="o">C</div></div>
+  </div><p class="cap"><b>Quiz</b><br>Question is spoken. Three choices.</p></div>
+  <div><div class="ph">
+    <div class="top"><span>⬅️</span><span></span></div>
+    <div class="mid"><div style="font-size:100px">🎉</div><div style="font-size:44px">⭐⭐⭐</div></div>
+    <div class="bot"><div class="o">🔁</div><div class="o" style="background:#C8E6C9">▶️</div></div>
+  </div><p class="cap"><b>Finished</b><br>Stars, again, or next. No scores to read.</p></div>
+</div>
