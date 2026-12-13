@@ -2,12 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useStore } from './store';
 import { Lang } from './data/content';
 import { Activity } from './data/registry';
-import { ROOMS, RoomId, roomItems, activityLang } from './data/rooms';
+import { ROOMS, RoomId, FLAGS, roomItems, activityLang } from './data/rooms';
 import { speak } from './lib/speech';
 import { ToddlerHome } from './ToddlerHome';
 import { ParentHold } from './ParentHold';
 
-const FLAGS: Record<Lang, string> = { en: '🇬🇧', bn: '🇧🇩', ja: '🇯🇵', ko: '🇰🇷' };
 /** Remembers the flag per room, so coming back from a game keeps the language. */
 const picked: Partial<Record<RoomId, Lang>> = {};
 

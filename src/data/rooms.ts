@@ -17,6 +17,8 @@ export const ROOMS: Room[] = [
 
 export interface ChildView { age: Age; langs: Lang[]; disabled: string[]; plus: boolean }
 
+export const FLAGS: Record<Lang, string> = { en: '🇬🇧', bn: '🇧🇩', ja: '🇯🇵', ko: '🇰🇷' };
+
 export const activityLang = (a: Activity): Lang => GROUP_LANG[a.group] ?? 'en';
 
 const speaksIt = (a: Activity, langs: Lang[]) =>

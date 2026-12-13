@@ -5,6 +5,7 @@ import { speak, wobbleSound, pop, preloadSpeech, playSound, preloadSounds } from
 import { Reel } from './Reel';
 import { cheer, cheerThen, isAdvancing } from '../lib/fx';
 import { useStore } from '../store';
+import { FLAGS } from '../data/rooms';
 
 
 function PracticeProgress({ total, correct, feedback }: { total: number; correct: number; feedback: 'correct' | 'try' | '' }) {
@@ -200,7 +201,7 @@ export function FirstWords(p: Props) {
   const say = (i: number) => speak(words[i].w);
   return (
     <Reel {...p} count={words.length} resetKey={g} onActive={say} onTap={say}
-      chips={groups.map(x => <button key={x} className={'pill' + (x === g ? ' on' : '')} onClick={() => setG(x)}>{x}</button>)}
+      chips={groups.map(x => <button key={x} className={'pill' + (x === g ? ' on' : '')} aria-label={x} onClick={() => setG(x)}>{FIRST_WORDS[x][0].e}</button>)}
       render={i => <><div className="em">{words[i].e}</div><div className="h" style={{ fontSize: '2.6rem' }}>{words[i].w}</div></>} />
   );
 }
@@ -212,7 +213,7 @@ const bodyAsk = (n: string, l: BL) => l === 'bn' ? `${n} কোথায়?` : 
 function BodyBLChips({ lang, setBL }: { lang: BL; setBL: (l: BL) => void }) {
   const langs = useStore(s => s.langs).filter((l): l is BL => (BODY_LANGS as Lang[]).includes(l));
   if (langs.length < 2) return null;
-  return <>{langs.map(l => <button key={l} className={'pill' + (l === lang ? ' on' : '')} onClick={() => setBL(l)}>{LANG_NAME[l]}</button>)}</>;
+  return <>{langs.map(l => <button key={l} className={'pill' + (l === lang ? ' on' : '')} aria-label={LANG_NAME[l]} onClick={() => setBL(l)}>{FLAGS[l]}</button>)}</>;
 }
 
 function useBodyBL(): [BL, (l: BL) => void] {
@@ -229,8 +230,8 @@ export function BodyParts(p: Props) {
   const say = (i: number) => { const t = BODY_PARTS[i][lang]; speak(`${t.name}. ${t.fact}`, lang, 0.9); };
   return (
     <Reel {...p} count={BODY_PARTS.length} resetKey={lang} onActive={say} onTap={say}
-      chips={<><button className="pill on">📖 Learn</button><button className="pill" onClick={() => setMode('find')}>🎯 Find it</button><BodyBLChips lang={lang} setBL={setBL} /></>}
-      render={i => <><div className="em">{BODY_PARTS[i].emoji}</div><div className="h">{BODY_PARTS[i][lang].name}</div><div className="h" style={{ fontSize: '1.2rem' }}>{BODY_PARTS[i][lang].fact}</div></>} />
+      chips={<><button className="pill on" aria-label="Learn">📖</button><button className="pill" aria-label="Find it" onClick={() => setMode('find')}>🎯</button><BodyBLChips lang={lang} setBL={setBL} /></>}
+      render={i => <><div className="em">{BODY_PARTS[i].emoji}</div><div className="h">{BODY_PARTS[i][lang].name}</div></>} />
   );
 }
 
@@ -245,7 +246,7 @@ function FindBodyPart({ onMode, lang, setBL, ...p }: Props & { onMode: () => voi
   return (
     <Frame {...p} say={() => speak(bodyAsk(name, lang), lang)}>
       <PracticeProgress total={attempts} correct={correct} feedback={feedback} />
-      <div className="row"><button className="pill" onClick={onMode}>📖 Learn</button><button className="pill on">🎯 Find it</button><BodyBLChips lang={lang} setBL={setBL} /></div>
+      <div className="row"><button className="pill" aria-label="Learn" onClick={onMode}>📖</button><button className="pill on" aria-label="Find it">🎯</button><BodyBLChips lang={lang} setBL={setBL} /></div>
       <div className="big"><div className="g" style={{ fontSize: '2.4rem' }}>{name}</div></div>
       <div className="row">
         {q.opts.map(o => (

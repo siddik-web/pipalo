@@ -18,7 +18,6 @@ export function NumberBoard(p: Props) {
   return (
     <Reel {...p} count={RANGE_N} resetKey={range}
       onActive={i => { say(i); preloadSpeech(Array.from({ length: 6 }, (_, k) => numberText(n(i + 1 + k), lang))); }} onTap={say}
-      counter={i => String(n(i))}
       chips={<>
         <button className="pill" aria-label="Previous numbers" disabled={range === 0} onClick={() => setRange(range - 1)}>◀</button>
         <span className="pill on">{n(0)}–{n(RANGE_N - 1)}</span>

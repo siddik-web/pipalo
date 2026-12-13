@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Frame, Props, rand, shuffle } from './Frame';
-import { Glyph, Lang, enUpper, enLower, enSounds, bnVowels, bnConsonants, bnSigns, hiragana, katakana, kanji, koVowels, koConsonants, koSyllables } from '../data/content';
+import { Glyph, Lang, enUpper, enLower, bnVowels, bnConsonants, bnSigns, hiragana, katakana, kanji, koVowels, koConsonants, koSyllables } from '../data/content';
 import { speak, wobbleSound, preloadSpeech } from '../lib/speech';
 import { cheer } from '../lib/fx';
 import { Reel } from './Reel';
@@ -47,7 +47,6 @@ export function GlyphBoard(p: Props) {
         <div className="g">{g.g}</div>
         {g.emoji && <div className="em">{g.emoji}</div>}
         {g.hint && <div className="h">{p.activity.id === 'alphabet' ? <Phonic g={g} /> : g.hint}</div>}
-        {p.activity.id === 'alphabet' && <div className="snd">says /{enSounds[g.g.toUpperCase().charCodeAt(0) - 65]}/</div>}
       </>; }} />
   );
 }
