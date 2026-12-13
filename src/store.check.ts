@@ -42,6 +42,17 @@ async function main() {
   ok(restore(good) === true && get().profiles[0].name === 'Sam', 'restores a good backup');
   ok(get().activeProfile === 'p2', 'selects a profile that exists after restore');
 
+  const { ROOMS, roomItems } = await import('./data/rooms');
+  const { ACTIVITIES, isFree } = await import('./data/registry');
+  const roomed = ROOMS.flatMap(r => r.ids);
+  ok(roomed.length === ACTIVITIES.length && new Set(roomed).size === roomed.length, 'no activity is listed twice or missing');
+  ok(ACTIVITIES.every(a => roomed.includes(a.id)), 'every activity is in a room');
+  const view: import('./data/rooms').ChildView = { age: '4-5', langs: ['en', 'bn', 'ja', 'ko'], disabled: [], plus: false };
+  ok(roomItems(roomed, view).every(a => isFree(a.id)), 'no paid activity without Plus');
+  ok(roomItems(roomed, { ...view, plus: true }).every(a => a.ages.includes('4-5')), 'only games for the child age');
+  ok(!roomItems(roomed, { ...view, plus: true, langs: ['en'] }).some(a => a.group === 'bn'), 'disabled language is hidden');
+  ok(!roomItems(roomed, { ...view, disabled: ['memory'] }).some(a => a.id === 'memory'), 'disabled activity is hidden');
+
   console.log('store checks passed');
 }
 main().catch(e => { console.error(e.message); process.exit(1); });

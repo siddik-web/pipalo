@@ -7,8 +7,9 @@ import { Parent, PinPad } from './Parent';
 import { ACTIVITIES, isFree } from './data/registry';
 import { initPurchases } from './lib/purchases';
 import { RENDERERS } from './activities';
+import type { RoomId } from './data/rooms';
 
-type Route = { name: 'home' } | { name: 'activity'; id: string } | { name: 'parent' };
+type Route = { name: 'home'; room?: RoomId } | { name: 'activity'; id: string } | { name: 'parent' };
 
 export function App() {
   const [route, setRoute] = useState<Route>({ name: 'home' });
@@ -18,11 +19,11 @@ export function App() {
 
   useEffect(() => { initPurchases(); }, []);
 
-  // Leaving home adds one history entry, so the browser and Android Back buttons return home.
-  const open = (r: Route) => { if (route.name === 'home') history.pushState(null, ''); setRoute(r); };
-  const goHome = () => history.back();
+  // Every screen change adds a history entry, so Back walks activity → room → home.
+  const open = (r: Route) => { history.pushState(r, ''); setRoute(r); };
+  const goBack = () => history.back();
   useEffect(() => {
-    const pop = () => setRoute({ name: 'home' });
+    const pop = (e: PopStateEvent) => setRoute(e.state ?? { name: 'home' });
     window.addEventListener('popstate', pop);
     const native = Capacitor.isNativePlatform()
       ? NativeApp.addListener('backButton', ({ canGoBack }) => { if (canGoBack) history.back(); else NativeApp.minimizeApp(); })
@@ -50,11 +51,12 @@ export function App() {
     );
   }
 
-  if (route.name === 'parent') return <Parent onExit={goHome} onReset={resetUsage} />;
+  if (route.name === 'parent') return <Parent onExit={goBack} onReset={resetUsage} />;
   if (route.name === 'activity' && (plus || isFree(route.id))) {
     const act = ACTIVITIES.find(a => a.id === route.id)!;
     const View = RENDERERS[act.id];
-    return <div data-toddler={age === '2-3' ? '' : undefined}><View activity={act} onBack={goHome} /></div>;
+    return <div data-toddler={age === '2-3' ? '' : undefined}><View activity={act} onBack={goBack} /></div>;
   }
-  return <Home onOpen={id => open({ name: 'activity', id })} onParent={() => open({ name: 'parent' })} />;
+  return <Home room={route.name === 'home' ? route.room : undefined} onRoom={room => open({ name: 'home', room })}
+    onOpen={id => open({ name: 'activity', id })} onBack={goBack} onParent={() => open({ name: 'parent' })} />;
 }
