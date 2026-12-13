@@ -45,7 +45,7 @@ One frame: back arrow top left, 🔊 (repeat the instruction) top right, one lar
 
 | Screen | Change |
 |---|---|
-| Letter and number boards | Sideways arrows or swipe replace the vertical scroll. No progress bar or "3 / 26" counter. ABC/abc and similar switches stay as two large buttons. |
+| Letter and number boards | Swipe up and down, reels style, with ▲ ▼ buttons. No progress bar or "3 / 26" counter. ABC/abc and similar switches stay as two large buttons. |
 | Quiz and matching | Instruction is spoken. Ages 4-5 get 3 choices and 4 card pairs (6 today). |
 | Tracing | Three pen colors and an eraser. Printing moves to the parent area. |
 | Jigsaw | Opens at the current level. No level list. |
@@ -62,7 +62,7 @@ Each step leaves a working app.
 
 1. Home and rooms: tiles, room screens, age and paid filtering, spoken names.
 2. Shared activity header.
-3. Sideways letter and number boards.
+3. Letter and number boards.
 4. Game screens: fewer choices, finish screens, jigsaw, tracing.
 
 ## Testing

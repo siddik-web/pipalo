@@ -110,11 +110,11 @@ input,select { font:inherit; padding:10px 12px; border-radius:14px; border:2px s
 .boardwrap canvas.board { position:relative; background:transparent; box-shadow:none; }
 .boardwrap .strokeguide { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 
-/* Learning cards: full-screen, swipe sideways, tap to hear */
+/* Learning cards: full-screen, swipe up/down, tap to hear */
 .reelscreen { position:fixed; inset:0; z-index:5; background:#27415A; }
-.reel { position:absolute; inset:0; display:flex; overflow-x:auto; scroll-snap-type:x mandatory; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; scrollbar-width:none; outline:none; }
+.reel { position:absolute; inset:0; overflow-y:auto; scroll-snap-type:y mandatory; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; scrollbar-width:none; outline:none; }
 .reel::-webkit-scrollbar { display:none; }
-.reelitem { flex:0 0 100%; height:100%; scroll-snap-align:start; scroll-snap-stop:always; position:relative; }
+.reelitem { height:100%; scroll-snap-align:start; scroll-snap-stop:always; position:relative; }
 .reelcard { position:absolute; inset:0; width:100%; height:100%; background:transparent; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2vh;
   padding:calc(env(safe-area-inset-top) + 120px) 72px calc(env(safe-area-inset-bottom) + 110px) 72px; text-shadow:0 3px 0 rgba(0,0,0,.18); text-align:center; }
 .reelcard .g { font-size:min(44vw,32vh); font-weight:900; line-height:1; }
@@ -122,8 +122,8 @@ input,select { font:inherit; padding:10px 12px; border-radius:14px; border:2px s
 .reelcard .h { font-size:clamp(1.7rem,7vw,2.6rem); font-weight:900; }
 .reeltop { position:absolute; top:calc(env(safe-area-inset-top) + 10px); left:12px; right:12px; z-index:3; display:flex; align-items:center; justify-content:space-between; }
 .reelchips { position:absolute; top:calc(env(safe-area-inset-top) + 82px); left:0; right:0; z-index:3; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; padding:0 12px; }
-.reelnav { position:absolute; left:24px; right:24px; bottom:calc(env(safe-area-inset-bottom) + 24px); z-index:3; display:flex; justify-content:space-between; pointer-events:none; }
-.reelnav .pill { pointer-events:auto; width:84px; height:84px; min-width:0; padding:0; border-radius:50%; background:rgba(255,255,255,.92); font-size:2rem; }
+.reelnav { position:absolute; right:12px; top:50%; transform:translateY(-50%); z-index:3; display:flex; flex-direction:column; gap:14px; }
+.reelnav .pill { width:64px; height:64px; min-width:0; padding:0; border-radius:50%; background:rgba(255,255,255,.92); font-size:1.5rem; }
 
 /* Themed story and rhyme backdrops (see Scene.tsx) */
 .scene { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
@@ -147,7 +147,7 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
 /* Toddler-safe activities (age 2-3): huge back button, no counters/chips/text hints, one big "next" arrow */
 [data-toddler] .back { width:88px; height:88px; font-size:2.4rem; }
 [data-toddler] .reelchips { display:none; }
-[data-toddler] .reelnav { justify-content:flex-end; }
+[data-toddler] .reelnav { top:auto; bottom:calc(env(safe-area-inset-bottom) + 24px); transform:none; }
 [data-toddler] .reelnav .pill:first-child { display:none; }
 [data-toddler] .reelnav .pill { width:92px; height:92px; font-size:2.2rem; }
 

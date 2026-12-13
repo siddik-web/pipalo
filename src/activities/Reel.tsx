@@ -20,7 +20,7 @@ interface ReelProps extends Props {
 }
 
 /**
- * Learning cards: one full-screen card at a time. Swipe sideways, or use the arrows; tap the card to hear it.
+ * Reels-style learning cards: one full-screen card at a time. Swipe up for the next, down for the previous, or use the arrows; tap the card to hear it.
  * Uses native scroll snapping, so wheel and keyboard work too.
  */
 export function Reel({ activity, onBack, count, render, onActive, onTap, resetKey, chips }: ReelProps) {
@@ -36,7 +36,7 @@ export function Reel({ activity, onBack, count, render, onActive, onTap, resetKe
 
   // Jump to the first card when the set changes (and when the reel first opens), then say it.
   useEffect(() => {
-    box.current?.scrollTo({ left: 0 });
+    box.current?.scrollTo({ top: 0 });
     live.current.active = 0; live.current.settled = 0;
     setActive(0);
     live.current.onActive(0);
@@ -48,7 +48,7 @@ export function Reel({ activity, onBack, count, render, onActive, onTap, resetKe
     const onScroll = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        const i = Math.max(0, Math.min(count - 1, Math.round(el.scrollLeft / el.clientWidth)));
+        const i = Math.max(0, Math.min(count - 1, Math.round(el.scrollTop / el.clientHeight)));
         if (i !== live.current.active) { live.current.active = i; setActive(i); }
         // Speak as soon as a new card is mostly on screen (not after the scroll ends) so sound tracks fast swipes.
         // The tiny delay skips cards a fling passes over; the latest card always wins.
@@ -67,7 +67,7 @@ export function Reel({ activity, onBack, count, render, onActive, onTap, resetKe
   const go = (i: number) => {
     const el = box.current!;
     const to = ((i % count) + count) % count; // wraps around at either end
-    el.scrollTo({ left: to * el.clientWidth, behavior: 'smooth' });
+    el.scrollTo({ top: to * el.clientHeight, behavior: 'smooth' });
   };
   const tap = (i: number) => { onTap(i); setTapped(i); setTimeout(() => setTapped(-1), 450); };
 
@@ -79,7 +79,7 @@ export function Reel({ activity, onBack, count, render, onActive, onTap, resetKe
         <button className="say" aria-label="Listen" onClick={() => tap(active)}>🔊</button>
       </div>
       {chips && <div className="reelchips">{chips}</div>}
-      <div className="reel" ref={box} tabIndex={0} aria-label="Swipe sideways for the next card, tap a card to hear it">
+      <div className="reel" ref={box} tabIndex={0} aria-label="Swipe up or down for the next card, tap a card to hear it">
         {Array.from({ length: count }, (_, i) => (
           <div key={i} className="reelitem" style={{ background: PALETTE[i % PALETTE.length] }}>
             {Math.abs(i - active) <= 2 && (
@@ -91,8 +91,8 @@ export function Reel({ activity, onBack, count, render, onActive, onTap, resetKe
         ))}
       </div>
       <div className="reelnav">
-        <button className="pill" aria-label="Previous card" onClick={() => go(active - 1)}>◀</button>
-        <button className="pill" aria-label="Next card" onClick={() => go(active + 1)}>▶</button>
+        <button className="pill" aria-label="Previous card" onClick={() => go(active - 1)}>▲</button>
+        <button className="pill" aria-label="Next card" onClick={() => go(active + 1)}>▼</button>
       </div>
     </div>
   );
