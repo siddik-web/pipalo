@@ -301,6 +301,7 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
 /* Activity header: back and listen only */
 .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .say { width:60px; height:60px; margin-left:auto; border-radius:50%; background:var(--blue); font-size:1.7rem; box-shadow:0 3px 0 rgba(39,65,90,.2); }
+[data-toddler] .activity-top .back { flex-basis:88px; width:88px; height:88px; }
 [data-toddler] .say { width:88px; height:88px; font-size:2.4rem; }
 .reelchips { flex-wrap:nowrap; overflow-x:auto; justify-content:safe center; padding-bottom:4px; scrollbar-width:none; }
 .reelchips .pill { flex:0 0 auto; font-size:1.5rem; }
@@ -311,3 +312,70 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
 .done-face { font-size:6rem; line-height:1; animation:quiz-pop .45s cubic-bezier(.2,1.5,.5,1) both; }
 .done-stars { font-size:3rem; }
 .done .pill { width:92px; height:92px; border-radius:50%; font-size:2.4rem; }
+
+/* Activities with the phone held sideways: header in the side margins, things side by side. */
+@media (orientation:landscape) and (max-height:500px) {
+  .activity-screen { position:relative; max-width:none; min-height:100dvh; padding:10px calc(env(safe-area-inset-right) + 78px) 10px calc(env(safe-area-inset-left) + 78px); }
+  .activity-top { position:absolute; top:10px; left:calc(env(safe-area-inset-left) + 10px); right:calc(env(safe-area-inset-right) + 10px); margin:0; padding:0; border:0; pointer-events:none; }
+  .activity-top > * { pointer-events:auto; }
+  [data-toddler] .activity-screen { padding-left:calc(env(safe-area-inset-left) + 106px); padding-right:calc(env(safe-area-inset-right) + 106px); }
+  .activity-content { max-width:none; }
+  .activity-content .row { margin:6px 0; align-items:center; align-self:center; }
+
+  /* question left, answers right */
+  .activity-content:has(> .big + .row), .activity-content:has(> .big + .tt-opts) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px 16px; align-content:center; align-items:center; min-height:calc(100dvh - 20px); }
+  .activity-content:has(> .big + .row) > .lt-prog, .activity-content > .row:has(+ .big), .activity-content > .tt-seg, .activity-content > .tt-picker { grid-column:1 / -1; margin:0 auto; }
+  .activity-content > .lt-prog { width:100%; }
+  .activity-content > .big { margin:0; padding:10px; }
+  .activity-content .big .g { font-size:min(7rem,30dvh) !important; }
+  /* colour circles need the full width, so they go under the word instead of beside it */
+  .activity-content:has(> .big + .row .swatch) > * { grid-column:1 / -1; }
+  .activity-content .big + .row:has(.swatch) { flex-wrap:nowrap; }
+  .activity-content .opt { flex:1; min-width:0; padding:10px; }
+  .activity-content .lt-opt { min-width:0; min-height:min(120px,34dvh); }
+  .swatch.pad[style] { width:min(132px,36dvh) !important; height:min(132px,36dvh) !important; }
+  .activity-content .big + .row .swatch[style] { width:min(140px,38dvh) !important; height:min(140px,38dvh) !important; }
+
+  /* times tables: one row of numbers */
+  .activity-content .tt-seg { width:100%; margin:0 auto 6px; }
+  .tt-picker { grid-template-columns:repeat(10,1fr) 1.8fr; gap:6px; max-width:none; width:100%; }
+  .tt-picker .pill { white-space:nowrap; }
+  .tt-picker .tt-mix { grid-column:span 1; }
+  .tt-hint, .tt-learn h3 { display:none; }
+  .tt-learn section { padding:8px; margin-bottom:10px; }
+  .tt-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .tt-row { padding:8px 10px; font-size:1.15rem; }
+  .tt-row b { font-size:1.35rem; }
+  .tt-opts { margin:0; gap:10px; }
+  .tt-opts .opt { min-height:56px; font-size:1.8rem; }
+
+  /* matching games: always two rows */
+  .activity-content .glyphs { grid-auto-flow:column; grid-template-columns:none !important; grid-template-rows:repeat(2,minmax(0,1fr)); grid-auto-columns:minmax(0,1fr); height:calc(100dvh - 20px); }
+  .activity-content .card { aspect-ratio:auto; min-height:0; height:100%; }
+
+  /* drawing: canvas left, tools right */
+  .activity-content:has(> canvas.board) { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:0 14px; align-content:center; min-height:calc(100dvh - 20px); }
+  .activity-content > canvas.board { grid-column:1; grid-row:1 / span 2; align-self:center; width:100% !important; height:auto !important; max-height:calc(100dvh - 20px); }
+  .activity-content:has(> .boardwrap) { display:grid; grid-template-columns:minmax(0,calc(100dvh - 20px)) minmax(0,1fr); gap:0 14px; align-content:center; min-height:calc(100dvh - 20px); }
+  .activity-content > .boardwrap { grid-column:1; grid-row:1 / span 2; }
+  .boardwrap canvas.board { height:auto !important; }
+  .activity-content:has(> canvas.board) > .row, .activity-content:has(> .boardwrap) > .row { grid-column:2; }
+
+  /* piano, bubbles, jigsaw, finish screen */
+  .activity-content:has(> .piano) { display:flex; flex-wrap:wrap; justify-content:center; align-content:center; gap:8px 12px; min-height:calc(100dvh - 20px); }
+  .activity-content:has(> .piano) > .row { margin:0; }
+  .activity-content > .piano { width:100%; }
+  .piano .keys { min-height:0; height:calc(100dvh - 130px); }
+  .activity-content .stage { height:calc(100dvh - 20px); min-height:0; }
+  .activity-content:has(> .stage) > .row { position:absolute; top:14px; left:0; right:0; z-index:2; margin:0; pointer-events:none; }
+  .activity-content:has(.jig) > .row:first-child { position:absolute; right:calc(env(safe-area-inset-right) + 8px); bottom:8px; margin:0; }
+  .done { min-height:calc(100dvh - 20px); gap:8px; }
+  .done-face { font-size:4rem; }
+}
+
+/* Smaller phones held sideways: tighter drawing tools */
+@media (orientation:landscape) and (max-height:500px) and (max-width:720px) {
+  .activity-content:has(> canvas.board) > .row, .activity-content:has(> .boardwrap) > .row { gap:6px; margin:3px 0; }
+  .activity-content:has(> canvas.board) > .row .swatch, .activity-content:has(> .boardwrap) > .row .swatch { width:40px; height:40px; }
+  .activity-content:has(> canvas.board) > .row .pill, .activity-content:has(> .boardwrap) > .row .pill { min-width:0; min-height:44px; padding:8px 14px; }
+}

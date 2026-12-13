@@ -106,7 +106,7 @@ export function ColorEcho(p: Props) {
       <div className="row"><span className="pill" aria-live="polite">{showing ? '👀' : '👆'}</span><span className="pill">⭐ {best}</span></div>
       <div className="row">
         {pads.map((c, i) => (
-          <button key={c.hex} className="swatch" aria-label={c.name} onClick={() => tap(i)}
+          <button key={c.hex} className="swatch pad" aria-label={c.name} onClick={() => tap(i)}
             style={{ background: c.hex, width: 'min(38vw,160px)', height: 'min(38vw,160px)', opacity: lit === i ? 1 : 0.55, transform: lit === i ? 'scale(1.08)' : 'none', transition: 'all .15s' }} />
         ))}
       </div>

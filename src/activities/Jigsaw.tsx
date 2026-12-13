@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Done, Frame, Props, shuffle } from './Frame';
 import { pop, speak } from '../lib/speech';
 import { cheer } from '../lib/fx';
@@ -59,7 +59,10 @@ function Board({ level, onAgain, onNext, ...p }: Props & { level: number; onAgai
   const [sel, setSel] = useState<number | null>(null);
   const [peek, setPeek] = useState(false);
   const won = solved(tiles);
-  const size = Math.min(window.innerWidth - 40, 480);
+  const [, redraw] = useState(0); // the board is sized in pixels, so follow rotation
+  useEffect(() => { const r = () => redraw(n => n + 1); window.addEventListener('resize', r); return () => window.removeEventListener('resize', r); }, []);
+  // Fits the width in portrait and the height in landscape.
+  const size = Math.min(window.innerWidth - 40, 480, (window.innerHeight - 40) * cols / rows);
   const cell = size / cols;
   const bg = useMemo(() => scene(level, cols, rows), [level, cols, rows]);
   const tap = (i: number) => {
@@ -72,7 +75,7 @@ function Board({ level, onAgain, onNext, ...p }: Props & { level: number; onAgai
   return (
     <Frame {...p} say={() => speak('Swap the pieces to make the picture')}>
       <div className="row"><button className="pill" aria-label="Peek" onPointerDown={() => setPeek(true)} onPointerUp={() => setPeek(false)} onPointerLeave={() => setPeek(false)}>👀</button></div>
-      <div style={{ width: size, margin: '0 auto', display: 'grid', gridTemplateColumns: `repeat(${cols},1fr)`, gap: 3, position: 'relative' }}>
+      <div className="jig" style={{ width: size, margin: '0 auto', display: 'grid', gridTemplateColumns: `repeat(${cols},1fr)`, gap: 3, position: 'relative' }}>
         {tiles.map((v, i) => (
           <button key={i} aria-label={`Piece ${i + 1}`} onClick={() => !won && tap(i)} style={{
             height: cell, borderRadius: 10, backgroundImage: bg, backgroundSize: `${size}px ${rows * cell}px`,
