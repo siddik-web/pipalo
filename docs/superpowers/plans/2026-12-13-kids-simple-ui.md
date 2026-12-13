@@ -331,8 +331,7 @@ Delete the `<h2>` and `<p className="sub">` in the rest screen, and change the b
 - Produces: `<Reel>` without the `counter` prop.
 
 - [ ] **Step 1: Edit `src/activities/Reel.tsx`.**
-  - Remove `counter` from `ReelProps` and from the parameters. Remove the `toddler`, `moved` and `progress` variables and every `setMoved` call. Add `import { speak } from '../lib/speech';` only if step's header needs it (it does not: repeat calls `onTap`).
-  - In the reset effect use `box.current?.scrollTo({ left: 0 });`.
+  - Remove `counter` from `ReelProps` and from the parameters. Remove the `toddler`, `moved` and `progress` variables and every `setMoved` call.  - In the reset effect use `box.current?.scrollTo({ left: 0 });`.
   - In `onScroll` use `Math.round(el.scrollLeft / el.clientWidth)`.
   - In `go` use `el.scrollTo({ left: to * el.clientWidth, behavior: 'smooth' });`.
   - Replace the returned JSX:
@@ -489,12 +488,20 @@ In `Board` delete the `moves` state and `setMoves`. The row above the grid keeps
 
 ```tsx
 export async function printSheet(items: string[]) {
-  // body of the old `print`, from `const c = document.createElement('canvas')` to the end,
-  // with `const cols = 5, cell = 220, rows = Math.ceil(items.length / cols);` as its first line
+  const cols = 5, cell = 220, rows = Math.ceil(items.length / cols);
+  const c = document.createElement('canvas');
+  c.width = cols * cell + 40; c.height = rows * cell + 40;
+  const x = c.getContext('2d')!;
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  items.forEach((g, i) => {
+    const cx = 20 + (i % cols) * cell, cy = 20 + Math.floor(i / cols) * cell;
+    x.save(); x.strokeStyle = '#BBB'; x.setLineDash([8, 8]); x.strokeRect(cx, cy, cell, cell); x.restore();
+    if (STROKES[g]) drawStrokeCell(x, cx, cy, cell, STROKES[g]);
+    else { x.fillStyle = '#CCC'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `800 ${cell * 0.7}px sans-serif`; x.fillText(g, cx + cell / 2, cy + cell * 0.52); }
+  });
+  try { await saveFile('tracing-sheet.png', await canvasBlob(c)); } catch { /* cancelled */ }
 }
 ```
-
-The body is moved unchanged; only `sets[si].items` becomes the `items` parameter.
 
   - `Parent.tsx`: add `import { SETS, printSheet } from './activities/Tracing';` and, after the Options panel:
 
