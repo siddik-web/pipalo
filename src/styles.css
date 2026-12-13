@@ -267,47 +267,13 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
 
 
 /* Quiz completion: reward the effort with a clear, child-friendly finish */
-.quiz-complete { position:relative; display:flex; min-height:min(62dvh,560px); flex-direction:column; align-items:center; justify-content:center; padding:26px 18px; overflow:hidden; border:1px solid #E5EEF2; border-radius:28px; background:radial-gradient(circle at 50% 10%,#FFF7D8 0,transparent 36%),linear-gradient(155deg,#F5FBFF,#FFF9F2); text-align:center; }
-.quiz-confetti { position:absolute; top:18px; left:0; right:0; color:#E9B64F; font-size:1.35rem; letter-spacing:1.1rem; opacity:.85; }
-.quiz-complete-mascot { display:grid; place-items:center; width:86px; height:86px; margin:12px 0 13px; border:5px solid rgba(255,255,255,.9); border-radius:28px; background:#FFF0BF; box-shadow:0 8px 22px rgba(100,120,130,.1); font-size:3.5rem; animation:quiz-pop .45s cubic-bezier(.2,1.5,.5,1) both; }
-.quiz-complete-eyebrow { margin:0 0 6px; color:#667886; font-size:.72rem; font-weight:950; letter-spacing:.14em; }
-.quiz-complete h2 { margin:0; color:var(--pipalo-ink); font-size:clamp(1.5rem,6vw,2rem); font-weight:1000; letter-spacing:-.045em; }
-.quiz-complete-copy { max-width:260px; margin:9px 0 16px; color:#71869A; font-size:.8rem; line-height:1.5; }
-.quiz-earned-stars { display:flex; align-items:center; gap:3px; color:#F2B93F; font-size:clamp(2.3rem,10vw,3.3rem); line-height:1.1; filter:drop-shadow(0 3px 1px rgba(190,145,40,.12)); }
-.quiz-earned-stars span { color:#D9E0E4; }
-.quiz-star-caption { margin:7px 0 20px; color:#667886; font-size:.72rem; font-weight:850; }
-.quiz-complete-actions { display:flex; width:100%; max-width:340px; flex-wrap:wrap; justify-content:center; gap:9px; }
-.quiz-complete-actions .pill { min-height:46px; padding:0 16px; }
 @keyframes quiz-pop { from { opacity:0; transform:scale(.65) rotate(-8deg); } to { opacity:1; transform:scale(1) rotate(0); } }
-@media (prefers-reduced-motion:reduce) { .quiz-complete-mascot { animation:none; } }
 
 
 /* Shared game finish state for memory matches and jigsaw puzzles */
-.game-complete { display:flex; min-height:clamp(330px,58dvh,520px); flex-direction:column; align-items:center; justify-content:center; padding:24px 18px; border:1px solid #E4EEF2; border-radius:28px; background:radial-gradient(circle at 50% 8%,#FFF4D2,transparent 38%),linear-gradient(155deg,#F5FBFF,#F7FFF7); text-align:center; }
-.game-complete-mascot { display:grid; place-items:center; width:78px; height:78px; margin:0 0 12px; border:5px solid white; border-radius:26px; background:#FFF0BF; box-shadow:0 7px 20px rgba(100,120,130,.1); font-size:3rem; animation:quiz-pop .4s cubic-bezier(.2,1.5,.5,1) both; }
-.game-complete-eyebrow { margin:0 0 6px; color:#667886; font-size:.72rem; font-weight:950; letter-spacing:.14em; }
-.game-complete h2 { margin:0; color:var(--pipalo-ink); font-size:clamp(1.45rem,6vw,1.9rem); font-weight:1000; letter-spacing:-.04em; }
-.game-complete-copy { max-width:280px; margin:9px 0 17px; color:#5B6F80; font-size:.8rem; line-height:1.5; }
-.game-complete-stat { display:grid; grid-template-columns:auto auto; align-items:baseline; column-gap:8px; row-gap:2px; margin-bottom:20px; padding:12px 18px; border:1px solid #E9EFF2; border-radius:17px; background:rgba(255,255,255,.8); }
-.game-complete-stat strong { color:#397FB7; font-size:1.45rem; font-weight:1000; }
-.game-complete-stat span { color:#667886; font-size:.72rem; font-weight:800; text-align:left; }
-.game-complete-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:9px; }
-.game-complete-actions .pill { min-height:45px; }
-.jigsaw-complete { margin-top:14px; min-height:300px; }
-.jigsaw-complete .game-complete-mascot { width:64px; height:64px; font-size:2.4rem; }
-@media (prefers-reduced-motion:reduce) { .game-complete-mascot { animation:none; } }
 
 
 /* Consistent progress and gentle answer feedback across practice activities */
-.practice-progress-wrap { width:100%; max-width:720px; box-sizing:border-box; margin:0 auto 14px; padding:11px 14px 8px; border:1px solid rgba(255,255,255,.88); border-radius:17px; background:rgba(255,255,255,.76); }
-.practice-progress-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#5B6F80; font-size:.75rem; font-weight:850; }
-.practice-progress-meta strong { color:#397FB7; font-size:.8rem; }
-.practice-progress { height:9px; margin-top:8px; overflow:hidden; border-radius:99px; background:#E8EFF4; }
-.practice-progress i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#7CC4FF,#75D5A0); transition:width .25s ease; }
-.practice-feedback { min-height:20px; padding-top:5px; color:transparent; font-size:.85rem; font-weight:900; text-align:center; }
-.practice-feedback.visible.correct { color:#32956A; }
-.practice-feedback.visible.try { color:#C28A32; }
-@media (prefers-reduced-motion:reduce) { .practice-progress i { transition:none; } }
 
 /* Kid home and rooms */
 .kid { display:flex; flex-direction:column; gap:14px; min-height:100dvh; }
@@ -339,3 +305,9 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
 .reelchips { flex-wrap:nowrap; overflow-x:auto; justify-content:safe center; padding-bottom:4px; scrollbar-width:none; }
 .reelchips .pill { flex:0 0 auto; font-size:1.5rem; }
 @media (orientation:landscape) { .reelchips { top:calc(env(safe-area-inset-top) + 12px); left:calc(env(safe-area-inset-left) + 86px); right:calc(env(safe-area-inset-right) + 86px); } }
+
+/* One finish screen for every game */
+.done { display:flex; min-height:55dvh; flex-direction:column; align-items:center; justify-content:center; gap:18px; }
+.done-face { font-size:6rem; line-height:1; animation:quiz-pop .45s cubic-bezier(.2,1.5,.5,1) both; }
+.done-stars { font-size:3rem; }
+.done .pill { width:92px; height:92px; border-radius:50%; font-size:2.4rem; }

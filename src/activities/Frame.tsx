@@ -1,6 +1,6 @@
 import { ReactNode, useEffect } from 'react';
 import { Activity, GROUP_LANG } from '../data/registry';
-import { useStore } from '../store';
+import { Age, useStore } from '../store';
 import { speak } from '../lib/speech';
 
 export interface Props { activity: Activity; onBack: () => void }
@@ -19,6 +19,23 @@ export function Frame({ activity, onBack, children, bump = true, say }: Props & 
       </header>
       <main className="activity-content">{children}</main>
     </div>
+  );
+}
+
+export const nPairs = (age: Age) => (age === '2-3' ? 3 : age === '4-5' ? 4 : 8);
+export const nChoices = (age: Age) => (age === '6-8' ? 4 : 3);
+
+/** The finish screen for every game: stars, again, next. Nothing to read. */
+export function Done({ stars = 3, onAgain, onNext }: { stars?: number; onAgain: () => void; onNext: () => void }) {
+  return (
+    <section className="done" aria-live="polite">
+      <div className="done-face" aria-hidden="true">🎉</div>
+      <div className="done-stars" role="img" aria-label={`${stars} of 3 stars`}>{'⭐'.repeat(stars)}{'☆'.repeat(3 - stars)}</div>
+      <div className="row">
+        <button className="pill" aria-label="Play again" onClick={onAgain}>🔁</button>
+        <button className="pill on" aria-label="Next" onClick={onNext}>▶️</button>
+      </div>
+    </section>
   );
 }
 

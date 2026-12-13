@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Frame, Props, shuffle } from './Frame';
+import { Done, Frame, Props, nPairs, shuffle } from './Frame';
 import { COLORS } from '../data/content';
 import { speak, pop, wobbleSound, tone } from '../lib/speech';
 import { cheer, cheerThen, isAdvancing } from '../lib/fx';
@@ -13,7 +13,6 @@ function PairBoard({ p, faces, cols }: { p: Props; faces: (Face & { id: number }
   const [cards, setCards] = useState(faces);
   const [open, setOpen] = useState<number[]>([]);
   const [done, setDone] = useState<string[]>([]);
-  const [attempts, setAttempts] = useState(0);
   const pairs = new Set(faces.map(f => f.key)).size;
   const flip = (i: number) => {
     const c = cards[i];
@@ -21,24 +20,12 @@ function PairBoard({ p, faces, cols }: { p: Props; faces: (Face & { id: number }
     const o = [...open, i]; setOpen(o); pop();
     if (c.say) speak(c.say);
     if (o.length === 2) {
-      setAttempts(a => a + 1);
       if (cards[o[0]].key === cards[o[1]].key) setTimeout(() => { cheer(done.length + 1 === pairs); setDone(d => [...d, c.key]); setOpen([]); }, 600);
       else setTimeout(() => { wobbleSound(); setOpen([]); }, 1000);
     }
   };
-  const again = () => { setCards(shuffle(faces)); setDone([]); setOpen([]); setAttempts(0); };
-  if (done.length === pairs) return (
-    <Frame {...p}>
-      <section className="game-complete" aria-live="polite">
-        <div className="game-complete-mascot">🎉</div>
-        <p className="game-complete-eyebrow">MATCHING MASTER</p>
-        <h2>All pairs found!</h2>
-        <p className="game-complete-copy">You matched every pair. Great memory and careful thinking!</p>
-        <div className="game-complete-stat"><strong>{pairs}</strong><span>pairs matched</span><strong>{attempts}</strong><span>tries taken</span></div>
-        <div className="game-complete-actions"><button className="pill on" onClick={again}>🔁 Play again</button><button className="pill" onClick={p.onBack}>← Activities</button></div>
-      </section>
-    </Frame>
-  );
+  const again = () => { setCards(shuffle(faces)); setDone([]); setOpen([]); };
+  if (done.length === pairs) return <Frame {...p}><Done onAgain={again} onNext={p.onBack} /></Frame>;
   return (
     <Frame {...p} say={() => speak('Find the pairs')}>
       <div className="glyphs" style={{ gridTemplateColumns: `repeat(${cols},1fr)` }}>
@@ -52,7 +39,6 @@ function PairBoard({ p, faces, cols }: { p: Props; faces: (Face & { id: number }
 }
 const pairsOf = (items: [string, string, string?][]) =>
   shuffle(items.flatMap(([key, a, b], i) => [{ id: i * 2, key, label: a, say: key }, { id: i * 2 + 1, key, label: b ?? a, say: key }]));
-const nPairs = (age: string) => (age === '2-3' ? 3 : age === '4-5' ? 6 : 8);
 
 /** Match a number to the right amount of dots. */
 export function NumberMatch(p: Props) {
@@ -117,7 +103,7 @@ export function ColorEcho(p: Props) {
   };
   return (
     <Frame {...p} say={() => speak('Watch, then tap the colors')}>
-      <div className="row"><span className="pill" aria-live="polite">{showing ? '👀 Watch' : '👆 Your turn'}</span><span className="pill">⭐ {best}</span></div>
+      <div className="row"><span className="pill" aria-live="polite">{showing ? '👀' : '👆'}</span><span className="pill">⭐ {best}</span></div>
       <div className="row">
         {pads.map((c, i) => (
           <button key={c.hex} className="swatch" aria-label={c.name} onClick={() => tap(i)}
@@ -142,7 +128,7 @@ export function WhatsMissing(p: Props) {
   return (
     <Frame {...p} say={() => speak('What is missing?')}>
       <div className="big">
-        <div className="h">{phase === 'look' ? '👀 Remember these!' : '❓ What is missing?'}</div>
+        <div className="h">{phase === 'look' ? '👀' : '❓'}</div>
         <div style={{ fontSize: '3rem', letterSpacing: 8, minHeight: 70 }}>
           {q.shown.map((e, i) => <span key={i}>{phase === 'ask' && i === q.gone ? '❔' : e}</span>)}
         </div>
