@@ -75,7 +75,8 @@ export function Quiz(p: Props) {
   const [done, setDone] = useState(0);
   const [newBest, setNewBest] = useState(false);
   useEffect(() => { if (cfg.preload) preloadSpeech(cfg.preload); }, [cfg]);
-  useEffect(() => { if (!done) speak(round.say); }, [round, done]);
+  const ask = () => speak(round.text, 'en', 0.9, () => speak(round.say));
+  useEffect(() => { if (!done) { if (i === 0) ask(); else speak(round.say); } }, [round, done]);
   const again = () => { setI(0); setMistakes(0); setMissed(false); setDone(0); setNewBest(false); setRound(cfg.make()); };
   const pick = (o: Opt) => {
     if (isAdvancing()) return;
@@ -112,12 +113,11 @@ export function Quiz(p: Props) {
     </Frame>
   );
   return (
-    <Frame {...p}>
+    <Frame {...p} say={ask}>
       <div className="lt-prog" aria-label={`Round ${i + 1} of ${ROUNDS}`}><i style={{ width: `${((i + 1) / ROUNDS) * 100}%` }} /></div>
       <div className="big">
         {round.show && <div className="g">{round.show}</div>}
-        <div className="h">{round.text}</div>
-        <button className="pill" aria-label="Listen" onClick={() => speak(round.say)}>🔊</button>
+        {!round.show && <div className="g" aria-label={round.text}>👂</div>}
       </div>
       <div className="row">
         {round.opts.map(o => (

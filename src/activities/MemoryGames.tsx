@@ -40,7 +40,7 @@ function PairBoard({ p, faces, cols }: { p: Props; faces: (Face & { id: number }
     </Frame>
   );
   return (
-    <Frame {...p}>
+    <Frame {...p} say={() => speak('Find the pairs')}>
       <div className="glyphs" style={{ gridTemplateColumns: `repeat(${cols},1fr)` }}>
         {cards.map((c, i) => {
           const up = open.includes(i) || done.includes(c.key);
@@ -116,7 +116,7 @@ export function ColorEcho(p: Props) {
     else setStep(step + 1);
   };
   return (
-    <Frame {...p}>
+    <Frame {...p} say={() => speak('Watch, then tap the colors')}>
       <div className="row"><span className="pill" aria-live="polite">{showing ? '👀 Watch' : '👆 Your turn'}</span><span className="pill">⭐ {best}</span></div>
       <div className="row">
         {pads.map((c, i) => (
@@ -140,7 +140,7 @@ export function WhatsMissing(p: Props) {
   const target = q.shown[q.gone];
   const options = phase === 'ask' ? q.opts : [];
   return (
-    <Frame {...p}>
+    <Frame {...p} say={() => speak('What is missing?')}>
       <div className="big">
         <div className="h">{phase === 'look' ? '👀 Remember these!' : '❓ What is missing?'}</div>
         <div style={{ fontSize: '3rem', letterSpacing: 8, minHeight: 70 }}>

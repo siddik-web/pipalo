@@ -1,22 +1,21 @@
 import { ReactNode, useEffect } from 'react';
-import { Activity, GROUP_LABEL, GROUP_LANG } from '../data/registry';
+import { Activity, GROUP_LANG } from '../data/registry';
 import { useStore } from '../store';
+import { speak } from '../lib/speech';
 
 export interface Props { activity: Activity; onBack: () => void }
 
-export function Frame({ activity, onBack, children, bump = true }: Props & { children: ReactNode; bump?: boolean }) {
+export function Frame({ activity, onBack, children, bump = true, say }: Props & { children: ReactNode; bump?: boolean; say?: () => void }) {
   const b = useStore(s => s.bump);
   useEffect(() => { if (bump) b(activity.id); }, [activity.id, b, bump]);
   const gl = GROUP_LANG[activity.group];
+  const title = (gl && activity.title[gl]) || activity.title.en;
   return (
     <div className="screen activity-screen">
       <header className="activity-top">
         <button className="back" onClick={onBack} aria-label="Back">←</button>
-        <div className="activity-heading">
-          <span>{GROUP_LABEL[activity.group]}</span>
-          <h2>{gl ? activity.title[gl] : activity.title.en}</h2>
-        </div>
-        <span className="activity-emblem" aria-hidden="true">{activity.emoji}</span>
+        <h2 className="sr-only">{title}</h2>
+        <button className="say" aria-label="Listen" onClick={say ?? (() => speak(title, gl ?? 'en'))}>🔊</button>
       </header>
       <main className="activity-content">{children}</main>
     </div>

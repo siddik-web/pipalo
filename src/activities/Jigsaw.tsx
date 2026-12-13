@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Frame, Props, shuffle } from './Frame';
-import { pop } from '../lib/speech';
+import { pop, speak } from '../lib/speech';
 import { cheer } from '../lib/fx';
 import { useStore } from '../store';
 
@@ -87,7 +87,7 @@ function Board({ level, onLevel, onMenu, ...p }: Props & { level: number; onLeve
     if (solved(t)) { cheer(); useStore.getState().unlockJigsaw(Math.min(level + 1, JIGSAW_LEVELS)); }
   };
   return (
-    <Frame {...p}>
+    <Frame {...p} say={() => speak('Swap the pieces to make the picture')}>
       <div className="row"><button className="pill" onClick={onMenu}>🧩 {level}/{JIGSAW_LEVELS}</button>
         <button className="pill" aria-label="Peek" onPointerDown={() => setPeek(true)} onPointerUp={() => setPeek(false)} onPointerLeave={() => setPeek(false)}>👀</button></div>
       <div style={{ width: size, margin: '0 auto', display: 'grid', gridTemplateColumns: `repeat(${cols},1fr)`, gap: 3, position: 'relative' }}>

@@ -6,6 +6,7 @@ import { Home } from './Home';
 import { Parent, PinPad } from './Parent';
 import { ACTIVITIES, isFree } from './data/registry';
 import { initPurchases } from './lib/purchases';
+import { speak } from './lib/speech';
 import { RENDERERS } from './activities';
 import type { RoomId } from './data/rooms';
 
@@ -18,6 +19,7 @@ export function App() {
   const overLimit = playedToday(usage) >= limitMin * 60;
 
   useEffect(() => { initPurchases(); }, []);
+  useEffect(() => { if (overLimit) speak('Time to rest! See you tomorrow.'); }, [overLimit]);
 
   // Every screen change adds a history entry, so Back walks activity → room → home.
   const open = (r: Route) => { history.pushState(r, ''); setRoute(r); };
@@ -42,11 +44,9 @@ export function App() {
     return (
       <div className="lock">
         <div style={{ fontSize: '4rem' }}>🌙</div>
-        <h2>Time to rest!</h2>
-        <p className="sub">Great playing today. See you tomorrow.</p>
         {unlock
           ? <PinPad mode={pin ? 'verify' : 'set'} onDone={() => { setUnlock(false); open({ name: 'parent' }); }} onCancel={() => setUnlock(false)} />
-          : <button className="pill" onClick={() => setUnlock(true)}>🔒 Parent</button>}
+          : <button className="pill" aria-label="Parent" onClick={() => setUnlock(true)}>🔒</button>}
       </div>
     );
   }

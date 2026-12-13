@@ -283,7 +283,7 @@ export function Tracing(p: Props) {
   };
 
   return (
-    <Frame {...p}>
+    <Frame {...p} say={() => (free ? speak('Draw anything you like') : speak(glyph, lang))}>
       {!free && (
         <div className="row">
           {sets.map((s, i) => <button key={s.label} className={'pill' + (i === si ? ' on' : '')} onClick={() => { setSi(i); setIdx(0); }}>{s.label}</button>)}

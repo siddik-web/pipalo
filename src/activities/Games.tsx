@@ -24,10 +24,9 @@ export function ColorTap(p: Props) {
   const [feedback, setFeedback] = useState<'correct' | 'try' | ''>('');
   useEffect(() => { speak(q.t.name); }, [q]);
   return (
-    <Frame {...p}>
+    <Frame {...p} say={() => speak(q.t.name)}>
       <PracticeProgress total={attempts} correct={correct} feedback={feedback} />
-      <div className="big"><div className="g" style={{ fontSize: '3rem' }}>{q.t.name}</div>
-        <button className="pill" aria-label="Listen" onClick={() => speak(q.t.name)}>🔊</button></div>
+      <div className="big"><div className="g" style={{ fontSize: '3rem' }}>{q.t.name}</div></div>
       <div className="row">
         {q.opts.map(o => (
           <button key={o.hex} className={'swatch' + (wob === o.hex ? ' wobble' : '')} style={{ background: o.hex, width: 'min(40vw,170px)', height: 'min(40vw,170px)' }}
@@ -105,7 +104,7 @@ export function Memory(p: Props) {
     </Frame>
   );
   return (
-    <Frame {...p}>
+    <Frame {...p} say={() => speak('Find the pairs')}>
       <div className="glyphs" style={{ gridTemplateColumns: 'repeat(4,1fr)' }}>
         {cards.map((c, i) => {
           const up = open.includes(i) || done.includes(c.e);
@@ -177,7 +176,7 @@ export function BasicMath(p: Props) {
   const [feedback, setFeedback] = useState<'correct' | 'try' | ''>('');
   const dots = (n: number) => '🍎'.repeat(Math.min(n, 12));
   return (
-    <Frame {...p}>
+    <Frame {...p} say={() => speak(`${q.a} ${q.op === '-' ? 'minus' : q.op === '×' ? 'times' : q.op === '÷' ? 'divided by' : 'plus'} ${q.b}`)}>
       <PracticeProgress total={attempts} correct={correct} feedback={feedback} />
       <div className="big">
         <div className="g" style={{ fontSize: '4rem' }}>{q.a} {q.op} {q.b} = ?</div>
@@ -244,11 +243,10 @@ function FindBodyPart({ onMode, lang, setBL, ...p }: Props & { onMode: () => voi
   const name = q.t[lang].name;
   useEffect(() => { speak(bodyAsk(name, lang), lang); }, [q, lang]);
   return (
-    <Frame {...p}>
+    <Frame {...p} say={() => speak(bodyAsk(name, lang), lang)}>
       <PracticeProgress total={attempts} correct={correct} feedback={feedback} />
       <div className="row"><button className="pill" onClick={onMode}>📖 Learn</button><button className="pill on">🎯 Find it</button><BodyBLChips lang={lang} setBL={setBL} /></div>
-      <div className="big"><div className="g" style={{ fontSize: '2.4rem' }}>{name}</div>
-        <button className="pill" aria-label="Listen" onClick={() => speak(bodyAsk(name, lang), lang)}>🔊</button></div>
+      <div className="big"><div className="g" style={{ fontSize: '2.4rem' }}>{name}</div></div>
       <div className="row">
         {q.opts.map(o => (
           <button key={o.emoji} className={'opt' + (wob === o.emoji ? ' wobble' : '')} aria-label={o[lang].name} style={{ fontSize: '3.5rem' }}

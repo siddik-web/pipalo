@@ -50,7 +50,7 @@ export function Coloring(p: Props) {
   const save = async () => { try { await saveFile('my-art.png', await canvasBlob(cv.current!)); yay(); } catch { /* cancelled */ } };
 
   return (
-    <Frame {...p}>
+    <Frame {...p} say={() => speak('Color the picture')}>
       <canvas ref={cv} className="board"
         onPointerDown={e => { down.current = true; cv.current!.setPointerCapture(e.pointerId); last.current = pt(e); stroke(last.current.x, last.current.y, last.current.x + .1, last.current.y); }}
         onPointerMove={e => { if (!down.current) return; const n = pt(e); stroke(last.current.x, last.current.y, n.x, n.y); last.current = n; }}
