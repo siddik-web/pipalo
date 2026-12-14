@@ -27,7 +27,7 @@ export const ACTIVITIES: Activity[] = [
   a('numbers', 'numbers', '🔢', 'Numbers', 'সংখ্যা', 'かず', '#4FC3F7'),
   a('basic-math', 'numbers', '➕', 'Basic Math', 'সহজ অঙ্ক', 'さんすう', '#7986CB', ['4-5', '6-8']),
   a('times-tables', 'numbers', '✖️', 'Times Tables', 'নামতা', 'かけざん', '#5C6BC0', ['6-8']),
-  a('shapes', 'numbers', '🔷', 'Shapes', 'আকৃতি', 'かたち', '#BA68C8'),
+  a('shapes', 'numbers', '🔺', 'Shapes', 'আকৃতি', 'かたち', '#BA68C8'),
   a('bn-vowels', 'bn', 'অ', 'Bangla Vowels', 'স্বরবর্ণ', 'ベンガルぼいん', '#F06292'),
   a('bn-consonants', 'bn', 'ক', 'Bangla Consonants', 'ব্যঞ্জনবর্ণ', 'ベンガルしいん', '#E57373'),
   a('bn-numbers', 'bn', '১', 'Bangla Numbers', 'বাংলা সংখ্যা', 'ベンガルすうじ', '#FF8A65'),
@@ -53,7 +53,7 @@ export const ACTIVITIES: Activity[] = [
   a('color-echo', 'play', '🎶', 'Color Echo', 'রং মনে রাখো', 'いろエコー', '#FFAB91'),
   a('whats-missing', 'play', '🕵️', "What's Missing?", 'কী নেই?', 'なにがない？', '#CE93D8'),
   a('jigsaw', 'play', '🧩', 'Jigsaw', 'ধাঁধা', 'パズル', '#FFE082'),
-  a('body-parts', 'play', '🧍', 'Body Parts', 'শরীরের অঙ্গ', 'からだ', '#FFAB91'),
+  a('body-parts', 'play', '🖐️', 'Body Parts', 'শরীরের অঙ্গ', 'からだ', '#FFAB91'),
   a('animal-sounds', 'play', '🐄', 'Animal Sounds', 'প্রাণীর ডাক', 'どうぶつのこえ', '#BCAAA4'),
   a('color-tap', 'play', '🌈', 'Color Tap', 'রং ছোঁয়া', 'いろタップ', '#EF9A9A'),
   a('bubble-pop', 'play', '🫧', 'Bubble Pop', 'বুদবুদ ফোটাও', 'シャボンだま', '#81D4FA')
