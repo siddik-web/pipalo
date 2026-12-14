@@ -56,7 +56,7 @@ export function Home({ room, onRoom, onOpen, onBack, onParent }: Props) {
         <span className="mascot" aria-hidden="true">🐥</span>
         <ParentHold className="phold" onParent={onParent} />
       </header>
-      <main className="kid-grid">
+      <main className="kid-grid home-grid">
         {ROOMS.map(r => {
           const items = roomItems(r.ids, view);
           if (!items.length) return null;

@@ -19,7 +19,7 @@ export function ColorTap(p: Props) {
       <div className="big"><div className="g" style={{ fontSize: '3rem' }}>{q.t.name}</div></div>
       <div className="row">
         {q.opts.map(o => (
-          <button key={o.hex} className={'swatch' + (wob === o.hex ? ' wobble' : '')} style={{ background: o.hex, width: 'min(40vw,170px)', height: 'min(40vw,170px)' }}
+          <button key={o.hex} className={'swatch' + (wob === o.hex ? ' wobble' : '')} style={{ background: o.hex, width: 'min(40vw,170px,50dvh - 175px)', height: 'min(40vw,170px,50dvh - 175px)' }}
             onClick={() => { if (isAdvancing()) return; if (o === q.t) cheerThen(() => setQ(mk())); else { wobbleSound(); setWob(o.hex); setTimeout(() => setWob(''), 650); } }} />
         ))}
       </div>
@@ -154,7 +154,7 @@ export function BasicMath(p: Props) {
   return (
     <Frame {...p} say={() => speak(`${q.a} ${q.op === '-' ? 'minus' : q.op === '×' ? 'times' : q.op === '÷' ? 'divided by' : 'plus'} ${q.b}`)}>
       <div className="big">
-        <div className="g" style={{ fontSize: '4rem' }}>{q.a} {q.op} {q.b} = ?</div>
+        <div className="g sum" style={{ fontSize: '4rem' }}>{q.a} {q.op} {q.b} = ?</div>
         {(q.op === '+' || q.op === '-') && <div style={{ fontSize: '1.8rem' }}>{dots(q.a)} {q.op} {dots(q.b)}</div>}
       </div>
       <div className="row">

@@ -32,13 +32,20 @@ button { font:inherit; cursor:pointer; border:0; color:inherit; }
 canvas.board { width:100%; background:#fff; border-radius:28px; touch-action:none; box-shadow:0 5px 0 rgba(39,65,90,.12); display:block; }
 .card { aspect-ratio:1; border-radius:20px; font-size:2.6rem; background:#fff; box-shadow:0 4px 0 rgba(39,65,90,.14); }
 .card.down { background:linear-gradient(135deg,#FFB74D,#FF8A65); color:transparent; }
+/* matching cards: faces shrink with the card, so a narrow phone never widens or clips a column */
+.card:has(> span) { container-type:inline-size; padding:0; display:grid; grid-template-columns:100%; align-content:center; }
+.card > span { display:block; font-size:min(2.2rem,42cqw); }
+.card > span.long { font-size:min(1.3rem,27cqw); }
+/* number match: round dots, five to a row */
+.card > span.dots { display:flex; flex-wrap:wrap; justify-content:center; gap:4cqw; max-width:110px; margin:0 auto; padding:0 4cqw; }
+.card > span.dots i { flex:none; width:min(14cqw,16px); height:min(14cqw,16px); border-radius:50%; background:var(--ink); }
 .piano { background:linear-gradient(#5b3a29,#3a2318); padding:10px 12px 14px; border-radius:18px; box-shadow:0 8px 0 rgba(39,65,90,.25); }
 .felt { height:8px; background:#b3261e; border-radius:4px; margin-bottom:6px; }
 .keys { position:relative; display:flex; height:46vh; height:46dvh; min-height:240px; gap:2px; touch-action:manipulation; }
 .key { flex:1; background:linear-gradient(#fff 70%,#e8e4da); color:#555; border-radius:0 0 10px 10px; font-weight:900; display:flex; align-items:flex-end; justify-content:center; padding-bottom:12px; box-shadow:inset 0 -6px 0 rgba(0,0,0,.08), 0 3px 0 rgba(0,0,0,.35); }
 .key.hint { background:linear-gradient(#FFE082,#FFD54F); }
 .key.act { background:linear-gradient(#cfd8dc,#b0bec5); transform:translateY(3px); }
-.bkey { position:absolute; top:0; width:6.4%; height:62%; transform:translateX(-50%); background:linear-gradient(#444,#111 85%,#222); border-radius:0 0 8px 8px; z-index:2; box-shadow:0 4px 0 rgba(0,0,0,.5), inset 2px 0 0 rgba(255,255,255,.12); }
+.bkey { position:absolute; top:0; left:var(--at); width:6.4%; height:62%; transform:translateX(-50%); background:linear-gradient(#444,#111 85%,#222); border-radius:0 0 8px 8px; z-index:2; box-shadow:0 4px 0 rgba(0,0,0,.5), inset 2px 0 0 rgba(255,255,255,.12); }
 .bkey.act { background:linear-gradient(#666,#333); height:60%; }
 .swatch { width:42px; height:42px; border-radius:50%; border:4px solid #fff; box-shadow:0 2px 0 rgba(0,0,0,.2); }
 .swatch.sel { outline:4px solid var(--ink); }
@@ -109,6 +116,7 @@ input,select { font:inherit; padding:10px 12px; border-radius:14px; border:2px s
 .boardwrap { position:relative; background:#fff; border-radius:28px; box-shadow:0 5px 0 rgba(39,65,90,.12); }
 .boardwrap canvas.board { position:relative; background:transparent; box-shadow:none; }
 .boardwrap .strokeguide { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+@media (orientation:portrait) { .activity-content > .boardwrap { max-width:max(200px,calc(100dvh - 360px)); margin-inline:auto; } }
 
 /* Learning cards: full-screen, swipe up/down, tap to hear */
 .reelscreen { position:fixed; inset:0; z-index:5; background:#27415A; }
@@ -356,6 +364,7 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
   /* drawing: canvas left, tools right */
   .activity-content:has(> canvas.board) { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:0 14px; align-content:center; min-height:calc(100dvh - 20px); }
   .activity-content > canvas.board { grid-column:1; grid-row:1 / span 2; align-self:center; width:100% !important; height:auto !important; max-height:calc(100dvh - 20px); }
+  .activity-content:has(> canvas.board + .row + .row) { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .activity-content:has(> .boardwrap) { display:grid; grid-template-columns:minmax(0,calc(100dvh - 20px)) minmax(0,1fr); gap:0 14px; align-content:center; min-height:calc(100dvh - 20px); }
   .activity-content > .boardwrap { grid-column:1; grid-row:1 / span 2; }
   .boardwrap canvas.board { height:auto !important; }
@@ -378,4 +387,42 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
   .activity-content:has(> canvas.board) > .row, .activity-content:has(> .boardwrap) > .row { gap:6px; margin:3px 0; }
   .activity-content:has(> canvas.board) > .row .swatch, .activity-content:has(> .boardwrap) > .row .swatch { width:40px; height:40px; }
   .activity-content:has(> canvas.board) > .row .pill, .activity-content:has(> .boardwrap) > .row .pill { min-width:0; min-height:44px; padding:8px 14px; }
+}
+
+/* Upright phone: ten keys side by side are too narrow to hit, so they run top to bottom instead */
+@media (orientation:portrait) and (max-width:520px) {
+  .activity-screen:has(.piano) { padding-top:calc(env(safe-area-inset-top) + 8px); padding-bottom:0; }
+  .activity-screen:has(.piano) .activity-top { margin-bottom:4px; padding-bottom:4px; }
+  .activity-content:has(> .piano) { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 12px; }
+  .activity-content:has(> .piano) > .row { margin:0; }
+  .activity-content > .piano { width:100%; }
+  .activity-content > .piano { padding-top:6px; padding-bottom:8px; }
+  .piano .keys { flex-direction:column; min-height:0; height:calc(100dvh - 172px); gap:2px; }
+  .piano .key { min-height:0; justify-content:flex-start; align-items:center; padding:0 0 0 18px; border-radius:0 10px 10px 0; }
+  .piano .key.act { transform:translateX(-3px); }
+  .piano .bkey { left:auto; right:0; top:var(--at); width:56%; height:6.4%; transform:translateY(-50%); border-radius:8px 0 0 8px; }
+}
+/* toddler screens have 88px header buttons, 28px taller than usual, so what sits below gives that up */
+@media (orientation:portrait) and (max-width:520px) {
+  [data-toddler] .piano .keys { height:calc(100dvh - 200px); }
+  .activity-content > .stage { height:calc(100dvh - 216px); min-height:0; }
+  [data-toddler] .activity-content > .stage { height:calc(100dvh - 244px); }
+}
+/* Short upright phone: a shallower picture keeps the coloring tools on screen */
+@media (orientation:portrait) {
+  .activity-content:has(> canvas.board + .row + .row) > canvas.board { max-width:max(160px,calc((100dvh - 420px) * 1.43)); height:auto !important; margin:0 auto; }
+}
+@media (orientation:portrait) {
+  [data-toddler] .activity-content:has(> canvas.board + .row + .row) > canvas.board { max-width:max(160px,calc((100dvh - 448px) * 1.43)); }
+}
+@media (orientation:landscape) and (max-height:500px) {
+  /* a sum is wider than a single letter, so it needs a smaller size to leave room for the apples */
+  .activity-content .big .g.sum { font-size:min(3.5rem,8vw,18dvh) !important; }
+  /* home: all six rooms without scrolling */
+  .kid:has(> .home-grid) { height:100dvh; }
+  .home-grid { grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:minmax(0,1fr); min-height:0; }
+  .home-grid .kid-tile { min-height:0; font-size:min(6rem,22dvh); }
+  .home-grid .kid-tile:last-child:nth-child(odd) { grid-column:auto; }
+  /* 16 matching cards: four rows give wider cards and bigger faces than two */
+  .activity-content .glyphs:has(> .card:nth-child(16)) { grid-template-rows:repeat(4,minmax(0,1fr)); }
 }
