@@ -5,7 +5,7 @@ import { speak, wobbleSound, pop, preloadSpeech, playSound, preloadSounds } from
 import { Reel } from './Reel';
 import { cheer, cheerThen, isAdvancing } from '../lib/fx';
 import { useStore } from '../store';
-import { FLAGS } from '../data/rooms';
+import { Flag } from '../ui/TileArt';
 import { Pic } from '../ui/Pic';
 import { BookIcon, Bubble, TargetIcon } from '../ui/Icons';
 
@@ -191,7 +191,7 @@ const bodyAsk = (n: string, l: BL) => l === 'bn' ? `${n} কোথায়?` : 
 function BodyBLChips({ lang, setBL }: { lang: BL; setBL: (l: BL) => void }) {
   const langs = useStore(s => s.langs).filter((l): l is BL => (BODY_LANGS as Lang[]).includes(l));
   if (langs.length < 2) return null;
-  return <>{langs.map(l => <button key={l} className={'pill' + (l === lang ? ' on' : '')} aria-label={LANG_NAME[l]} onClick={() => setBL(l)}>{FLAGS[l]}</button>)}</>;
+  return <>{langs.map(l => <button key={l} className={'pill' + (l === lang ? ' on' : '')} aria-label={LANG_NAME[l]} onClick={() => setBL(l)}><Flag l={l} /></button>)}</>;
 }
 
 function useBodyBL(): [BL, (l: BL) => void] {

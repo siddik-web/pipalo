@@ -6,6 +6,7 @@ import { ParentHold } from './ParentHold';
 import { ToddlerArt } from './ToddlerArt';
 import { tone } from './lib/speech';
 import { TILE } from './data/theme';
+import { MascotChick } from './ui/TileArt';
 
 // Free, toddler-friendly activities only: no lock or paywall is ever shown at age 2-3.
 const IDS = ['animal-sounds', 'bubble-pop', 'color-tap', 'shapes', 'body-parts', 'numbers', 'alphabet'];
@@ -29,7 +30,7 @@ export function ToddlerHome({ onOpen, onParent }: { onOpen: (id: string) => void
 
   return (
     <div className="screen toddler">
-      <span className="mascot" aria-hidden="true">🐥</span>
+      <span className="mascot" aria-hidden="true"><MascotChick /></span>
       <div className="tgrid">
         {items.map(a => (
           <button key={a.id} className={`tile ttile${wiggle === a.id ? ' wobble' : ''}`} style={{ '--face': TILE[a.id]?.[0] ?? a.color, '--lip': TILE[a.id]?.[1] ?? '#0003' } as React.CSSProperties} aria-label={a.title.en} onClick={() => tap(a.id, a.title.en)}>

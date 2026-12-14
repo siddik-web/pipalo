@@ -93,7 +93,8 @@ const ART: Record<string, () => ReactElement> = {
   'body-parts': Hand, numbers: Numbers, alphabet: Blocks,
 };
 
-export function ToddlerArt({ id }: { id: string }) {
+export const hasToddlerArt = (id: string) => id in ART;
+export function ToddlerArt({ id, className = 'tart' }: { id: string; className?: string }) {
   const Art = ART[id];
-  return Art ? <svg className="tart" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><Art /></svg> : null;
+  return Art ? <svg className={className} viewBox="0 0 120 120" aria-hidden="true" focusable="false"><Art /></svg> : null;
 }

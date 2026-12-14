@@ -543,3 +543,14 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
 .scene-bit .pic { width:100%; height:100%; display:block; }
 .tile .tileart { width:min(26vw,96px); height:min(26vw,96px); display:block; }
 .tile .tileart .pic { width:100%; height:100%; }
+
+/* Home art: outlined SVG in place of emoji */
+.kid-tile .kart { width:58%; height:58%; max-height:100%; filter:drop-shadow(0 4px 0 rgba(0,0,0,.14)); }
+.kid-tile .kglyph { font-size:clamp(3.5rem,20vw,6rem); line-height:1; }
+.kid-tile .kstars { display:flex; gap:2px; }
+.mascot .mascot-art { width:3rem; height:3rem; display:block; }
+.thold svg, .phold svg { width:26px; height:26px; display:block; margin:auto; }
+.flag { width:44px; height:30px; display:block; }
+.pill:has(> .flag) { padding:8px 14px; }
+:root { --ctl:68px; }
+.kid-top .kbtn.back { margin-bottom:8px; }

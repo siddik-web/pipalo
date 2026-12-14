@@ -467,6 +467,46 @@ const Lolly = () => <>
   <path d="M60 70V112" stroke={O} strokeWidth={9} strokeLinecap="round" /><circle cx="60" cy="42" r="34" fill="#FF6B8A" {...S} /><circle cx="60" cy="42" r="21" fill="none" stroke="#fff" strokeWidth={6} /><circle cx="60" cy="42" r="8" fill="#fff" />
 </>;
 
+/* ---------- home tiles: tools and symbols ---------- */
+const Magnifier = () => <><circle cx="50" cy="50" r="32" fill="#E8F8FF" {...S} /><path d="M74 74L106 106" stroke={O} strokeWidth={20} strokeLinecap="round" /><path d="M74 74L106 106" stroke="#FFB020" strokeWidth={9} strokeLinecap="round" />{shine('M30 46q2-12 14-18')}</>;
+const Pencil = () => <>
+  <path d="M84 12L108 36L44 100L14 106L20 76Z" fill="#FFD93D" {...S} /><path d="M84 12L108 36L96 48L72 24Z" fill="#FF8FA8" {...S} /><path d="M20 76L44 100L14 106Z" fill="#FFD0A6" {...S} /><path d="M17 94l-3 12 12-3z" fill={O} /><path d="M70 28L94 52" stroke={O} strokeWidth={4} />
+</>;
+const Plus = () => <><circle cx="60" cy="60" r="46" fill="#3AA0FF" {...S} /><path d="M60 34V86M34 60H86" stroke="#fff" strokeWidth={14} strokeLinecap="round" />{shine('M30 50q2-12 12-18')}</>;
+const Times = () => <><circle cx="60" cy="60" r="46" fill="#B77CFF" {...S} /><path d="M40 40L80 80M80 40L40 80" stroke="#fff" strokeWidth={14} strokeLinecap="round" /></>;
+const Headphones = () => <>
+  <path d="M22 72V58Q22 18 60 18Q98 18 98 58V72" fill="none" stroke={O} strokeWidth={17} strokeLinecap="round" /><path d="M22 72V58Q22 18 60 18Q98 18 98 58V72" fill="none" stroke="#FF6B8A" strokeWidth={7} strokeLinecap="round" />
+  <rect x="10" y="62" width="28" height="44" rx="12" fill="#4CC9F0" {...S} /><rect x="82" y="62" width="28" height="44" rx="12" fill="#4CC9F0" {...S} />
+</>;
+const Palette = () => <>
+  <path d="M60 10C26 10 8 36 12 62C16 90 44 110 66 106C80 104 70 90 78 84C86 78 108 88 110 66C112 34 92 10 60 10Z" fill="#F2C48A" {...S} />
+  <circle cx="38" cy="44" r="9" fill="#FF5A5F" {...S} strokeWidth={3.5} /><circle cx="64" cy="32" r="9" fill="#FFE14D" {...S} strokeWidth={3.5} /><circle cx="88" cy="48" r="9" fill="#3DDC84" {...S} strokeWidth={3.5} /><circle cx="30" cy="72" r="9" fill="#3AA0FF" {...S} strokeWidth={3.5} /><circle cx="56" cy="92" r="9" fill="#fff" {...S} strokeWidth={3.5} />
+</>;
+const PianoBig = () => <>
+  <rect x="8" y="24" width="104" height="72" rx="12" fill="#fff" {...S} /><path d="M32 96V24M56 96V24M80 96V24" stroke={O} strokeWidth={4} />
+  {[26, 50, 86].map(x => <rect key={x} x={x - 8} y="24" width="16" height="42" rx="4" fill={O} />)}
+</>;
+const Cards = () => <>
+  <rect x="14" y="26" width="60" height="80" rx="10" fill="#FF6B8A" {...S} transform="rotate(-12 44 66)" />
+  <rect x="46" y="14" width="60" height="80" rx="10" fill="#fff" {...S} transform="rotate(10 76 54)" /><g transform="rotate(10 76 54)"><path d="M76 66q-14-10-10-18q5-5 10 0q5-5 10 0q4 8-10 18z" fill="#FF5A5F" {...S} strokeWidth={3.5} /></g>
+</>;
+const Puzzle = () => <path d="M14 36H42Q36 18 52 14Q68 18 62 36H90V62Q108 56 112 72Q108 88 90 82V108H14Z" fill="#3DDC84" {...S} />;
+const AaText = () => <>
+  <text x="14" y="86" fontSize="76" fontWeight="900" fill="#FF6B8A" stroke={O} strokeWidth="4.5" paintOrder="stroke" fontFamily="ui-rounded,Nunito,system-ui,sans-serif">A</text>
+  <text x="68" y="100" fontSize="52" fontWeight="900" fill="#FFD93D" stroke={O} strokeWidth="4" paintOrder="stroke" fontFamily="ui-rounded,Nunito,system-ui,sans-serif">a</text>
+</>;
+const SpeakerBig = () => <>
+  <path d="M10 44H36L66 16V104L36 76H10Z" fill="#4CC9F0" {...S} />
+  <path d="M82 40Q96 60 82 80M96 26Q122 60 96 94" fill="none" stroke={O} strokeWidth={9} strokeLinecap="round" />
+  <path d="M82 40Q96 60 82 80M96 26Q122 60 96 94" fill="none" stroke="#FFD93D" strokeWidth={4} strokeLinecap="round" />
+</>;
+export const Chick = () => <>
+  <path d="M60 14Q54 2 46 6M60 14Q64 0 74 4" fill="none" stroke={O} strokeWidth={5} strokeLinecap="round" />
+  <ellipse cx="60" cy="66" rx="46" ry="42" fill="#FFD93D" {...S} />{eyes(58, 20, 6)}{cheeks(74, 32)}
+  <path d="M50 70h20l-10 14z" fill="#FF9A3C" {...S} strokeWidth={4} /><path d="M46 108v8M74 108v8" stroke="#FF9A3C" strokeWidth={6} strokeLinecap="round" />
+</>;
+export const TOOL_ART = { Magnifier, Pencil, Plus, Times, Headphones, Palette, PianoBig, Cards, Puzzle, AaText, SpeakerBig, Chick };
+
 const REG: Record<string, () => ReactElement> = {
   '🐮': Cow, '🐶': Dog, '🐱': Cat, '🦆': Duck, '🐑': Sheep, '🦁': Lion, '🐷': Pig, '🐸': Frog, '🐴': Horse, '🐓': Rooster, '🫏': Donkey, '🦉': Owl,
   '🐍': Snake, '🐝': Bee, '🐭': Mouse, '🐘': Elephant, '🐵': Monkey, '🐺': Wolf, '🦃': Turkey, '🐦': Bird, '🐼': Panda, '🐯': Tiger, '🐙': Octopus,
