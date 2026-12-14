@@ -9,6 +9,7 @@ import { initPurchases } from './lib/purchases';
 import { speak } from './lib/speech';
 import { RENDERERS } from './activities';
 import type { RoomId } from './data/rooms';
+import { themeVars } from './data/theme';
 
 type Route = { name: 'home'; room?: RoomId } | { name: 'activity'; id: string } | { name: 'parent' };
 
@@ -55,7 +56,7 @@ export function App() {
   if (route.name === 'activity' && (plus || isFree(route.id))) {
     const act = ACTIVITIES.find(a => a.id === route.id)!;
     const View = RENDERERS[act.id];
-    return <div data-toddler={age === '2-3' ? '' : undefined}><View activity={act} onBack={goBack} /></div>;
+    return <div className="act-root" style={themeVars(act.id, act.group)} data-toddler={age === '2-3' ? '' : undefined}><View activity={act} onBack={goBack} /></div>;
   }
   return <Home room={route.name === 'home' ? route.room : undefined} onRoom={room => open({ name: 'home', room })}
     onOpen={id => open({ name: 'activity', id })} onBack={goBack} onParent={() => open({ name: 'parent' })} />;

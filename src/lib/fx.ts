@@ -22,7 +22,7 @@ function burst() {
   }
   const star = document.createElement('span');
   star.className = 'fx-star';
-  star.textContent = '⭐';
+  star.innerHTML = '<svg viewBox="0 0 48 48" width="64" height="64"><path d="M24 5l5.6 12.2 13.2 1.5-9.8 9 2.7 13L24 34l-11.7 6.7 2.7-13-9.8-9 13.2-1.5z" fill="#FFD93D" stroke="#27415A" stroke-width="3.5" stroke-linejoin="round"/></svg>';
   layer.appendChild(star);
   document.body.appendChild(layer);
   setTimeout(() => layer.remove(), 1400);

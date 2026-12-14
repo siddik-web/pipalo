@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Scene, SceneName } from './Scene';
+import { Pic } from '../ui/Pic';
+import { ArrowLeft, ArrowRight, Speaker } from '../ui/Icons';
 import { Frame, Props } from './Frame';
 import { COLORS } from '../data/content';
 import { speak, pianoNote, preloadPiano, yay } from '../lib/speech';
@@ -96,12 +98,12 @@ export function Storybooks(p: Props) {
   return (
     <Frame {...p}>
       <Scene theme={STORY_SCENES[b]} />
-      <div className="big pop" key={pg}><div style={{ fontSize: '6rem' }}>{page.e}</div><div className="story">{page.t}</div></div>
+      <div className="big pop" key={pg}><div className="art storyart"><Pic e={page.e} /></div><div className="story">{page.t}</div></div>
       <div className="row">
         <button className="pill" aria-label="Back to books" onClick={() => setB(null)}>📚</button>
-        <button className="pill" aria-label="Previous" disabled={pg === 0} onClick={() => { setPg(pg - 1); speak(s.pages[pg - 1].t); }}>◀</button>
-        <button className="pill" aria-label="Listen" onClick={() => speak(page.t)}>🔊</button>
-        <button className="pill on" aria-label="Next" disabled={pg === s.pages.length - 1} onClick={() => { setPg(pg + 1); speak(s.pages[pg + 1].t); if (pg + 1 === s.pages.length - 1) yay(); }}>▶</button>
+        <button className="pill" aria-label="Previous" disabled={pg === 0} onClick={() => { setPg(pg - 1); speak(s.pages[pg - 1].t); }}><ArrowLeft /></button>
+        <button className="pill" aria-label="Listen" onClick={() => speak(page.t)}><Speaker /></button>
+        <button className="pill on" aria-label="Next" disabled={pg === s.pages.length - 1} onClick={() => { setPg(pg + 1); speak(s.pages[pg + 1].t); if (pg + 1 === s.pages.length - 1) yay(); }}><ArrowRight /></button>
       </div>
     </Frame>
   );

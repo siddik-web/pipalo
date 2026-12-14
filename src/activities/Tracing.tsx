@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight } from '../ui/Icons';
 import { Frame, Props } from './Frame';
 import { enUpper, enLower, bnVowels, bnConsonants, Lang } from '../data/content';
 import { STROKES, STROKE_BOX, STROKE_VIEWBOX } from '../data/strokes';
@@ -299,8 +300,8 @@ export function Tracing(p: Props) {
         {PEN.map(c => <button key={c} className={'swatch' + (pen === c ? ' sel' : '')} style={{ background: c }} onClick={() => setPen(c)} aria-label="pen colour" />)}
         <button className="pill" onClick={clear}>🧽</button>
         {!free && <>
-          <button className="pill" aria-label="Previous" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>◀</button>
-          <button className="pill on" aria-label="Next" onClick={() => { cheer(); setIdx((idx + 1) % sets[si].items.length); }}>▶</button>
+          <button className="pill" aria-label="Previous" disabled={idx === 0} onClick={() => setIdx(idx - 1)}><ArrowLeft /></button>
+          <button className="pill on" aria-label="Next" onClick={() => { cheer(); setIdx((idx + 1) % sets[si].items.length); }}><ArrowRight /></button>
         </>}
       </div>
     </Frame>

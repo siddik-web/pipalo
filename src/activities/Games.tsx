@@ -6,6 +6,8 @@ import { Reel } from './Reel';
 import { cheer, cheerThen, isAdvancing } from '../lib/fx';
 import { useStore } from '../store';
 import { FLAGS } from '../data/rooms';
+import { Pic } from '../ui/Pic';
+import { BookIcon, Bubble, TargetIcon } from '../ui/Icons';
 
 
 export function ColorTap(p: Props) {
@@ -51,7 +53,7 @@ export function BubblePop(p: Props) {
   };
   return (
     <Frame {...p}>
-      <div className="row"><span className="pill" aria-live="polite">🫧 {score}</span></div>
+      <div className="row"><span className="pill score" aria-live="polite"><span className="ico"><Bubble /></span> {score}</span></div>
       <div className="stage">
         {bs.map(b => (
           <button key={b.id} className="bubble" aria-label={b.label} style={{ left: b.x + '%', width: b.size, height: b.size, animationDuration: b.dur + 's', ['--c' as any]: b.c }}
@@ -85,7 +87,7 @@ export function Memory(p: Props) {
       <div className="glyphs" style={{ gridTemplateColumns: 'repeat(4,1fr)' }}>
         {cards.map((c, i) => {
           const up = open.includes(i) || done.includes(c.e);
-          return <button key={c.id} className={'card' + (up ? '' : ' down')} onClick={() => flip(i)}>{up ? c.e : '?'}</button>;
+          return <button key={c.id} className={'card' + (up ? '' : ' down')} onClick={() => flip(i)}>{up ? <Pic e={c.e} /> : '?'}</button>;
         })}
       </div>
     </Frame>
@@ -107,30 +109,32 @@ export function AnimalSounds(p: Props) {
   };
   return (
     <Reel {...p} count={ANIMALS.length} onActive={say} onTap={say}
-      render={i => <><div className="em">{ANIMALS[i].emoji}</div><div className="h">{ANIMALS[i].name}</div><div className="h">{ANIMALS[i].sound}!</div></>} />
+      render={i => <><div className="art"><Pic e={ANIMALS[i].emoji} /></div><div className="h">{ANIMALS[i].name}</div><div className="h snd">{ANIMALS[i].sound}!</div></>} />
   );
 }
 
-function ShapeSvg({ name, fill, size = 96 }: { name: string; fill: string; size?: number }) {
-  const s = 100;
-  const star = Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? 22 : 48, a = (Math.PI / 5) * i - Math.PI / 2; return `${50 + r * Math.cos(a)},${52 + r * Math.sin(a)}`; }).join(' ');
+const SHAPE_FILL: Record<string, string> = { Circle: '#FF5A5F', Square: '#FFE14D', Triangle: '#3DDC84', Rectangle: '#3AA0FF', Star: '#FFB020', Heart: '#FF6B8A' };
+function ShapeSvg({ name }: { name: string }) {
+  const fill = SHAPE_FILL[name];
+  const star = Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? 22 : 50, a = (Math.PI / 5) * i - Math.PI / 2; return `${60 + r * Math.cos(a)},${62 + r * Math.sin(a)}`; }).join(' ');
+  const o = { stroke: '#27415A', strokeWidth: 5, strokeLinejoin: 'round' as const, fill };
   return (
-    <svg viewBox={`0 0 ${s} ${s}`} width={size} height={size}>
-      {name === 'Circle' && <circle cx="50" cy="50" r="42" fill={fill} />}
-      {name === 'Square' && <rect x="10" y="10" width="80" height="80" rx="6" fill={fill} />}
-      {name === 'Triangle' && <polygon points="50,8 94,90 6,90" fill={fill} />}
-      {name === 'Rectangle' && <rect x="4" y="25" width="92" height="50" rx="6" fill={fill} />}
-      {name === 'Star' && <polygon points={star} fill={fill} />}
-      {name === 'Heart' && <path d="M50 88 C10 56 6 28 28 18 C40 13 48 20 50 28 C52 20 60 13 72 18 C94 28 90 56 50 88Z" fill={fill} />}
+    <svg className="pic" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+      {name === 'Circle' && <circle cx="60" cy="60" r="46" {...o} />}
+      {name === 'Square' && <rect x="16" y="16" width="88" height="88" rx="12" {...o} />}
+      {name === 'Triangle' && <path d="M60 12L108 100H12Z" {...o} />}
+      {name === 'Rectangle' && <rect x="8" y="30" width="104" height="60" rx="12" {...o} />}
+      {name === 'Star' && <polygon points={star} {...o} />}
+      {name === 'Heart' && <path d="M60 106C14 72 10 34 34 24C48 19 58 27 60 36C62 27 72 19 86 24C110 34 106 72 60 106Z" {...o} />}
+      <path d="M30 44q2-12 12-16" fill="none" stroke="#fff" strokeWidth={5} strokeLinecap="round" opacity=".85" />
     </svg>
   );
 }
 export function Shapes(p: Props) {
-  const size = Math.round(Math.min(window.innerWidth * 0.6, window.innerHeight * 0.34));
   const say = (i: number) => speak(SHAPES[i].name);
   return (
     <Reel {...p} count={SHAPES.length} onActive={say} onTap={say}
-      render={i => <><ShapeSvg name={SHAPES[i].name} fill="#fff" size={size} /><div className="h">{SHAPES[i].name}</div></>} />
+      render={i => <><div className="art"><ShapeSvg name={SHAPES[i].name} /></div><div className="h">{SHAPES[i].name}</div></>} />
   );
 }
 
@@ -150,12 +154,12 @@ export function BasicMath(p: Props) {
   };
   const [q, setQ] = useState(mk);
   const [wob, setWob] = useState(-1);
-  const dots = (n: number) => '🍎'.repeat(Math.min(n, 12));
+  const dots = (n: number) => Array.from({ length: Math.min(n, 12) }, (_, k) => <Pic key={k} e="🍎" className="xs" />);
   return (
     <Frame {...p} say={() => speak(`${q.a} ${q.op === '-' ? 'minus' : q.op === '×' ? 'times' : q.op === '÷' ? 'divided by' : 'plus'} ${q.b}`)}>
       <div className="big">
         <div className="g sum" style={{ fontSize: '4rem' }}>{q.a} {q.op} {q.b} = ?</div>
-        {(q.op === '+' || q.op === '-') && <div style={{ fontSize: '1.8rem' }}>{dots(q.a)} {q.op} {dots(q.b)}</div>}
+        {(q.op === '+' || q.op === '-') && <div className="applerow">{dots(q.a)} <b>{q.op}</b> {dots(q.b)}</div>}
       </div>
       <div className="row">
         {q.opts.map(o => (
@@ -176,7 +180,7 @@ export function FirstWords(p: Props) {
   return (
     <Reel {...p} count={words.length} resetKey={g} onActive={say} onTap={say}
       chips={groups.map(x => <button key={x} className={'pill' + (x === g ? ' on' : '')} aria-label={x} onClick={() => setG(x)}>{FIRST_WORDS[x][0].e}</button>)}
-      render={i => <><div className="em">{words[i].e}</div><div className="h" style={{ fontSize: '2.6rem' }}>{words[i].w}</div></>} />
+      render={i => <><div className="art"><Pic e={words[i].e} /></div><div className="h">{words[i].w}</div></>} />
   );
 }
 
@@ -204,8 +208,8 @@ export function BodyParts(p: Props) {
   const say = (i: number) => { const t = BODY_PARTS[i][lang]; speak(`${t.name}. ${t.fact}`, lang, 0.9); };
   return (
     <Reel {...p} count={BODY_PARTS.length} resetKey={lang} onActive={say} onTap={say}
-      chips={<><button className="pill on" aria-label="Learn">📖</button><button className="pill" aria-label="Find it" onClick={() => setMode('find')}>🎯</button><BodyBLChips lang={lang} setBL={setBL} /></>}
-      render={i => <><div className="em">{BODY_PARTS[i].emoji}</div><div className="h">{BODY_PARTS[i][lang].name}</div></>} />
+      chips={<><button className="pill on ico" aria-label="Learn"><BookIcon /></button><button className="pill ico" aria-label="Find it" onClick={() => setMode('find')}><TargetIcon /></button><BodyBLChips lang={lang} setBL={setBL} /></>}
+      render={i => <><div className="art"><Pic e={BODY_PARTS[i].emoji} /></div><div className="h">{BODY_PARTS[i][lang].name}</div></>} />
   );
 }
 
@@ -218,12 +222,12 @@ function FindBodyPart({ onMode, lang, setBL, ...p }: Props & { onMode: () => voi
   useEffect(() => { speak(bodyAsk(name, lang), lang); }, [q, lang]);
   return (
     <Frame {...p} say={() => speak(bodyAsk(name, lang), lang)}>
-      <div className="row"><button className="pill" aria-label="Learn" onClick={onMode}>📖</button><button className="pill on" aria-label="Find it">🎯</button><BodyBLChips lang={lang} setBL={setBL} /></div>
+      <div className="row"><button className="pill ico" aria-label="Learn" onClick={onMode}><BookIcon /></button><button className="pill on ico" aria-label="Find it"><TargetIcon /></button><BodyBLChips lang={lang} setBL={setBL} /></div>
       <div className="big"><div className="g" style={{ fontSize: '2.4rem' }}>{name}</div></div>
       <div className="row">
         {q.opts.map(o => (
-          <button key={o.emoji} className={'opt' + (wob === o.emoji ? ' wobble' : '')} aria-label={o[lang].name} style={{ fontSize: '3.5rem' }}
-            onClick={() => { if (isAdvancing()) return; if (o === q.t) { speak(o[lang].name, lang); cheerThen(() => setQ(mk())); } else { wobbleSound(); setWob(o.emoji); setTimeout(() => setWob(''), 650); } }}>{o.emoji}</button>
+          <button key={o.emoji} className={'opt picopt' + (wob === o.emoji ? ' wobble' : '')} aria-label={o[lang].name} 
+            onClick={() => { if (isAdvancing()) return; if (o === q.t) { speak(o[lang].name, lang); cheerThen(() => setQ(mk())); } else { wobbleSound(); setWob(o.emoji); setTimeout(() => setWob(''), 650); } }}><Pic e={o.emoji} /></button>
         ))}
       </div>
     </Frame>

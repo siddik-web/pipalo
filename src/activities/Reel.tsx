@@ -2,8 +2,7 @@ import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Props } from './Frame';
 import { GROUP_LANG } from '../data/registry';
 import { useStore } from '../store';
-
-const PALETTE = ['#FF7043', '#29B6F6', '#66BB6A', '#AB47BC', '#EC407A', '#26A69A', '#5C6BC0', '#FFA726'];
+import { BackButton, NextButton, PrevButton, SayButton } from '../ui/Controls';
 
 interface ReelProps extends Props {
   count: number;
@@ -20,8 +19,9 @@ interface ReelProps extends Props {
 }
 
 /**
- * Reels-style learning cards: one full-screen card at a time. Swipe up for the next, down for the previous, or use the arrows; tap the card to hear it.
- * Uses native scroll snapping, so wheel and keyboard work too.
+ * Flashcards: one big tactile card at a time. Swipe left for the next, right for the previous, or press the → button;
+ * tap the card (or anywhere around it) to hear it and watch it hop. Native scroll snapping, so wheel and keyboard work too.
+ * Colours come from the activity theme (--face / --lip / --bg1 / --bg2) set on `.act-root`.
  */
 export function Reel({ activity, onBack, count, render, onActive, onTap, resetKey, chips }: ReelProps) {
   const bump = useStore(s => s.bump);
@@ -36,7 +36,7 @@ export function Reel({ activity, onBack, count, render, onActive, onTap, resetKe
 
   // Jump to the first card when the set changes (and when the reel first opens), then say it.
   useEffect(() => {
-    box.current?.scrollTo({ top: 0 });
+    box.current?.scrollTo({ left: 0 });
     live.current.active = 0; live.current.settled = 0;
     setActive(0);
     live.current.onActive(0);
@@ -48,7 +48,7 @@ export function Reel({ activity, onBack, count, render, onActive, onTap, resetKe
     const onScroll = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        const i = Math.max(0, Math.min(count - 1, Math.round(el.scrollTop / el.clientHeight)));
+        const i = Math.max(0, Math.min(count - 1, Math.round(el.scrollLeft / el.clientWidth)));
         if (i !== live.current.active) { live.current.active = i; setActive(i); }
         // Speak as soon as a new card is mostly on screen (not after the scroll ends) so sound tracks fast swipes.
         // The tiny delay skips cards a fling passes over; the latest card always wins.
@@ -67,32 +67,28 @@ export function Reel({ activity, onBack, count, render, onActive, onTap, resetKe
   const go = (i: number) => {
     const el = box.current!;
     const to = ((i % count) + count) % count; // wraps around at either end
-    el.scrollTo({ top: to * el.clientHeight, behavior: 'smooth' });
+    el.scrollTo({ left: to * el.clientWidth, behavior: 'smooth' });
   };
-  const tap = (i: number) => { onTap(i); setTapped(i); setTimeout(() => setTapped(-1), 450); };
+  const tap = (i: number) => { onTap(i); setTapped(i); setTimeout(() => setTapped(-1), 600); };
 
   return (
     <div className="reelscreen">
       <div className="reeltop">
-        <button className="back" onClick={onBack} aria-label="Back">←</button>
+        <BackButton onClick={onBack} />
         <h2 className="sr-only">{(gl && activity.title[gl]) || activity.title.en}</h2>
-        <button className="say" aria-label="Listen" onClick={() => tap(active)}>🔊</button>
+        <SayButton onClick={() => tap(active)} />
       </div>
       {chips && <div className="reelchips">{chips}</div>}
-      <div className="reel" ref={box} tabIndex={0} aria-label="Swipe up or down for the next card, tap a card to hear it">
+      <div className="reel" ref={box} tabIndex={0} aria-label="Swipe left or right for the next card, tap a card to hear it">
         {Array.from({ length: count }, (_, i) => (
-          <div key={i} className="reelitem" style={{ background: PALETTE[i % PALETTE.length] }}>
-            {Math.abs(i - active) <= 2 && (
-              <button className={'reelcard' + (tapped === i ? ' wobble' : '')} onClick={() => tap(i)} aria-label="Tap to hear">
-                {render(i)}
-              </button>
-            )}
+          <div key={i} className="reelitem" role="button" aria-label="Tap to hear" onClick={() => tap(i)}>
+            {Math.abs(i - active) <= 2 && <div className={'reelcard' + (tapped === i ? ' hop' : '')}>{render(i)}</div>}
           </div>
         ))}
       </div>
       <div className="reelnav">
-        <button className="pill" aria-label="Previous card" onClick={() => go(active - 1)}>▲</button>
-        <button className="pill" aria-label="Next card" onClick={() => go(active + 1)}>▼</button>
+        <PrevButton onClick={() => go(active - 1)} label="Previous card" />
+        <NextButton onClick={() => go(active + 1)} label="Next card" />
       </div>
     </div>
   );

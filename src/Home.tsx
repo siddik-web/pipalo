@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { BackButton } from './ui/Controls';
 import { useStore } from './store';
 import { Lang } from './data/content';
 import { Activity } from './data/registry';
@@ -37,7 +38,7 @@ export function Home({ room, onRoom, onOpen, onBack, onParent }: Props) {
     const flag = flags.find(l => l === picked[room]) ?? flags[0];
     return (
       <div className="screen kid">
-        <header className="kid-top"><button className="back" onClick={onBack} aria-label="Back">←</button></header>
+        <header className="kid-top"><BackButton onClick={onBack} /></header>
         {flags.length > 1 && (
           <div className="kid-flags">
             {flags.map(l => <button key={l} className={'pill' + (l === flag ? ' on' : '')} aria-label={l} aria-pressed={l === flag} onClick={() => { picked[room] = l; redraw(n => n + 1); }}>{FLAGS[l]}</button>)}

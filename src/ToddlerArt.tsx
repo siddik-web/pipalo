@@ -4,7 +4,7 @@ import type { ReactElement } from 'react';
 const O = '#27415A'; // outline ink, matches --ink
 const S = { stroke: O, strokeWidth: 5, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
 
-const Cow = () => (
+export const Cow = () => (
   <>
     <ellipse cx="22" cy="40" rx="11" ry="7" fill="#FFF" {...S} transform="rotate(-25 22 40)" />
     <ellipse cx="98" cy="40" rx="11" ry="7" fill="#FFF" {...S} transform="rotate(25 98 40)" />

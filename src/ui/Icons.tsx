@@ -1,0 +1,52 @@
+import type { ReactNode } from 'react';
+
+/**
+ * Outlined button icons: a wide dark stroke underneath, a white stroke on top,
+ * so they read like the dark-outlined art on the home tiles.
+ */
+const INK = '#27415A';
+function Icon({ children, fill = false }: { children: ReactNode; fill?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <g stroke={INK} strokeWidth={fill ? 3.4 : 6.4} fill={fill ? INK : 'none'}>{children}</g>
+      <g stroke={fill ? 'none' : '#fff'} strokeWidth={3.2} fill={fill ? '#fff' : 'none'}>{children}</g>
+    </svg>
+  );
+}
+
+export const ArrowLeft = () => <Icon><path d="M20 12H5M11.5 5.5 5 12l6.5 6.5" /></Icon>;
+export const ArrowRight = () => <Icon><path d="M4 12h15M12.5 5.5 19 12l-6.5 6.5" /></Icon>;
+export const Speaker = () => (
+  <svg viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#fff" stroke={INK} strokeWidth={2.6} />
+    <path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.2 6.2a8.6 8.6 0 0 1 0 11.6" stroke={INK} strokeWidth={5.6} />
+    <path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.2 6.2a8.6 8.6 0 0 1 0 11.6" stroke="#fff" strokeWidth={2.4} />
+  </svg>
+);
+export const Replay = () => <Icon><path d="M5 12a7 7 0 1 0 2.2-5.1M4.5 4.5v4h4" /></Icon>;
+export const BookIcon = () => <Icon><path d="M4 6c3-1.5 6-1.5 8 .5 2-2 5-2 8-.5v12c-3-1.5-6-1.5-8 .5-2-2-5-2-8-.5z M12 6.5v12" /></Icon>;
+export const TargetIcon = () => <Icon><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" /></Icon>;
+export const Bubble = () => <Icon><circle cx="12" cy="12" r="8" /><path d="M8 11a4 4 0 0 1 3-3" /></Icon>;
+
+/** A smiling outlined star: `on` is a gold earned star, otherwise a pale empty one. */
+export function Star({ on = true, size = 56 }: { on?: boolean; size?: number }) {
+  return (
+    <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden="true" focusable="false" style={{ overflow: 'visible' }}>
+      <path d="M24 5l5.6 12.2 13.2 1.5-9.8 9 2.7 13L24 34l-11.7 6.7 2.7-13-9.8-9 13.2-1.5z" fill={on ? '#FFD93D' : '#E9F0F6'} stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
+      {on && <path d="M17 17l3-4.5" stroke="#fff" strokeWidth={3} strokeLinecap="round" />}
+    </svg>
+  );
+}
+
+/** The finish-screen hero: a big happy star with confetti, in place of the party emoji. */
+export function Cheer() {
+  return (
+    <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false" style={{ width: '100%', height: '100%', overflow: 'visible' }}>
+      <circle cx="16" cy="30" r="5" fill="#FF6B8A" /><circle cx="104" cy="26" r="5" fill="#4CC9F0" /><circle cx="100" cy="92" r="5" fill="#4ADE80" /><circle cx="18" cy="88" r="5" fill="#B77CFF" />
+      <path d="M60 10l15 31 34 4-25 23 7 34-31-17-31 17 7-34-25-23 34-4z" fill="#FFD93D" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+      <circle cx="47" cy="58" r="5.5" fill={INK} /><circle cx="73" cy="58" r="5.5" fill={INK} /><circle cx="49" cy="56" r="2" fill="#fff" /><circle cx="75" cy="56" r="2" fill="#fff" />
+      <path d="M49 72q11 11 22 0" fill="none" stroke={INK} strokeWidth={4.5} strokeLinecap="round" />
+      <circle cx="40" cy="70" r="5" fill="#FF8FA8" opacity=".7" /><circle cx="80" cy="70" r="5" fill="#FF8FA8" opacity=".7" />
+    </svg>
+  );
+}
