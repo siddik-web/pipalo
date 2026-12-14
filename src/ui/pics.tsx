@@ -505,7 +505,16 @@ export const Chick = () => <>
   <ellipse cx="60" cy="66" rx="46" ry="42" fill="#FFD93D" {...S} />{eyes(58, 20, 6)}{cheeks(74, 32)}
   <path d="M50 70h20l-10 14z" fill="#FF9A3C" {...S} strokeWidth={4} /><path d="M46 108v8M74 108v8" stroke="#FF9A3C" strokeWidth={6} strokeLinecap="round" />
 </>;
-export const TOOL_ART = { Magnifier, Pencil, Plus, Times, Headphones, Palette, PianoBig, Cards, Puzzle, AaText, SpeakerBig, Chick };
+
+const MonkeyHide = () => <>
+  <circle cx="18" cy="60" r="14" fill="#A5693F" {...S} /><circle cx="102" cy="60" r="14" fill="#A5693F" {...S} /><circle cx="18" cy="60" r="7" fill="#FFD8AE" /><circle cx="102" cy="60" r="7" fill="#FFD8AE" />
+  <circle cx="60" cy="54" r="40" fill="#A5693F" {...S} />
+  <Blob fill="#FFD8AE" items={[[46, 54, 17], [74, 54, 17], [60, 74, 24, 20]]} />
+  <circle cx="54" cy="70" r="2.5" fill={O} /><circle cx="66" cy="70" r="2.5" fill={O} /><path d="M50 84q10 8 20 0" fill="none" stroke={O} strokeWidth={4} strokeLinecap="round" />
+  <circle cx="42" cy="52" r="17" fill="#F0C896" {...S} /><circle cx="78" cy="52" r="17" fill="#F0C896" {...S} />
+  <path d="M36 40v10M43 38v12M50 40v10M70 40v10M77 38v12M84 40v10" stroke="#8A5530" strokeWidth={3.5} strokeLinecap="round" />
+</>;
+export const TOOL_ART = { MonkeyHide, Magnifier, Pencil, Plus, Times, Headphones, Palette, PianoBig, Cards, Puzzle, AaText, SpeakerBig, Chick };
 
 const REG: Record<string, () => ReactElement> = {
   '🐮': Cow, '🐶': Dog, '🐱': Cat, '🦆': Duck, '🐑': Sheep, '🦁': Lion, '🐷': Pig, '🐸': Frog, '🐴': Horse, '🐓': Rooster, '🫏': Donkey, '🦉': Owl,
