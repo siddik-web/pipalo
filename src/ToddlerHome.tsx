@@ -5,17 +5,8 @@ import { speak, preloadSpeech } from './lib/speech';
 import { ParentHold } from './ParentHold';
 import { ToddlerArt } from './ToddlerArt';
 import { tone } from './lib/speech';
-
-// Bright, cohesive tile colours (face). The CSS derives the darker bottom lip from --lip.
-const TILE: Record<string, [string, string]> = {
-  'animal-sounds': ['#FFB547', '#D98A12'],
-  'bubble-pop': ['#4CC9F0', '#1E96C4'],
-  'color-tap': ['#FF6B8A', '#D63F63'],
-  shapes: ['#B77CFF', '#8A4FD6'],
-  'body-parts': ['#FF8A5B', '#D6602F'],
-  numbers: ['#4ADE80', '#22A857'],
-  alphabet: ['#FFD93D', '#D9AB0A'],
-};
+import { TILE } from './data/theme';
+import { MascotChick } from './ui/TileArt';
 
 // Free, toddler-friendly activities only: no lock or paywall is ever shown at age 2-3.
 const IDS = ['animal-sounds', 'bubble-pop', 'color-tap', 'shapes', 'body-parts', 'numbers', 'alphabet'];
@@ -39,7 +30,7 @@ export function ToddlerHome({ onOpen, onParent }: { onOpen: (id: string) => void
 
   return (
     <div className="screen toddler">
-      <span className="mascot" aria-hidden="true">🐥</span>
+      <span className="mascot" aria-hidden="true"><MascotChick /></span>
       <div className="tgrid">
         {items.map(a => (
           <button key={a.id} className={`tile ttile${wiggle === a.id ? ' wobble' : ''}`} style={{ '--face': TILE[a.id]?.[0] ?? a.color, '--lip': TILE[a.id]?.[1] ?? '#0003' } as React.CSSProperties} aria-label={a.title.en} onClick={() => tap(a.id, a.title.en)}>

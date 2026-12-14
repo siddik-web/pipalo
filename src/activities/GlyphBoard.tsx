@@ -5,6 +5,9 @@ import { speak, wobbleSound, preloadSpeech } from '../lib/speech';
 import { cheer } from '../lib/fx';
 import { Reel } from './Reel';
 import { useStore } from '../store';
+import { Pic } from '../ui/Pic';
+import { Speaker } from '../ui/Icons';
+import { SayButton } from '../ui/Controls';
 
 const PHONICS = 'ah buh kuh duh eh fuh guh huh ih juh kuh luh muh nuh oh puh kwuh ruh sss tuh uh vuh wuh ks yuh zzz'.split(' ');
 
@@ -45,7 +48,7 @@ export function GlyphBoard(p: Props) {
       chips={sets.length > 1 ? sets.map((s, i) => <button key={s.label} className={'pill' + (i === si ? ' on' : '')} onClick={() => setSi(i)}>{s.label}</button>) : undefined}
       render={i => { const g = items[i]; return <>
         <div className="g">{g.g}</div>
-        {g.emoji && <div className="em">{g.emoji}</div>}
+        {g.emoji && <div className="art"><Pic e={g.emoji} /></div>}
         {g.hint && <div className="h">{p.activity.id === 'alphabet' ? <Phonic g={g} /> : g.hint}</div>}
       </>; }} />
   );
@@ -63,7 +66,7 @@ export function KanaSounds(p: Props) {
   const ask = () => speak(q.t.g, 'ja', 0.7);
   return (
     <Frame {...p} say={ask}>
-      <div className="big"><div className="g" aria-hidden="true">👂</div></div>
+      <div className="big"><div className="art" aria-hidden="true"><Pic e="👂" /></div></div>
       <div className="row">
         {q.opts.map(o => (
           <button key={o.g} className={'opt' + (wob === o.g ? ' wobble' : '')} onClick={() => {

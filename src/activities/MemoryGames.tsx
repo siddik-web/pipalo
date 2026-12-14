@@ -4,6 +4,8 @@ import { COLORS } from '../data/content';
 import { speak, pop, wobbleSound, tone } from '../lib/speech';
 import { cheer, cheerThen, isAdvancing } from '../lib/fx';
 import { useStore } from '../store';
+import { Pic } from '../ui/Pic';
+import { Star } from '../ui/Icons';
 
 const EMO = ['🐶', '🐱', '🐸', '🦁', '🐼', '🐵', '🐰', '🦊', '🐯', '🐷', '🐮', '🐙', '🍎', '🍌', '🚗', '⭐'];
 
@@ -105,7 +107,7 @@ export function ColorEcho(p: Props) {
   };
   return (
     <Frame {...p} say={() => speak('Watch, then tap the colors')}>
-      <div className="row"><span className="pill" aria-live="polite">{showing ? '👀' : '👆'}</span><span className="pill">⭐ {best}</span></div>
+      <div className="row"><span className="pill" aria-live="polite"><span className="ico">{showing ? <Pic e="👀" /> : <Pic e="✋" />}</span></span><span className="pill score"><Star size={26} /> {best}</span></div>
       <div className="row">
         {pads.map((c, i) => (
           <button key={c.hex} className="swatch pad" aria-label={c.name} onClick={() => tap(i)}
@@ -130,16 +132,16 @@ export function WhatsMissing(p: Props) {
   return (
     <Frame {...p} say={() => speak('What is missing?')}>
       <div className="big">
-        <div className="h">{phase === 'look' ? '👀' : '❓'}</div>
-        <div style={{ fontSize: '3rem', letterSpacing: 8, minHeight: 70 }}>
-          {q.shown.map((e, i) => <span key={i}>{phase === 'ask' && i === q.gone ? '❔' : e}</span>)}
+        <div className="h ico lookico">{phase === 'look' ? <Pic e="👀" /> : '?'}</div>
+        <div className="missrow">
+          {q.shown.map((e, i) => phase === 'ask' && i === q.gone ? <span key={i} className="gap">?</span> : <Pic key={i} e={e} />)}
         </div>
       </div>
       {phase === 'ask' && (
         <div className="row">
           {options.map(o => (
             <button key={o} className={'opt' + (wob === o ? ' wobble' : '')}
-              onClick={() => { if (isAdvancing()) return; if (o === target) { cheerThen(() => setQ(mk())); } else { wobbleSound(); setWob(o); setTimeout(() => setWob(''), 400); } }}>{o}</button>
+              onClick={() => { if (isAdvancing()) return; if (o === target) { cheerThen(() => setQ(mk())); } else { wobbleSound(); setWob(o); setTimeout(() => setWob(''), 400); } }}>{<Pic e={o} />}</button>
           ))}
         </div>
       )}

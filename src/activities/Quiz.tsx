@@ -4,6 +4,7 @@ import { FIRST_WORDS, enUpper } from '../data/content';
 import { speak, wobbleSound, preloadSpeech } from '../lib/speech';
 import { cheerThen, isAdvancing } from '../lib/fx';
 import { useStore } from '../store';
+import { Pic, PicOrText, hasPic } from '../ui/Pic';
 
 const ROUNDS = 8;
 /** Three stars for at most one slip, two for up to three, otherwise one. */
@@ -95,12 +96,12 @@ export function Quiz(p: Props) {
     <Frame {...p} say={ask}>
       <div className="lt-prog" aria-label={`Round ${i + 1} of ${ROUNDS}`}><i style={{ width: `${((i + 1) / ROUNDS) * 100}%` }} /></div>
       <div className="big">
-        {round.show && <div className="g">{round.show}</div>}
-        {!round.show && <div className="g" aria-label={round.text}>👂</div>}
+        {round.show && (hasPic(round.show) ? <div className="art"><Pic e={round.show} /></div> : <div className="g">{round.show}</div>)}
+        {!round.show && <div className="art" aria-label={round.text}><Pic e="👂" /></div>}
       </div>
       <div className="row">
         {round.opts.map(o => (
-          <button key={o.v} className={'opt lt-opt' + (wob === o.v ? ' wobble' : '')} aria-label={o.v} onClick={() => pick(o)}>{o.label}</button>
+          <button key={o.v} className={'opt lt-opt' + (wob === o.v ? ' wobble' : '')} aria-label={o.v} onClick={() => pick(o)}><PicOrText v={o.label} /></button>
         ))}
       </div>
     </Frame>

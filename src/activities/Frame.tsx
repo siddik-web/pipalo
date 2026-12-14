@@ -2,6 +2,8 @@ import { ReactNode, useEffect } from 'react';
 import { Activity, GROUP_LANG } from '../data/registry';
 import { Age, useStore } from '../store';
 import { speak } from '../lib/speech';
+import { BackButton, NextButton, SayButton } from '../ui/Controls';
+import { Replay, Star, Cheer } from '../ui/Icons';
 
 export interface Props { activity: Activity; onBack: () => void }
 
@@ -13,9 +15,9 @@ export function Frame({ activity, onBack, children, bump = true, say }: Props & 
   return (
     <div className="screen activity-screen">
       <header className="activity-top">
-        <button className="back" onClick={onBack} aria-label="Back">←</button>
+        <BackButton onClick={onBack} />
         <h2 className="sr-only">{title}</h2>
-        <button className="say" aria-label="Listen" onClick={say ?? (() => speak(title, gl ?? 'en'))}>🔊</button>
+        <SayButton onClick={say ?? (() => speak(title, gl ?? 'en'))} />
       </header>
       <main className="activity-content">{children}</main>
     </div>
@@ -29,11 +31,11 @@ export const nChoices = (age: Age) => (age === '6-8' ? 4 : 3);
 export function Done({ stars = 3, onAgain, onNext }: { stars?: number; onAgain: () => void; onNext: () => void }) {
   return (
     <section className="done" aria-live="polite">
-      <div className="done-face" aria-hidden="true">🎉</div>
-      <div className="done-stars" role="img" aria-label={`${stars} of 3 stars`}>{'⭐'.repeat(stars)}{'☆'.repeat(3 - stars)}</div>
+      <div className="done-face" aria-hidden="true"><Cheer /></div>
+      <div className="done-stars" role="img" aria-label={`${stars} of 3 stars`}>{[0, 1, 2].map(i => <Star key={i} on={i < stars} size={64} />)}</div>
       <div className="row">
-        <button className="pill" aria-label="Play again" onClick={onAgain}>🔁</button>
-        <button className="pill on" aria-label="Next" onClick={onNext}>▶️</button>
+        <button className="kbtn big-btn alt" aria-label="Play again" onClick={onAgain}><Replay /></button>
+        <NextButton onClick={onNext} />
       </div>
     </section>
   );

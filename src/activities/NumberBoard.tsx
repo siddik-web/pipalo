@@ -4,6 +4,7 @@ import { Lang, numberText } from '../data/content';
 import { speak, preloadSpeech } from '../lib/speech';
 import { Reel } from './Reel';
 import { useStore } from '../store';
+import { Pic } from '../ui/Pic';
 
 const RANGE = 100; // numbers per reel; use the pills to move between 1-100, 101-200 ... 901-1000
 export function NumberBoard(p: Props) {
@@ -25,6 +26,7 @@ export function NumberBoard(p: Props) {
       </>}
       render={i => <>
         <div className="g">{numberText(n(i), lang)}</div>
+        {toddler && n(i) <= 10 && <div className="count" aria-hidden="true" style={{ '--s': n(i) <= 2 ? 'min(38vw,20dvh)' : n(i) <= 4 ? 'min(27vw,15dvh)' : n(i) <= 6 ? 'min(21vw,12dvh)' : 'min(17vw,10dvh)' } as React.CSSProperties}>{Array.from({ length: n(i) }, (_, k) => <Pic key={k} e="🍎" />)}</div>}
         {lang !== 'en' && <div className="h">{n(i)}</div>}
       </>} />
   );
