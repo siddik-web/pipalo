@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Scene, SceneName } from './Scene';
 import { Pic } from '../ui/Pic';
-import { ArrowLeft, ArrowRight, Speaker } from '../ui/Icons';
+import { ArrowLeft, ArrowRight, BookIcon, Speaker } from '../ui/Icons';
 import { Frame, Props } from './Frame';
 import { COLORS } from '../data/content';
 import { speak, pianoNote, preloadPiano, yay } from '../lib/speech';
@@ -92,7 +92,7 @@ export function Storybooks(p: Props) {
   const [b, setB] = useState<number | null>(null);
   const [pg, setPg] = useState(0);
   if (b === null) return (
-    <Frame {...p}><Scene theme="candy" /><div className="grid">{STORIES.map((s, i) => <button key={s.title} aria-label={s.title} className="tile" style={{ background: STORY_COLORS[i] }} onClick={() => { setB(i); setPg(0); speak(STORIES[i].pages[0].t); }}><span className="em">{s.pages[0].e}</span></button>)}</div></Frame>
+    <Frame {...p}><Scene theme="candy" /><div className="grid">{STORIES.map((s, i) => <button key={s.title} aria-label={s.title} className="tile" style={{ background: STORY_COLORS[i] }} onClick={() => { setB(i); setPg(0); speak(STORIES[i].pages[0].t); }}><span className="art tileart"><Pic e={s.pages[0].e} /></span></button>)}</div></Frame>
   );
   const s = STORIES[b], page = s.pages[pg];
   return (
@@ -100,7 +100,7 @@ export function Storybooks(p: Props) {
       <Scene theme={STORY_SCENES[b]} />
       <div className="big pop" key={pg}><div className="art storyart"><Pic e={page.e} /></div><div className="story">{page.t}</div></div>
       <div className="row">
-        <button className="pill" aria-label="Back to books" onClick={() => setB(null)}>📚</button>
+        <button className="pill" aria-label="Back to books" onClick={() => setB(null)}><BookIcon /></button>
         <button className="pill" aria-label="Previous" disabled={pg === 0} onClick={() => { setPg(pg - 1); speak(s.pages[pg - 1].t); }}><ArrowLeft /></button>
         <button className="pill" aria-label="Listen" onClick={() => speak(page.t)}><Speaker /></button>
         <button className="pill on" aria-label="Next" disabled={pg === s.pages.length - 1} onClick={() => { setPg(pg + 1); speak(s.pages[pg + 1].t); if (pg + 1 === s.pages.length - 1) yay(); }}><ArrowRight /></button>
@@ -117,13 +117,13 @@ const RHYMES = [
 ];
 export function Rhymes(p: Props) {
   const [r, setR] = useState<number | null>(null);
-  if (r === null) return <Frame {...p}><Scene theme="candy" /><div className="grid">{RHYMES.map((x, i) => <button key={x.title} aria-label={x.title} className="tile" style={{ background: RHYME_COLORS[i] }} onClick={() => { setR(i); speak(x.lines.join(' '), 'en', 0.8, yay); }}><span className="em">{x.e}</span></button>)}</div></Frame>;
+  if (r === null) return <Frame {...p}><Scene theme="candy" /><div className="grid">{RHYMES.map((x, i) => <button key={x.title} aria-label={x.title} className="tile" style={{ background: RHYME_COLORS[i] }} onClick={() => { setR(i); speak(x.lines.join(' '), 'en', 0.8, yay); }}><span className="art tileart"><Pic e={x.e} /></span></button>)}</div></Frame>;
   const x = RHYMES[r];
   return (
     <Frame {...p}>
       <Scene theme={RHYME_SCENES[r]} />
       <div className="big">{x.lines.map(l => <div key={l} className="story">{l}</div>)}</div>
-      <div className="row"><button className="pill" aria-label="Back to songs" onClick={() => setR(null)}>🎵</button><button className="pill on" aria-label="Listen" onClick={() => speak(x.lines.join(' '), 'en', 0.8, yay)}>🔊</button></div>
+      <div className="row"><button className="pill" aria-label="Back to songs" onClick={() => setR(null)}><Pic e="🎵" /></button><button className="pill on" aria-label="Listen" onClick={() => speak(x.lines.join(' '), 'en', 0.8, yay)}><Speaker /></button></div>
     </Frame>
   );
 }

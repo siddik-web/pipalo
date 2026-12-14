@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Pic } from '../ui/Pic';
 
 export type SceneName = 'sky' | 'meadow' | 'night' | 'sea' | 'sunny' | 'candy';
 
@@ -25,7 +26,7 @@ export function Scene({ theme }: { theme: SceneName }) {
     <div className="scene" style={{ background: s.bg }} aria-hidden="true">
       {s.deco.map((e, i) => (
         <span key={i} className="scene-bit"
-          style={{ left: `${(i * 37 + 8) % 88}%`, top: `${16 + ((i * 53) % 70)}%`, fontSize: `${1.7 + (i % 3) * 0.8}rem`, animationDelay: `${(i % 4) * -1.6}s`, animationDuration: `${6 + (i % 3) * 2}s` }}>{e}</span>
+          style={{ left: `${(i * 37 + 8) % 88}%`, top: `${16 + ((i * 53) % 70)}%`, width: `${2.4 + (i % 3) * 1.1}rem`, height: `${2.4 + (i % 3) * 1.1}rem`, animationDelay: `${(i % 4) * -1.6}s`, animationDuration: `${6 + (i % 3) * 2}s` }}><Pic e={e} /></span>
       ))}
     </div>
   );

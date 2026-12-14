@@ -540,3 +540,6 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
 }
 @media (prefers-reduced-motion:reduce) { .kbtn, .act-root .pill, .act-root .opt { transition:none; } .kbtn.next { animation:none; } .reelcard.hop { animation:none; transform:scale(1.03); } }
 .act-root .bubble { color:var(--ink); text-shadow:0 2px 0 rgba(255,255,255,.7); }
+.scene-bit .pic { width:100%; height:100%; display:block; }
+.tile .tileart { width:min(26vw,96px); height:min(26vw,96px); display:block; }
+.tile .tileart .pic { width:100%; height:100%; }

@@ -409,6 +409,64 @@ const Balloon = () => <>
   <path d="M60 94Q52 104 62 112Q72 120 60 124" fill="none" stroke={O} strokeWidth={4} strokeLinecap="round" /><path d="M60 8C84 8 98 26 98 46C98 70 76 90 60 94C44 90 22 70 22 46C22 26 36 8 60 8Z" fill="#FF6B8A" {...S} /><path d="M54 94L60 100L66 94Z" fill="#D63F63" {...S} strokeWidth={4} />{shine('M36 44q2-16 16-24')}
 </>;
 
+/* ---------- stories, rhymes and floating scene bits ---------- */
+const CloudShape = ({ f = '#fff' }: { f?: string }) => <Blob fill={f} items={[[38, 66, 22], [64, 50, 28], [88, 68, 20], [60, 76, 40, 16]]} />;
+const Cloud = () => <><CloudShape />{shine('M30 64q2-8 8-12')}</>;
+const SunCloud = () => <><g transform="translate(-12 -14) scale(.7) translate(40 30)"><Sun /></g><g transform="translate(14 22) scale(.8)"><CloudShape /></g></>;
+const Rain = () => <><g transform="translate(0 -14)"><CloudShape f="#C9D6E6" /></g>{[[36, 84], [60, 92], [84, 84]].map(([x, y]) => <path key={x} d={`M${x} ${y}q-6 10 0 16q6-6 0-16z`} fill="#4CC9F0" {...S} strokeWidth={3.5} />)}</>;
+const Seedling = () => <>
+  <path d="M60 104V56" stroke={O} strokeWidth={13} strokeLinecap="round" /><path d="M60 104V56" stroke="#5ED07A" strokeWidth={5} strokeLinecap="round" />
+  <path d="M60 62Q30 66 22 34Q52 28 60 62Z" fill="#5ED07A" {...S} /><path d="M60 52Q90 54 100 22Q68 18 60 52Z" fill="#3DDC84" {...S} /><path d="M26 108Q60 92 94 108Z" fill="#9A6A45" {...S} />
+</>;
+const Sunflower = () => <>
+  <path d="M60 70V112" stroke="#3DA45E" strokeWidth={8} strokeLinecap="round" /><path d="M60 100Q40 96 34 84Q54 84 60 100Z" fill="#5ED07A" {...S} strokeWidth={4} />
+  {Array.from({ length: 10 }, (_, i) => <ellipse key={i} cx="60" cy="22" rx="9" ry="16" fill="#FFD93D" {...S} strokeWidth={4} transform={`rotate(${i * 36} 60 46)`} />)}
+  <circle cx="60" cy="46" r="19" fill="#9A6A45" {...S} />{eyes(44, 7, 3.2)}{smile(54, 5)}
+</>;
+const Handshake = () => <>
+  <path d="M10 46L36 40L58 52L50 76L30 80L10 66Z" fill="#FFD0A6" {...S} /><path d="M110 46L84 40L62 52L70 76L90 80L110 66Z" fill="#E8B98A" {...S} />
+  <path d="M40 56L62 48L82 62L60 86Q52 90 46 82L38 70Z" fill="#FFD0A6" {...S} /><path d="M52 74l6 6M60 68l6 6" stroke={O} strokeWidth={4} strokeLinecap="round" />
+</>;
+const Sleepy = () => <>
+  <circle cx="52" cy="68" r="40" fill="#FFD93D" {...S} /><path d="M32 62q8 6 16 0M58 62q8 6 16 0" fill="none" stroke={O} strokeWidth={4.5} strokeLinecap="round" /><path d="M42 84q10 8 20 0" fill="none" stroke={O} strokeWidth={4.5} strokeLinecap="round" />
+  <path d="M84 20h16l-16 16h16M96 4h12l-12 12h12" fill="none" stroke={O} strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" />
+</>;
+const Sparkle = () => <path d="M60 8Q66 54 112 60Q66 66 60 112Q54 66 8 60Q54 54 60 8Z" fill="#FFE14D" {...S} />;
+const Butterfly = () => <>
+  <path d="M58 60Q20 10 14 46Q12 70 58 66Z" fill="#B77CFF" {...S} /><path d="M62 60Q100 10 106 46Q108 70 62 66Z" fill="#B77CFF" {...S} /><path d="M58 68Q24 76 36 100Q50 104 58 70Z" fill="#FF8FA8" {...S} /><path d="M62 68Q96 76 84 100Q70 104 62 70Z" fill="#FF8FA8" {...S} />
+  <rect x="55" y="36" width="10" height="64" rx="5" fill={O} /><path d="M58 38Q50 20 42 18M62 38q8-18 16-20" fill="none" stroke={O} strokeWidth={4} strokeLinecap="round" />
+</>;
+const Daisy = () => <>
+  <path d="M60 66V112" stroke="#3DA45E" strokeWidth={7} strokeLinecap="round" />{Array.from({ length: 8 }, (_, i) => <ellipse key={i} cx="60" cy="24" rx="11" ry="20" fill="#fff" {...S} strokeWidth={4} transform={`rotate(${i * 45} 60 46)`} />)}<circle cx="60" cy="46" r="14" fill="#FFD93D" {...S} />
+</>;
+const Tulip = () => <>
+  <path d="M60 64V112" stroke="#3DA45E" strokeWidth={7} strokeLinecap="round" /><path d="M60 100Q36 96 32 76Q54 80 60 100Z" fill="#5ED07A" {...S} strokeWidth={4} />
+  <path d="M28 26Q28 70 60 70Q92 70 92 26L76 40L60 18L44 40Z" fill="#FF6B8A" {...S} />
+</>;
+const Ladybug = () => <>
+  <path d="M46 24Q40 12 30 12M74 24q6-12 16-12" fill="none" stroke={O} strokeWidth={4} strokeLinecap="round" /><circle cx="60" cy="38" r="18" fill="#3A3A4A" {...S} />
+  <ellipse cx="60" cy="72" rx="40" ry="38" fill="#FF5A5F" {...S} /><path d="M60 36V110" stroke={O} strokeWidth={4.5} />{[[40, 66], [80, 66], [46, 92], [74, 92]].map(([x, y]) => <circle key={x + y} cx={x} cy={y} r="7" fill={O} />)}
+</>;
+const BubbleArt = () => <><circle cx="60" cy="60" r="44" fill="#CDEFFF" fillOpacity=".7" {...S} />{shine('M34 56q2-14 14-22')}</>;
+const Shell = () => <>
+  <path d="M60 14Q14 24 14 70Q14 104 60 108Q106 104 106 70Q106 24 60 14Z" fill="#FFB3C1" {...S} /><path d="M60 16V106M60 106L30 30M60 106L90 30M60 106L18 62M60 106L102 62" fill="none" stroke={O} strokeWidth={4} strokeLinecap="round" />
+</>;
+const Rainbow = () => <>
+  {['#FF5A5F', '#FFB020', '#FFE14D', '#3DDC84', '#3AA0FF'].map((c, i) => <path key={c} d={`M${10 + i * 9} 96A${50 - i * 9} ${50 - i * 9} 0 0 1 ${110 - i * 9} 96`} fill="none" stroke={c} strokeWidth={10} />)}
+  <Blob fill="#fff" items={[[16, 96, 12], [30, 100, 11], [104, 96, 12], [90, 100, 11]]} />
+</>;
+const Notes = () => <>
+  <path d="M42 84V28L96 16V72" fill="none" stroke={O} strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" /><path d="M42 84V28L96 16V72" fill="none" stroke="#FFD93D" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
+  <ellipse cx="30" cy="86" rx="16" ry="12" fill="#B77CFF" {...S} /><ellipse cx="84" cy="74" rx="16" ry="12" fill="#B77CFF" {...S} />
+</>;
+const Unicorn = () => <>
+  <Horse /><path d="M60 -2L69 22H51Z" fill="#FFD93D" {...S} strokeWidth={4} />
+  <path d="M42 8Q22 30 30 70M78 8q20 22 12 62" fill="none" stroke="#FF8FD0" strokeWidth={9} strokeLinecap="round" />
+</>;
+const Lolly = () => <>
+  <path d="M60 70V112" stroke={O} strokeWidth={9} strokeLinecap="round" /><circle cx="60" cy="42" r="34" fill="#FF6B8A" {...S} /><circle cx="60" cy="42" r="21" fill="none" stroke="#fff" strokeWidth={6} /><circle cx="60" cy="42" r="8" fill="#fff" />
+</>;
+
 const REG: Record<string, () => ReactElement> = {
   '🐮': Cow, '🐶': Dog, '🐱': Cat, '🦆': Duck, '🐑': Sheep, '🦁': Lion, '🐷': Pig, '🐸': Frog, '🐴': Horse, '🐓': Rooster, '🫏': Donkey, '🦉': Owl,
   '🐍': Snake, '🐝': Bee, '🐭': Mouse, '🐘': Elephant, '🐵': Monkey, '🐺': Wolf, '🦃': Turkey, '🐦': Bird, '🐼': Panda, '🐯': Tiger, '🐙': Octopus,
@@ -418,7 +476,9 @@ const REG: Record<string, () => ReactElement> = {
   '👀': Eyes, '👁': Eyes, '👂': Ear, '👃': Nose, '👄': Mouth, '👅': Tongue, '🦷': Tooth, '✋': Hand, '💪': Arm, '🦵': Leg, '🦶': Foot, '🧠': Brain, '🫀': Heart, '🫁': Lungs, '🦴': Bone,
   '🔴': dot('#FF5A5F'), '🔵': dot('#3AA0FF'), '🟢': dot('#3DDC84'), '🟡': dot('#FFE14D'), '🟣': dot('#B77CFF'),
   '⭐': Star, '🚗': Car, '🚌': Bus, '⛵': Boat, '🚣': Boat, '✈': Plane, '🚆': Train, '📖': Book, '🎒': Bag, '☕': Cup, '👕': Shirt, '👟': Shoe, '🧦': Sock, '🕒': Clock,
-  '💡': Lamp, '🛏': Bed, '🚪': Door, '🥁': Drum, '🧱': Block, '🥛': Milk, '🍞': Bread, '🍚': Rice, '🐻': Bear, '🎈': Balloon
+  '💡': Lamp, '🛏': Bed, '🚪': Door, '🥁': Drum, '🧱': Block, '🥛': Milk, '🍞': Bread, '🍚': Rice, '🐻': Bear, '🎈': Balloon,
+  '☁': Cloud, '🌤': SunCloud, '🌧': Rain, '🌱': Seedling, '🌻': Sunflower, '🤝': Handshake, '😴': Sleepy, '✨': Sparkle, '🌟': Star, '🦋': Butterfly, '🌼': Daisy, '🌷': Tulip,
+  '🐞': Ladybug, '🫧': BubbleArt, '🐚': Shell, '🌈': Rainbow, '🎵': Notes, '🎶': Notes, '🦄': Unicorn, '🍭': Lolly, '🕊': Bird
 };
 /** Emoji with the variation selector removed, so '☀️' and '☀' find the same picture. */
 export const picKey = (e: string) => e.replace(/️/g, '');
