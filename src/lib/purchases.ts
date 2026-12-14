@@ -17,9 +17,10 @@ const grant = () => useStore.getState().set({ plus: true });
 
 function setup(): Promise<void> {
   if (ready) return ready;
+  const C = cdv();
+  // Not loaded yet: don't remember this attempt, so the next call tries again.
+  if (!C) return Promise.resolve();
   ready = new Promise<void>(resolve => {
-    const C = cdv();
-    if (!C) { resolve(); return; }
     const { store, ProductType, Platform } = C;
     const platform = Capacitor.getPlatform() === 'ios' ? Platform.APPLE_APPSTORE : Platform.GOOGLE_PLAY;
     store.register([{ id: PLUS_PRODUCT_ID, type: ProductType.NON_CONSUMABLE, platform }]);
