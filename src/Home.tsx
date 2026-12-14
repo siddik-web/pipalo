@@ -3,7 +3,7 @@ import { useStore } from './store';
 import { Lang } from './data/content';
 import { Activity } from './data/registry';
 import { ROOMS, RoomId, FLAGS, roomItems, activityLang } from './data/rooms';
-import { speak } from './lib/speech';
+import { speak, preloadSpeech } from './lib/speech';
 import { ToddlerHome } from './ToddlerHome';
 import { ParentHold } from './ParentHold';
 
@@ -17,6 +17,11 @@ export function Home({ room, onRoom, onOpen, onBack, onParent }: Props) {
   const [, redraw] = useState(0);
   const timer = useRef<number>();
   useEffect(() => () => clearTimeout(timer.current), [room]);
+  useEffect(() => { // warm the names on this list so the first taps are voiced instantly
+    const v = { age, langs, disabled, plus };
+    const names = room ? roomItems(ROOMS.find(r => r.id === room)!.ids, v).map(a => a.title[activityLang(a)] ?? a.title.en) : ROOMS.map(r => r.name);
+    preloadSpeech(names);
+  }, [room, age, langs, disabled, plus]);
 
   if (age === '2-3') return <ToddlerHome onOpen={onOpen} onParent={onParent} />;
 

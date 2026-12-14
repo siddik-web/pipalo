@@ -10,13 +10,12 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   speechSynthesis.onvoiceschanged = load;
 }
 
-function nativeSpeak(text: string, lang: Lang, rate: number, onEnd?: () => void) {
-  token++; // cancel any clip still loading
+function nativeSpeak(text: string, lang: Lang, rate: number, my: number, onEnd?: () => void) {
+  if (my !== token) return; // a newer tap took over while we waited
   if (source) { try { source.stop(); } catch { /* already stopped */ } source = null; }
-  const my = token;
   const finished = () => { if (my === token) onEnd?.(); }; // skipped if a newer tap took over
   if (Capacitor.isNativePlatform()) {
-    TextToSpeech.stop().catch(() => {}).then(() => TextToSpeech.speak({ text, lang: LANG_TTS[lang], rate, pitch: 1.1, volume: 1, category: 'ambient' })).then(finished).catch(() => {});
+    TextToSpeech.stop().catch(() => {}).then(() => (my === token ? TextToSpeech.speak({ text, lang: LANG_TTS[lang], rate, pitch: 1.1, volume: 1, category: 'ambient' }) : undefined)).then(finished).catch(() => {});
     return;
   }
   if (!('speechSynthesis' in window)) return;
@@ -79,16 +78,16 @@ function loadClip(url: string): Promise<AudioBuffer | null> {
 let source: AudioBufferSourceNode | null = null;
 let token = 0; // latest tap wins: a slow clip never plays after a newer tap
 
-function stopAll() {
-  token++;
+/** Silence whatever is playing right now, without claiming a new turn. */
+function halt() {
   if (source) { try { source.stop(); } catch { /* already stopped */ } source = null; }
   if (Capacitor.isNativePlatform()) TextToSpeech.stop().catch(() => {});
   else if ('speechSynthesis' in window) speechSynthesis.cancel();
 }
+/** Start a new turn: silence the old sound at once and return the ticket every later async step must still hold. */
+function begin(): number { token++; halt(); return token; }
 
-function playUrl(url: string, onFail?: () => void, onEnd?: () => void) {
-  stopAll();
-  const my = token;
+function playUrl(url: string, my: number, onFail?: () => void, onEnd?: () => void) {
   const start = (buf: AudioBuffer | null) => {
     if (my !== token) return; // a newer tap/swipe took over
     const c = audioCtx();
@@ -104,21 +103,23 @@ function playUrl(url: string, onFail?: () => void, onEnd?: () => void) {
   if (have) start(have); // already decoded: start synchronously, no async hop
   else loadClip(url).then(start);
 }
-const playClip = (slug: string, onFail?: () => void, onEnd?: () => void) => playUrl(`${audioBase}${useStore.getState().voice}/${slug}.mp3`, onFail, onEnd);
+const playClip = (slug: string, my: number, onFail?: () => void, onEnd?: () => void) => playUrl(`${audioBase}${useStore.getState().voice}/${slug}.mp3`, my, onFail, onEnd);
 
 /** Play any bundled sound file (e.g. animal calls) through the same low-latency path; cancels whatever is playing. */
-export function playSound(url: string, onFail?: () => void) { audioCtx(); playUrl(url, onFail); }
+export function playSound(url: string, onFail?: () => void) { audioCtx(); playUrl(url, begin(), onFail); }
 export function preloadSounds(urls: string[]) { urls.forEach(u => { if (!buffers.has(u)) loadClip(u); }); }
 /** Silence everything now (use when leaving a card or screen). */
-export function stopSpeech() { stopAll(); }
+export function stopSpeech() { begin(); }
 
 /** Say `text`; `onEnd` runs only if it plays to the end (not when interrupted by another sound). */
 export function speak(text: string, lang: Lang = 'en', rate = 0.85, onEnd?: () => void) {
   audioCtx(); // resume inside the tap so iOS allows sound
+  const my = begin(); // claim the turn now (not once the manifest is in), so older sounds stop and stale calls are dropped
   whenReady(() => {
+    if (my !== token) return;
     const slug = manifest[useStore.getState().voice]?.[text];
-    if (slug) playClip(slug, () => nativeSpeak(text, lang, rate, onEnd), onEnd);
-    else nativeSpeak(text, lang, rate, onEnd);
+    if (slug) playClip(slug, my, () => nativeSpeak(text, lang, rate, my, onEnd), onEnd);
+    else nativeSpeak(text, lang, rate, my, onEnd);
   });
 }
 
@@ -135,11 +136,13 @@ export function preloadSpeech(texts: string[]) {
 
 /** Short spoken praise after the cheer jingle; skipped if something is already being said. */
 export function sayCheer(delay = 560) {
+  const t0 = token;
   setTimeout(() => {
-    if (source) return;
+    if (source || token !== t0) return; // already talking, or a newer prompt/tap took over: praise never cuts it off
     manifestReady.then(() => {
+      if (source || token !== t0) return;
       const n = 1 + Math.floor(Math.random() * 3);
-      if (manifest[useStore.getState().voice]?.[`cheer-${n}`]) playClip(`cheer-${n}`);
+      if (manifest[useStore.getState().voice]?.[`cheer-${n}`]) playClip(`cheer-${n}`, begin());
     });
   }, delay);
 }

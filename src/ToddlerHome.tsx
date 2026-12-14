@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from './store';
 import { ACTIVITIES } from './data/registry';
-import { speak } from './lib/speech';
+import { speak, preloadSpeech } from './lib/speech';
 import { ParentHold } from './ParentHold';
 
 // Free, toddler-friendly activities only: no lock or paywall is ever shown at age 2-3.
@@ -12,10 +12,14 @@ export function ToddlerHome({ onOpen, onParent }: { onOpen: (id: string) => void
   const [wiggle, setWiggle] = useState('');
   const items = IDS.map(id => ACTIVITIES.find(a => a.id === id)!).filter(a => !disabled.includes(a.id));
 
+  const timer = useRef<number>();
+  useEffect(() => { preloadSpeech(items.map(a => a.title.en)); return () => clearTimeout(timer.current); }, []); // first taps play instantly
+
   const tap = (id: string, name: string) => {
     speak(name);
     setWiggle(id);
-    setTimeout(() => onOpen(id), 400); // let the child hear the name first
+    clearTimeout(timer.current); // fast taps: only the last tile opens, matching the last voice heard
+    timer.current = window.setTimeout(() => onOpen(id), 400); // let the child hear the name first
   };
 
   return (
