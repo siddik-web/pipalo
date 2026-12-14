@@ -50,7 +50,7 @@ export function Coloring(p: Props) {
   const save = async () => { try { await saveFile('my-art.png', await canvasBlob(cv.current!)); yay(); } catch { /* cancelled */ } };
 
   return (
-    <Frame {...p}>
+    <Frame {...p} say={() => speak('Color the picture')}>
       <canvas ref={cv} className="board"
         onPointerDown={e => { down.current = true; cv.current!.setPointerCapture(e.pointerId); last.current = pt(e); stroke(last.current.x, last.current.y, last.current.x + .1, last.current.y); }}
         onPointerMove={e => { if (!down.current) return; const n = pt(e); stroke(last.current.x, last.current.y, n.x, n.y); last.current = n; }}
@@ -90,7 +90,7 @@ export function Storybooks(p: Props) {
   const [b, setB] = useState<number | null>(null);
   const [pg, setPg] = useState(0);
   if (b === null) return (
-    <Frame {...p}><Scene theme="candy" /><div className="grid">{STORIES.map((s, i) => <button key={s.title} className="tile" style={{ background: STORY_COLORS[i] }} onClick={() => { setB(i); setPg(0); speak(STORIES[i].pages[0].t); }}><span className="em">{s.pages[0].e}</span><span className="nm">{s.title}</span></button>)}</div></Frame>
+    <Frame {...p}><Scene theme="candy" /><div className="grid">{STORIES.map((s, i) => <button key={s.title} aria-label={s.title} className="tile" style={{ background: STORY_COLORS[i] }} onClick={() => { setB(i); setPg(0); speak(STORIES[i].pages[0].t); }}><span className="em">{s.pages[0].e}</span></button>)}</div></Frame>
   );
   const s = STORIES[b], page = s.pages[pg];
   return (
@@ -108,14 +108,14 @@ export function Storybooks(p: Props) {
 }
 
 const RHYMES = [
-  { title: 'Twinkle, Twinkle, Little Star', lines: ['Twinkle, twinkle, little star,', 'How I wonder what you are!', 'Up above the world so high,', 'Like a diamond in the sky.'] },
-  { title: 'Baa, Baa, Black Sheep', lines: ['Baa, baa, black sheep, have you any wool?', 'Yes sir, yes sir, three bags full.', 'One for the master, and one for the dame,', 'And one for the little boy who lives down the lane.'] },
-  { title: 'Humpty Dumpty', lines: ['Humpty Dumpty sat on a wall,', 'Humpty Dumpty had a great fall.', 'All the king\'s horses and all the king\'s men', 'Couldn\'t put Humpty together again.'] },
-  { title: 'Row, Row, Row Your Boat', lines: ['Row, row, row your boat,', 'Gently down the stream.', 'Merrily, merrily, merrily, merrily,', 'Life is but a dream.'] }
+  { title: 'Twinkle, Twinkle, Little Star', e: '⭐', lines: ['Twinkle, twinkle, little star,', 'How I wonder what you are!', 'Up above the world so high,', 'Like a diamond in the sky.'] },
+  { title: 'Baa, Baa, Black Sheep', e: '🐑', lines: ['Baa, baa, black sheep, have you any wool?', 'Yes sir, yes sir, three bags full.', 'One for the master, and one for the dame,', 'And one for the little boy who lives down the lane.'] },
+  { title: 'Humpty Dumpty', e: '🥚', lines: ['Humpty Dumpty sat on a wall,', 'Humpty Dumpty had a great fall.', 'All the king\'s horses and all the king\'s men', 'Couldn\'t put Humpty together again.'] },
+  { title: 'Row, Row, Row Your Boat', e: '🚣', lines: ['Row, row, row your boat,', 'Gently down the stream.', 'Merrily, merrily, merrily, merrily,', 'Life is but a dream.'] }
 ];
 export function Rhymes(p: Props) {
   const [r, setR] = useState<number | null>(null);
-  if (r === null) return <Frame {...p}><Scene theme="candy" /><div className="grid">{RHYMES.map((x, i) => <button key={x.title} className="tile" style={{ background: RHYME_COLORS[i] }} onClick={() => { setR(i); speak(x.lines.join(' '), 'en', 0.8, yay); }}><span className="em">🎵</span><span className="nm">{x.title}</span></button>)}</div></Frame>;
+  if (r === null) return <Frame {...p}><Scene theme="candy" /><div className="grid">{RHYMES.map((x, i) => <button key={x.title} aria-label={x.title} className="tile" style={{ background: RHYME_COLORS[i] }} onClick={() => { setR(i); speak(x.lines.join(' '), 'en', 0.8, yay); }}><span className="em">{x.e}</span></button>)}</div></Frame>;
   const x = RHYMES[r];
   return (
     <Frame {...p}>
@@ -198,8 +198,8 @@ export function Piano(p: Props) {
   return (
     <Frame {...p}>
       <div className="row">
-        <button className={'pill' + (song === null && !menu ? ' on' : '')} onClick={() => { pick(null); setMenu(false); }}>Free play</button>
-        <button className={'pill' + (menu ? ' on' : '')} onClick={() => setMenu(!menu)}>🎵 Levels{song !== null ? ` · ${song + 1}` : ''}</button>
+        <button className={'pill' + (song === null && !menu ? ' on' : '')} aria-label="Free play" onClick={() => { pick(null); setMenu(false); }}>🎹</button>
+        <button className={'pill' + (menu ? ' on' : '')} aria-label="Levels" onClick={() => setMenu(!menu)}>🎵{song !== null ? ` ${song + 1}` : ''}</button>
       </div>
       {menu && <div className="row" style={{ maxWidth: 480, margin: '0 auto' }}>
         {PIANO_LEVELS.map((l, i) => (
@@ -207,9 +207,8 @@ export function Piano(p: Props) {
             style={{ minWidth: 56, opacity: i + 1 > unlocked ? 0.45 : 1 }} onClick={() => { pick(i); setMenu(false); }}>{i + 1 > unlocked ? '🔒' : i + 1}</button>
         ))}
       </div>}
-      {song !== null && <div className="row"><span className="sub">{PIANO_LEVELS[song].title} {song + 1}/{PIANO_LEVELS.length}</span></div>}
-      {song !== null && step === 0 && song + 1 < unlocked && song + 1 < PIANO_LEVELS.length && <div className="row"><button className="pill" onClick={() => pick(song + 1)}>Next ➜</button></div>}
-      {song !== null && <div className="row"><button className="pill" aria-label="Listen to the song" onClick={listen}>🔊 Listen</button><span className="sub">{step} / {PIANO_LEVELS[song].seq.length}</span></div>}
+      {song !== null && step === 0 && song + 1 < unlocked && song + 1 < PIANO_LEVELS.length && <div className="row"><button className="pill" aria-label="Next level" onClick={() => pick(song + 1)}>➜</button></div>}
+      {song !== null && <div className="row"><button className="pill" aria-label="Listen to the song" onClick={listen}>🎼</button></div>}
       <div className="piano">
         <div className="felt" />
         <div className="keys">

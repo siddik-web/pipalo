@@ -1,0 +1,48 @@
+<h2>Which home screen should a non-reader get?</h2>
+<p class="subtitle">Rough layouts. Every picture speaks its name when tapped. 🔒 = parents, press and hold. Click one to choose.</p>
+<style>
+  .ph{width:220px;height:440px;margin:12px auto;border-radius:28px;border:6px solid #333;background:#f6fafd;position:relative;overflow:hidden;font-size:40px;color:#222}
+  .top{display:flex;justify-content:space-between;padding:10px 12px;font-size:26px}
+  .lk{font-size:16px;opacity:.45}
+  .g{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 12px}
+  .t{height:110px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:52px}
+  .spot{position:absolute;width:78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+</style>
+<div class="cards">
+  <div class="card" data-choice="shelf" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="ph">
+        <div class="top"><span>🐥</span><span class="lk">🔒</span></div>
+        <div class="g">
+          <div class="t" style="background:#FFCCBC">🔤</div><div class="t" style="background:#B3E5FC">🔢</div>
+          <div class="t" style="background:#F8BBD0">🎨</div><div class="t" style="background:#C8E6C9">🧩</div>
+          <div class="t" style="background:#FFE082">🎵</div><div class="t" style="background:#D1C4E9">📚</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body"><h3>A. Picture shelf (recommended)</h3><p>Six big rooms. Tap a room to see its games as the same big tiles. No bottom tabs, no scrolling.</p></div>
+  </div>
+  <div class="card" data-choice="playground" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="ph" style="background:linear-gradient(#bfe7ff 0 35%,#b9e29a 35%)">
+        <div class="top"><span>☀️</span><span class="lk">🔒</span></div>
+        <div class="spot" style="left:18px;top:90px;background:#FFCCBC">🏫</div>
+        <div class="spot" style="right:18px;top:150px;background:#F8BBD0">🎨</div>
+        <div class="spot" style="left:30px;top:230px;background:#C8E6C9">🎠</div>
+        <div class="spot" style="right:26px;top:300px;background:#FFE082">🎪</div>
+        <div style="position:absolute;left:30px;bottom:12px">🐥</div>
+      </div>
+    </div>
+    <div class="card-body"><h3>B. Playground scene</h3><p>Places to visit in one picture. The most playful, but needs custom artwork to look good.</p></div>
+  </div>
+  <div class="card" data-choice="swipe" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="ph">
+        <div class="top"><span>🐥</span><span class="lk">🔒</span></div>
+        <div style="margin:20px 26px;height:270px;border-radius:30px;background:#FFCCBC;display:flex;align-items:center;justify-content:center;font-size:100px">🔤</div>
+        <div style="display:flex;justify-content:space-between;padding:0 22px;font-size:52px"><span>⬅️</span><span>➡️</span></div>
+      </div>
+    </div>
+    <div class="card-body"><h3>C. One at a time</h3><p>One huge card with arrows. The simplest to understand, but slow to reach a favourite.</p></div>
+  </div>
+</div>

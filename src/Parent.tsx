@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useStore, playedToday, Age } from './store';
 import { ACTIVITIES, QUIZ_IDS, isFree } from './data/registry';
 import { Paywall } from './Paywall';
+import { SETS, printSheet } from './activities/Tracing';
 import { LANG_NAME, Lang } from './data/content';
 import { saveFile } from './lib/files';
 import { hashPin, newSalt } from './lib/pin';
@@ -170,6 +171,15 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
           <input type="checkbox" checked={s.leftHand} onChange={e => s.set({ leftHand: e.target.checked })} /></label>
         <div className="sw"><span>Change PIN</span><button className="pill" onClick={() => s.set({ pin: '', salt: '' })}>Reset PIN</button></div>
       </div>
+
+      {s.plus && (
+        <div className="panel">
+          <h3>Printable tracing sheets</h3>
+          <div className="row">
+            {Object.values(SETS).flat().map(set => <button key={set.label} className="pill" onClick={() => printSheet(set.items)}>🖨️ {set.label}</button>)}
+          </div>
+        </div>
+      )}
 
       <div className="panel">
         <h3>Activities</h3>

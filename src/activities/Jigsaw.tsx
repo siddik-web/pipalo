@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
-import { Frame, Props, shuffle } from './Frame';
-import { pop } from '../lib/speech';
+import { useEffect, useMemo, useState } from 'react';
+import { Done, Frame, Props, shuffle } from './Frame';
+import { pop, speak } from '../lib/speech';
 import { cheer } from '../lib/fx';
 import { useStore } from '../store';
 
@@ -46,51 +46,36 @@ const solved = (t: number[]) => t.every((v, i) => v === i);
 const mix = (n: number) => { let a: number[]; do { a = shuffle(Array.from({ length: n }, (_, i) => i)); } while (solved(a)); return a; };
 
 export function Jigsaw(p: Props) {
-  const unlocked = useStore(s => s.jigsaw[s.activeProfile] ?? 1);
-  const unlock = useStore(s => s.unlockJigsaw);
-  const [level, setLevel] = useState<number | null>(null);
-  if (level === null) {
-    return (
-      <Frame {...p}>
-        <div className="row" style={{ maxWidth: 480, margin: '0 auto' }}>
-          {PICS.map(([em], i) => {
-            const n = i + 1, open = n <= unlocked;
-            return (
-              <button key={n} className="pill" disabled={!open} aria-label={`Level ${n}`} onClick={() => setLevel(n)}
-                style={{ width: 70, minWidth: 70, flexDirection: 'column', gap: 0, opacity: open ? 1 : 0.45, background: n === unlocked ? '#FFE082' : '#fff' }}>
-                <span style={{ fontSize: '1.5rem' }}>{open ? em : '🔒'}</span><span style={{ fontSize: '.8rem' }}>{n}</span>
-              </button>
-            );
-          })}
-        </div>
-      </Frame>
-    );
-  }
-  return <Board key={level} {...p} level={level} onLevel={l => { if (l > JIGSAW_LEVELS) setLevel(null); else { unlock(l); setLevel(l); } }} onMenu={() => setLevel(null)} />;
+  const saved = useStore(s => s.jigsaw[s.activeProfile] ?? 1);
+  const [level, setLevel] = useState(saved);
+  const [round, setRound] = useState(0);
+  const next = () => { if (level >= JIGSAW_LEVELS) p.onBack(); else setLevel(level + 1); };
+  return <Board key={`${level}-${round}`} {...p} level={level} onAgain={() => setRound(round + 1)} onNext={next} />;
 }
 
-function Board({ level, onLevel, onMenu, ...p }: Props & { level: number; onLevel: (l: number) => void; onMenu: () => void }) {
+function Board({ level, onAgain, onNext, ...p }: Props & { level: number; onAgain: () => void; onNext: () => void }) {
   const [cols, rows] = gridFor(level);
   const [tiles, setTiles] = useState(() => mix(cols * rows));
   const [sel, setSel] = useState<number | null>(null);
   const [peek, setPeek] = useState(false);
-  const [moves, setMoves] = useState(0);
   const won = solved(tiles);
-  const size = Math.min(window.innerWidth - 40, 480);
+  const [, redraw] = useState(0); // the board is sized in pixels, so follow rotation
+  useEffect(() => { const r = () => redraw(n => n + 1); window.addEventListener('resize', r); return () => window.removeEventListener('resize', r); }, []);
+  // Fits the width in portrait and the height in landscape.
+  const size = Math.min(window.innerWidth - 40, 480, (window.innerHeight - 40) * cols / rows);
   const cell = size / cols;
   const bg = useMemo(() => scene(level, cols, rows), [level, cols, rows]);
   const tap = (i: number) => {
     pop();
     if (sel === null) return setSel(i);
     if (sel === i) return setSel(null);
-    const t = [...tiles]; [t[sel], t[i]] = [t[i], t[sel]]; setTiles(t); setSel(null); setMoves(m => m + 1);
+    const t = [...tiles]; [t[sel], t[i]] = [t[i], t[sel]]; setTiles(t); setSel(null);
     if (solved(t)) { cheer(); useStore.getState().unlockJigsaw(Math.min(level + 1, JIGSAW_LEVELS)); }
   };
   return (
-    <Frame {...p}>
-      <div className="row"><button className="pill" onClick={onMenu}>🧩 {level}/{JIGSAW_LEVELS}</button>
-        <button className="pill" aria-label="Peek" onPointerDown={() => setPeek(true)} onPointerUp={() => setPeek(false)} onPointerLeave={() => setPeek(false)}>👀</button></div>
-      <div style={{ width: size, margin: '0 auto', display: 'grid', gridTemplateColumns: `repeat(${cols},1fr)`, gap: 3, position: 'relative' }}>
+    <Frame {...p} say={() => speak('Swap the pieces to make the picture')}>
+      <div className="row"><button className="pill" aria-label="Peek" onPointerDown={() => setPeek(true)} onPointerUp={() => setPeek(false)} onPointerLeave={() => setPeek(false)}>👀</button></div>
+      <div className="jig" style={{ width: size, margin: '0 auto', display: 'grid', gridTemplateColumns: `repeat(${cols},1fr)`, gap: 3, position: 'relative' }}>
         {tiles.map((v, i) => (
           <button key={i} aria-label={`Piece ${i + 1}`} onClick={() => !won && tap(i)} style={{
             height: cell, borderRadius: 10, backgroundImage: bg, backgroundSize: `${size}px ${rows * cell}px`,
@@ -100,14 +85,7 @@ function Board({ level, onLevel, onMenu, ...p }: Props & { level: number; onLeve
         ))}
         {peek && <div style={{ position: 'absolute', inset: 0, borderRadius: 10, backgroundImage: bg, backgroundSize: '100% 100%' }} />}
       </div>
-      {won && <section className="game-complete jigsaw-complete" aria-live="polite" ref={el => el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}>
-        <div className="game-complete-mascot">🧩</div>
-        <p className="game-complete-eyebrow">PUZZLE COMPLETE</p>
-        <h2>{level === JIGSAW_LEVELS ? 'You finished every level!' : 'Beautifully solved!'}</h2>
-        <p className="game-complete-copy">You put all {cols * rows} pieces in the right place. Keep puzzling!</p>
-        <div className="game-complete-stat"><strong>{cols * rows}</strong><span>pieces placed</span><strong>{moves}</strong><span>moves made</span></div>
-        <div className="game-complete-actions"><button className="pill" onClick={() => onLevel(level)}>🔁 Try again</button><button className="pill on" onClick={() => onLevel(level + 1)}>{level >= JIGSAW_LEVELS ? '🏆 All levels' : `Next level →`}</button><button className="pill" onClick={onMenu}>Level list</button></div>
-      </section>}
+      {won && <div ref={el => el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}><Done onAgain={onAgain} onNext={onNext} /></div>}
     </Frame>
   );
 }

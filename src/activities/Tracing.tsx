@@ -8,7 +8,7 @@ import { cheer } from '../lib/fx';
 import { saveFile, canvasBlob } from '../lib/files';
 
 const DIGITS = '0123456789'.split('');
-const SETS: Record<string, { label: string; items: string[] }[]> = {
+export const SETS: Record<string, { label: string; items: string[] }[]> = {
   tracing: [
     { label: 'ABC', items: enUpper.map(g => g.g) },
     { label: 'abc', items: enLower.map(g => g.g) },
@@ -19,7 +19,7 @@ const SETS: Record<string, { label: string; items: string[] }[]> = {
     { label: 'ব্যঞ্জন', items: bnConsonants.map(g => g.g) }
   ]
 };
-const PEN = ['#EF5350', '#42A5F5', '#66BB6A', '#AB47BC', '#27415A'];
+const PEN = ['#EF5350', '#42A5F5', '#66BB6A'];
 
 const GREY = '#DCE6F0', DOTS = '#8FA8C0', ARROW = '#FF7043', BODY = 16;
 const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -208,6 +208,22 @@ function drawStrokeCell(x: CanvasRenderingContext2D, cx: number, cy: number, cel
   x.restore();
 }
 
+/** Printable sheet of one set, offered in the parent area. */
+export async function printSheet(items: string[]) {
+  const cols = 5, cell = 220, rows = Math.ceil(items.length / cols);
+  const c = document.createElement('canvas');
+  c.width = cols * cell + 40; c.height = rows * cell + 40;
+  const x = c.getContext('2d')!;
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  items.forEach((g, i) => {
+    const cx = 20 + (i % cols) * cell, cy = 20 + Math.floor(i / cols) * cell;
+    x.save(); x.strokeStyle = '#BBB'; x.setLineDash([8, 8]); x.strokeRect(cx, cy, cell, cell); x.restore();
+    if (STROKES[g]) drawStrokeCell(x, cx, cy, cell, STROKES[g]);
+    else { x.fillStyle = '#CCC'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `800 ${cell * 0.7}px sans-serif`; x.fillText(g, cx + cell / 2, cy + cell * 0.52); }
+  });
+  try { await saveFile('tracing-sheet.png', await canvasBlob(c)); } catch { /* cancelled */ }
+}
+
 export function Tracing(p: Props) {
   const free = p.activity.id === 'writing-board';
   const lang: Lang = p.activity.id === 'bn-tracing' ? 'bn' : 'en';
@@ -267,23 +283,8 @@ export function Tracing(p: Props) {
     if (need && !d.chimed && d.strokes >= need) { d.chimed = true; yay(); }
   };
 
-  const print = async () => {
-    const items = sets[si].items, cols = 5, cell = 220, rows = Math.ceil(items.length / cols);
-    const c = document.createElement('canvas');
-    c.width = cols * cell + 40; c.height = rows * cell + 40;
-    const x = c.getContext('2d')!;
-    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-    items.forEach((g, i) => {
-      const cx = 20 + (i % cols) * cell, cy = 20 + Math.floor(i / cols) * cell;
-      x.save(); x.strokeStyle = '#BBB'; x.setLineDash([8, 8]); x.strokeRect(cx, cy, cell, cell); x.restore();
-      if (STROKES[g]) drawStrokeCell(x, cx, cy, cell, STROKES[g]);
-      else { x.fillStyle = '#CCC'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `800 ${cell * 0.7}px sans-serif`; x.fillText(g, cx + cell / 2, cy + cell * 0.52); }
-    });
-    try { await saveFile('tracing-sheet.png', await canvasBlob(c)); } catch { /* cancelled */ }
-  };
-
   return (
-    <Frame {...p}>
+    <Frame {...p} say={() => (free ? speak('Draw anything you like') : speak(glyph, lang))}>
       {!free && (
         <div className="row">
           {sets.map((s, i) => <button key={s.label} className={'pill' + (i === si ? ' on' : '')} onClick={() => { setSi(i); setIdx(0); }}>{s.label}</button>)}
@@ -300,7 +301,6 @@ export function Tracing(p: Props) {
         {!free && <>
           <button className="pill" aria-label="Previous" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>◀</button>
           <button className="pill on" aria-label="Next" onClick={() => { cheer(); setIdx((idx + 1) % sets[si].items.length); }}>▶</button>
-          <button className="pill" onClick={print}>🖨️</button>
         </>}
       </div>
     </Frame>
