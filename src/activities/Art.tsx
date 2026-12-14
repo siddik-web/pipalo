@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Scene, SceneName } from './Scene';
 import { Pic } from '../ui/Pic';
-import { ArrowLeft, ArrowRight, BookIcon, Speaker } from '../ui/Icons';
+import { ArrowLeft, ArrowRight, BookIcon, LockIcon, PianoIcon, Speaker } from '../ui/Icons';
 import { Frame, Props } from './Frame';
 import { COLORS } from '../data/content';
 import { speak, pianoNote, preloadPiano, yay } from '../lib/speech';
@@ -200,17 +200,17 @@ export function Piano(p: Props) {
   return (
     <Frame {...p}>
       <div className="row">
-        <button className={'pill' + (song === null && !menu ? ' on' : '')} aria-label="Free play" onClick={() => { pick(null); setMenu(false); }}>🎹</button>
-        <button className={'pill' + (menu ? ' on' : '')} aria-label="Levels" onClick={() => setMenu(!menu)}>🎵{song !== null ? ` ${song + 1}` : ''}</button>
+        <button className={'pill' + (song === null && !menu ? ' on' : '')} aria-label="Free play" onClick={() => { pick(null); setMenu(false); }}><span className="ico"><PianoIcon /></span></button>
+        <button className={'pill' + (menu ? ' on' : '')} aria-label="Levels" onClick={() => setMenu(!menu)}><span className="ico"><Pic e="🎵" /></span>{song !== null ? ` ${song + 1}` : ''}</button>
       </div>
       {menu && <div className="row" style={{ maxWidth: 480, margin: '0 auto' }}>
         {PIANO_LEVELS.map((l, i) => (
           <button key={i} className={'pill' + (song === i ? ' on' : '')} disabled={i + 1 > unlocked} aria-label={`Level ${i + 1}`}
-            style={{ minWidth: 56, opacity: i + 1 > unlocked ? 0.45 : 1 }} onClick={() => { pick(i); setMenu(false); }}>{i + 1 > unlocked ? '🔒' : i + 1}</button>
+            style={{ minWidth: 56, opacity: i + 1 > unlocked ? 0.45 : 1 }} onClick={() => { pick(i); setMenu(false); }}>{i + 1 > unlocked ? <span className="ico"><LockIcon /></span> : i + 1}</button>
         ))}
       </div>}
       {song !== null && step === 0 && song + 1 < unlocked && song + 1 < PIANO_LEVELS.length && <div className="row"><button className="pill" aria-label="Next level" onClick={() => pick(song + 1)}>➜</button></div>}
-      {song !== null && <div className="row"><button className="pill" aria-label="Listen to the song" onClick={listen}>🎼</button></div>}
+      {song !== null && <div className="row"><button className="pill" aria-label="Listen to the song" onClick={listen}><Speaker /></button></div>}
       <div className="piano">
         <div className="felt" />
         <div className="keys">

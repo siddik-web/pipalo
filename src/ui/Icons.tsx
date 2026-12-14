@@ -26,6 +26,8 @@ export const Speaker = () => (
 export const Replay = () => <Icon><path d="M5 12a7 7 0 1 0 2.2-5.1M4.5 4.5v4h4" /></Icon>;
 export const BookIcon = () => <Icon><path d="M4 6c3-1.5 6-1.5 8 .5 2-2 5-2 8-.5v12c-3-1.5-6-1.5-8 .5-2-2-5-2-8-.5z M12 6.5v12" /></Icon>;
 export const TargetIcon = () => <Icon><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" /></Icon>;
+export const PianoIcon = () => <Icon><rect x="3.5" y="6" width="17" height="12" rx="2.5" /><path d="M9.2 6v12M14.8 6v12" /></Icon>;
+export const LockIcon = () => <Icon><rect x="5.5" y="11" width="13" height="9" rx="2.5" /><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></Icon>;
 export const Bubble = () => <Icon><circle cx="12" cy="12" r="8" /><path d="M8 11a4 4 0 0 1 3-3" /></Icon>;
 
 /** A smiling outlined star: `on` is a gold earned star, otherwise a pale empty one. */
