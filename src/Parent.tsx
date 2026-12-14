@@ -222,6 +222,8 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
       <div className="panel">
         <h3>Credits</h3>
         <div className="sub">Piano sounds: Salamander Grand Piano V3 by Alexander Holm, licensed CC BY 3.0 (creativecommons.org/licenses/by/3.0). Trimmed and converted to MP3.</div>
+        {/* full address: the store apps open it in the phone's browser */}
+        <a className="sub" href="https://siddik-web.github.io/pipalo/privacy.html" target="_blank" rel="noopener">Privacy policy</a>
       </div>
       {paywall && <Paywall onClose={() => setPaywall(false)} />}
     </div>

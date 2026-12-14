@@ -27,7 +27,7 @@ Correct answers earn ⭐ stars with a little confetti celebration, and each chil
 - Daily screen-time limit with a gentle "Time to rest" screen
 - Choose age group and languages, and switch individual activities off
 - Up to four child profiles, with backup and restore
-- No ads, no accounts, no tracking. Everything stays on the device.
+- No ads, no accounts, no tracking. Progress and settings stay on the device ([privacy policy](https://siddik-web.github.io/pipalo/privacy.html)).
 
 ## Pipalo Plus (one-time unlock)
 
@@ -41,7 +41,7 @@ Free forever: alphabet, numbers, shapes, first words, coloring, memory, color ta
 
 ## Voices
 
-Spoken words use recorded **ElevenLabs** voices where a clip exists, and the device's own text-to-speech everywhere else.
+Spoken words use recorded **ElevenLabs** and **Gemini** voices where a clip exists, and the device's own text-to-speech everywhere else.
 
 - Parents pick the voice, **Jessica** or **Laura**, in the parent area. The choice applies to English and Bangla.
 - Clips live in `public/audio/<voice>/<name>.mp3`. `public/audio/manifest.json` maps each spoken text (for example `"A. A for Apple"`, `"42"` or `"অ-তে অজগর"`) to a clip for each voice.
@@ -52,7 +52,7 @@ Spoken words use recorded **ElevenLabs** voices where a clip exists, and the dev
 | --- | --- |
 | English letters, colors, shapes, animals, first words, numbers 1–100, stories and rhymes | English numbers 101–1000 |
 | Bangla vowels, consonants and numbers 1–100 | Bangla numbers 101–1000, vowel signs |
-| | Japanese and Korean (all of it) |
+| Japanese and Korean letters, words and numbers (Gemini clips) | Some maths sums (listed in `scripts/tts-todo.json`) |
 
 The Bangla letter clips have not been reviewed by a native speaker yet, so some may need regenerating.
 
@@ -76,6 +76,7 @@ Requires Node 22 and npm.
 npm install
 npm run dev          # local dev server
 npm run typecheck    # TypeScript only
+npm run check        # saved-data and content checks
 npm run build        # typecheck + production build into dist/
 npm run preview      # serve the production build locally
 ```

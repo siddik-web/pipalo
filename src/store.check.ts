@@ -53,6 +53,34 @@ async function main() {
   ok(!roomItems(roomed, { ...view, plus: true, langs: ['en'] }).some(a => a.group === 'bn'), 'disabled language is hidden');
   ok(!roomItems(roomed, { ...view, disabled: ['memory'] }).some(a => a.id === 'memory'), 'disabled activity is hidden');
 
+  // Pipalo Plus, against a stand-in for the store plugin as it appears on an Android phone.
+  Object.assign(globalThis, { androidBridge: {}, window: globalThis, document: { addEventListener: () => {} } });
+  const { priceLabel, buyPlus, restorePurchases, PLUS_PRODUCT_ID } = await import('./lib/purchases');
+  ok(await priceLabel() === null, 'no price before the store plugin has loaded');
+
+  let finished: (t: unknown) => void = () => {};
+  let owned = false, cancel = true;
+  const chain: any = { approved: () => chain, verified: () => chain, finished: (f: typeof finished) => { finished = f; return chain; } };
+  (globalThis as any).CdvPurchase = {
+    ProductType: {}, Platform: {}, ErrorCode: { PAYMENT_CANCELLED: 1 },
+    store: {
+      register: () => {}, when: () => chain, initialize: async () => [], owned: () => owned, restorePurchases: async () => {},
+      get: () => ({ pricing: { price: '$4.99' }, getOffer: () => ({ order: async () => {
+        if (cancel) return { code: 1, message: 'cancelled' };
+        finished({ products: [{ id: PLUS_PRODUCT_ID }] });
+      } }) })
+    }
+  };
+  useStore.setState({ plus: false });
+  ok(await priceLabel() === '$4.99', 'the store is picked up once the plugin loads');
+  ok(await buyPlus() === null && get().plus === false, 'cancelling shows no error and unlocks nothing');
+  cancel = false;
+  ok(await buyPlus() === null && (get().plus as boolean) === true, 'a finished purchase unlocks Plus');
+  useStore.setState({ plus: false });
+  ok(await restorePurchases() === false && get().plus === false, 'nothing to restore');
+  owned = true;
+  ok(await restorePurchases() === true && (get().plus as boolean) === true, 'restore unlocks Plus');
+
   console.log('store checks passed');
 }
 main().catch(e => { console.error(e.message); process.exit(1); });
