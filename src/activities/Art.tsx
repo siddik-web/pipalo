@@ -213,7 +213,7 @@ export function Piano(p: Props) {
         <div className="felt" />
         <div className="keys">
           {NOTES.map((_, i) => <button key={i} aria-label={NAMES[i]} className={'key' + (act === i ? ' act' : '') + (target === i ? ' hint' : '')} onPointerDown={() => hit(i)}>{NAMES[i]}</button>)}
-          {BLACKS.map((k, i) => <button key={'b' + i} aria-label="Sharp" className={'bkey' + (actB === i ? ' act' : '')} style={{ left: `${(k.after + 1) * 10}%` }} onPointerDown={() => hitBlack(i)} />)}
+          {BLACKS.map((k, i) => <button key={'b' + i} aria-label="Sharp" className={'bkey' + (actB === i ? ' act' : '')} style={{ ['--at' as string]: `${(k.after + 1) * 10}%` }} onPointerDown={() => hitBlack(i)} />)}
         </div>
       </div>
     </Frame>

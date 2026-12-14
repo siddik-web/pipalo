@@ -28,10 +28,12 @@ function PairBoard({ p, faces, cols }: { p: Props; faces: (Face & { id: number }
   if (done.length === pairs) return <Frame {...p}><Done onAgain={again} onNext={p.onBack} /></Frame>;
   return (
     <Frame {...p} say={() => speak('Find the pairs')}>
-      <div className="glyphs" style={{ gridTemplateColumns: `repeat(${cols},1fr)` }}>
+      <div className="glyphs" style={{ gridTemplateColumns: `repeat(${cols},minmax(0,1fr))` }}>
         {cards.map((c, i) => {
           const up = open.includes(i) || done.includes(c.key);
-          return <button key={c.id} className={'card' + (up ? '' : ' down')} style={{ fontSize: c.label.length > 3 ? '1.3rem' : '2.2rem', fontWeight: 900 }} aria-label={up ? c.label : 'Hidden card'} onClick={() => flip(i)}>{up ? c.label : '?'}</button>;
+          return <button key={c.id} className={'card' + (up ? '' : ' down')} style={{ fontWeight: 900 }} aria-label={up ? c.label : 'Hidden card'} onClick={() => flip(i)}>{up && c.label.includes('●')
+            ? <span className="dots">{Array.from(c.label.replace(/ /g, ''), (_, k) => <i key={k} />)}</span>
+            : <span className={c.label.length > 3 ? 'long' : undefined}>{up ? c.label : '?'}</span>}</button>;
         })}
       </div>
     </Frame>
