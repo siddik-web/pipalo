@@ -182,7 +182,7 @@ export function FirstWords(p: Props) {
 
 type BL = 'en' | 'bn' | 'ja';
 const BODY_LANGS: BL[] = ['en', 'bn', 'ja'];
-const bodyAsk = (n: string, l: BL) => l === 'bn' ? `${n} কোথায়?` : l === 'ja' ? `${n}はどこ？` : `Where is the ${n}?`;
+const bodyAsk = (n: string, l: BL) => l === 'bn' ? `${n} কোথায়?` : l === 'ja' ? `${n}はどこ？` : `Where ${n.endsWith('s') ? 'are' : 'is'} the ${n}?`; // Eyes and Lungs are plural
 
 function BodyBLChips({ lang, setBL }: { lang: BL; setBL: (l: BL) => void }) {
   const langs = useStore(s => s.langs).filter((l): l is BL => (BODY_LANGS as Lang[]).includes(l));

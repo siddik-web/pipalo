@@ -66,7 +66,7 @@ Clips were made with the `eleven_v4` model at 64 kbps mp3. To make more:
 
 The app never calls ElevenLabs at runtime, so no key is shipped with it.
 
-Newer clips in `public/audio/gemini/` come from Gemini TTS (voice Fola, made by hand in Google AI Studio) and are shared by both voice settings. One recording holds about 30 words with a long pause after each; `node scripts/split-clips.mjs recording.wav batch.json` cuts it apart and adds the words to the manifest, and writes nothing if the piece count is wrong. Batches still to record are in `scripts/tts-todo.json`. For single kanji, type the reading in kana. Batches of whole sentences need two `<long pause>` tags between items.
+Newer clips in `public/audio/gemini/` come from Gemini TTS (voice Fola, made by hand in Google AI Studio) and are shared by both voice settings. One recording holds about 30 words with a long pause after each; `node scripts/split-clips.mjs recording.wav batch.json` cuts it apart and adds the words to the manifest, and writes nothing if the piece count is wrong (add `"join": [3]` to the batch to glue piece 3 to 4 when a pause inside an item cuts it). Batches still to record go in `scripts/tts-todo.json`. For single kanji, type the reading in kana. Batches of whole sentences need two `<long pause>` tags between items.
 
 ## Development
 
