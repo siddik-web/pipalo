@@ -28,6 +28,16 @@ export const BookIcon = () => <Icon><path d="M4 6c3-1.5 6-1.5 8 .5 2-2 5-2 8-.5v
 export const TargetIcon = () => <Icon><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" /></Icon>;
 export const PianoIcon = () => <Icon><rect x="3.5" y="6" width="17" height="12" rx="2.5" /><path d="M9.2 6v12M14.8 6v12" /></Icon>;
 export const LockIcon = () => <Icon><rect x="5.5" y="11" width="13" height="9" rx="2.5" /><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></Icon>;
+export const Close = () => <Icon><path d="M6 6l12 12M18 6L6 18" /></Icon>;
+export const Backspace = () => <Icon><path d="M9 6h10a1.5 1.5 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 19 18H9l-6-6zM12 9.500l5 5M17 9.500l-5 5" /></Icon>;
+export const ClockIcon = () => <Icon><circle cx="12" cy="12" r="8.500" /><path d="M12 7.500V12l3 2" /></Icon>;
+export const Printer = () => <Icon><path d="M7 9V4h10v5M7 17H4.500v-6.500h15V17H17M7 14h10v6H7z" /></Icon>;
+export const Download = () => <Icon><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14" /></Icon>;
+export const Upload = () => <Icon><path d="M12 16V5M7 9.500l5-5 5 5M5 20h14" /></Icon>;
+export const Infinity = () => <Icon><path d="M12 12c-2-3-3.500-4-5.500-4a4 4 0 0 0 0 8c2 0 3.500-1 5.500-4zm0 0c2 3 3.500 4 5.500 4a4 4 0 0 0 0-8c-2 0-3.500 1-5.500 4z" /></Icon>;
+export const Family = () => <Icon><circle cx="8" cy="8" r="2.500" /><circle cx="16.500" cy="9" r="2" /><path d="M3.500 19v-3a4.500 4.500 0 0 1 9 0v3zM14 19v-2.500a3.500 3.500 0 0 1 6.500 0V19z" /></Icon>;
+export const Heart = () => <Icon><path d="M12 20C4 14 3 9 6 6.500c2-1.500 4.500-.5 6 2 1.500-2.500 4-3.500 6-2 3 2.500 2 7.500-6 13.500z" /></Icon>;
+export const PencilIcon = () => <Icon><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM14 7l3.500 3.500" /></Icon>;
 export const Bubble = () => <Icon><circle cx="12" cy="12" r="8" /><path d="M8 11a4 4 0 0 1 3-3" /></Icon>;
 
 /** A smiling outlined star: `on` is a gold earned star, otherwise a pale empty one. */

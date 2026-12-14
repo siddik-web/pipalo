@@ -554,3 +554,23 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
 .pill:has(> .flag) { padding:8px 14px; }
 :root { --ctl:68px; }
 .kid-top .kbtn.back { margin-bottom:8px; }
+
+/* Small icons on light panels: coloured inner stroke instead of white */
+.sico { display:inline-grid; place-items:center; width:1.5em; height:1.5em; vertical-align:-.3em; margin-right:.3em; }
+.sico svg { width:100%; height:100%; }
+.sico svg g[stroke="#fff"], .sico svg path[stroke="#fff"] { stroke:var(--ic,#4CC9F0); }
+.sico.pic svg, .sico .pic { width:100%; height:100%; }
+.parent-metrics .sico, .parent-avatar .sico, .parent-history-icon .sico, .parent-setup-heading .sico { width:100%; height:100%; margin:0; }
+.parent-empty .sico { width:56px; height:56px; margin:0; }
+.pad .sico, .pill .sico { width:1.4em; height:1.4em; margin:0 .2em 0 0; }
+.pad button { display:grid; place-items:center; }
+.perk { display:flex; align-items:center; gap:10px; }
+.perk .sico { flex:none; width:1.8em; height:1.8em; margin:0; }
+.perk .flag { width:26px; height:18px; display:inline-block; vertical-align:middle; }
+.lock .hero-art { display:flex; align-items:center; justify-content:center; gap:6px; }
+.lock .hero-art svg { width:64px; height:64px; }
+.perk-flags { display:flex; flex-direction:column; gap:2px; flex:none; } .perk-flags .flag { width:26px; height:17px; }
+.perk { line-height:1.3; }
+.sart { width:100%; height:100%; display:block; } .sico .kglyph { font-size:1em; }
+.mini-stars { display:inline-flex; gap:1px; } .parent-setup-tips i { font-style:normal; }
+.lock .hero-art svg { width:84px; height:84px; }

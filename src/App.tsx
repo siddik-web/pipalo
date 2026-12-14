@@ -9,6 +9,8 @@ import { initPurchases } from './lib/purchases';
 import { speak } from './lib/speech';
 import { RENDERERS } from './activities';
 import type { RoomId } from './data/rooms';
+import { Pic } from './ui/Pic';
+import { LockIcon } from './ui/Icons';
 import { themeVars } from './data/theme';
 
 type Route = { name: 'home'; room?: RoomId } | { name: 'activity'; id: string } | { name: 'parent' };
@@ -44,10 +46,10 @@ export function App() {
   if (overLimit && route.name !== 'parent') {
     return (
       <div className="lock">
-        <div style={{ fontSize: '4rem' }}>🌙</div>
+        <div className="hero-art" aria-hidden="true"><Pic e="🌙" /></div>
         {unlock
           ? <PinPad mode={pin ? 'verify' : 'set'} onDone={() => { setUnlock(false); open({ name: 'parent' }); }} onCancel={() => setUnlock(false)} />
-          : <button className="pill" aria-label="Parent" onClick={() => setUnlock(true)}>🔒</button>}
+          : <button className="pill" aria-label="Parent" onClick={() => setUnlock(true)}><span className="sico"><LockIcon /></span></button>}
       </div>
     );
   }

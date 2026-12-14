@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { useStore } from './store';
+import { Cheer, Star, Family, Infinity, BookIcon, PencilIcon as Pencil } from './ui/Icons';
+import { Flag, MascotChick } from './ui/TileArt';
 import { buyPlus, canBuy, priceLabel, restorePurchases } from './lib/purchases';
 
-const PERKS = [
-  '🇧🇩 Bangla, 🇯🇵 Japanese and 🇰🇷 Korean lessons',
-  '📚 Storybooks, rhymes & piano',
-  '✏️ Tracing, basic math, letter sounds, jigsaw',
-  '👨‍👩‍👧‍👦 Up to 4 child profiles',
-  '♾️ One payment. No subscription, no ads, ever.'
+const PERKS: { icon: ReactNode; text: string }[] = [
+  { icon: <span className="perk-flags"><Flag l="bn" /><Flag l="ja" /><Flag l="ko" /></span>, text: 'Bangla, Japanese and Korean lessons' },
+  { icon: <span className="sico"><BookIcon /></span>, text: 'Storybooks, rhymes & piano' },
+  { icon: <span className="sico"><Pencil /></span>, text: 'Tracing, basic math, letter sounds, jigsaw' },
+  { icon: <span className="sico"><Family /></span>, text: 'Up to 4 child profiles' },
+  { icon: <span className="sico"><Infinity /></span>, text: 'One payment. No subscription, no ads, ever.' }
 ];
 
 export function Paywall({ onClose }: { onClose: () => void }) {
@@ -20,7 +22,7 @@ export function Paywall({ onClose }: { onClose: () => void }) {
   const [price, setPrice] = useState<string | null>(null);
 
   useEffect(() => { if (passed && canBuy()) priceLabel().then(setPrice); }, [passed]);
-  useEffect(() => { if (plus) setMsg('Thank you! Pipalo Plus is unlocked. 🎉'); }, [plus]);
+  useEffect(() => { if (plus) setMsg('Thank you! Pipalo Plus is unlocked.'); }, [plus]);
 
   const check = () => { if (+ans === q.a * q.b) setPassed(true); else { setMsg('Not quite. This step is for grown-ups.'); setAns(''); } };
   const run = async (f: () => Promise<string | null | boolean>) => {
@@ -32,10 +34,11 @@ export function Paywall({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="lock" role="dialog" aria-label="Pipalo Plus">
-      <div style={{ fontSize: '3.4rem' }}>🐥⭐</div>
+      <div className="hero-art" aria-hidden="true"><MascotChick /><Star size={44} /></div>
       <h2>Pipalo Plus</h2>
       {plus ? (
         <>
+          <div className="hero-art" aria-hidden="true"><Cheer /></div>
           <p className="sub">{msg}</p>
           <button className="pill on" onClick={onClose}>Back to play</button>
         </>
@@ -49,7 +52,7 @@ export function Paywall({ onClose }: { onClose: () => void }) {
       ) : (
         <>
           <ul style={{ textAlign: 'left', fontWeight: 800, lineHeight: 1.9, listStyle: 'none', padding: 0, margin: 0 }}>
-            {PERKS.map(p => <li key={p}>{p}</li>)}
+            {PERKS.map(p => <li key={p.text} className="perk">{p.icon}<span>{p.text}</span></li>)}
           </ul>
           {canBuy() ? (
             <div className="row">

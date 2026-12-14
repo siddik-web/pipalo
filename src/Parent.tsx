@@ -1,4 +1,8 @@
 import { useState } from 'react';
+import { BackButton } from './ui/Controls';
+import { Pic } from './ui/Pic';
+import { TileArt } from './ui/TileArt';
+import { Backspace, BookIcon, ClockIcon, Close, Download, Heart, LockIcon, Printer, Star, TargetIcon, Upload } from './ui/Icons';
 import { useStore, playedToday, Age } from './store';
 import { ACTIVITIES, QUIZ_IDS, isFree } from './data/registry';
 import { Paywall } from './Paywall';
@@ -35,9 +39,9 @@ export function PinPad({ mode, onDone, onCancel }: { mode: 'set' | 'verify'; onD
       <div className="sub" style={{ minHeight: 24 }}>{err}</div>
       <div className="pad" style={{ margin: '12px auto', width: 'fit-content' }}>
         {['1','2','3','4','5','6','7','8','9'].map(d => <button key={d} onClick={() => press(d)}>{d}</button>)}
-        <button onClick={onCancel}>✕</button>
+        <button onClick={onCancel} aria-label="Cancel"><span className="sico"><Close /></span></button>
         <button onClick={() => press('0')}>0</button>
-        <button onClick={() => setV(v.slice(0, -1))}>⌫</button>
+        <button onClick={() => setV(v.slice(0, -1))} aria-label="Delete"><span className="sico"><Backspace /></span></button>
       </div>
     </div>
   );
@@ -74,18 +78,18 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
   return (
     <div className="screen">
       <div className="top">
-        <button className="back" onClick={onExit}>←</button>
+        <BackButton onClick={onExit} />
         <h2 className="title">Parent dashboard</h2>
         <span />
       </div>
 
       {needsProfileSetup && (
         <section className="parent-setup" aria-labelledby="parent-setup-title">
-          <div className="parent-setup-heading"><span aria-hidden="true">👋</span><div><span className="parent-eyebrow">A QUICK START FOR GROWN-UPS</span><h3 id="parent-setup-title">Let’s set up your little learner</h3></div></div>
+          <div className="parent-setup-heading"><span aria-hidden="true"><Pic e="✋" /></span><div><span className="parent-eyebrow">A QUICK START FOR GROWN-UPS</span><h3 id="parent-setup-title">Let’s set up your little learner</h3></div></div>
           <p>Personalise Pipalo in a few seconds. You can change these choices any time.</p>
           <label className="parent-setup-label" htmlFor="learner-name">Child’s name <span>Optional</span></label>
           <div className="parent-setup-input"><input id="learner-name" value={profileName} maxLength={24} placeholder="e.g. Sam" onChange={e => setProfileName(e.target.value)} /><button className="pill on" disabled={!profileName.trim()} onClick={() => { s.set({ profiles: s.profiles.map(p => p.id === s.activeProfile ? { ...p, name: profileName.trim() } : p) }); setProfileName(''); }}>Save</button></div>
-          <div className="parent-setup-tips"><strong>Three gentle tips</strong><span>⏱️ Start with 5–10 minutes.</span><span>🌱 Let your child choose what feels fun.</span><span>💛 Celebrate trying, not just getting it right.</span></div>
+          <div className="parent-setup-tips"><strong>Three gentle tips</strong><span><i className="sico"><ClockIcon /></i>Start with 5–10 minutes.</span><span><i className="sico"><Pic e="🌱" /></i>Let your child choose what feels fun.</span><span><i className="sico"><Heart /></i>Celebrate trying, not just getting it right.</span></div>
           <button className="parent-setup-skip" onClick={() => setSetupDismissed(true)}>I’ll do this later</button>
         </section>
       )}
@@ -93,13 +97,13 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
       <section className="parent-overview" aria-label="Child learning overview">
         <div className="parent-overview-head">
           <div><span className="parent-eyebrow">YOUR CHILD'S LEARNING</span><h3>{activeChild?.name || 'Little learner'}</h3><p>A little progress every day adds up.</p></div>
-          <span className="parent-avatar" aria-hidden="true">🌱</span>
+          <span className="parent-avatar" aria-hidden="true"><Pic e="🌱" /></span>
         </div>
         <div className="parent-metrics">
-          <div><span>⭐</span><strong>{earnedStars}</strong><small>Stars earned</small></div>
-          <div><span>🎯</span><strong>{masteredSkills}/{skills.length}</strong><small>Skills mastered</small></div>
-          <div><span>📚</span><strong>{totalSessions}</strong><small>Play sessions</small></div>
-          <div><span>⏱️</span><strong>{mins}m</strong><small>Play today</small></div>
+          <div><span><Star size={26} /></span><strong>{earnedStars}</strong><small>Stars earned</small></div>
+          <div><span className="sico"><TargetIcon /></span><strong>{masteredSkills}/{skills.length}</strong><small>Skills mastered</small></div>
+          <div><span className="sico"><BookIcon /></span><strong>{totalSessions}</strong><small>Play sessions</small></div>
+          <div><span className="sico"><ClockIcon /></span><strong>{mins}m</strong><small>Play today</small></div>
         </div>
         <div className="parent-overview-foot"><span>{activeActivities} activities explored</span><span>{s.age} years · {s.langs.length} languages</span></div>
       </section>
@@ -107,7 +111,7 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
       <div className="panel">
         <h3>Pipalo Plus</h3>
         {s.plus
-          ? <div className="sub">Unlocked. Thank you for supporting Pipalo! 💛</div>
+          ? <div className="sub">Unlocked. Thank you for supporting Pipalo!</div>
           : <div className="sw"><span>Unlock everything with one payment</span><button className="pill on" onClick={() => setPaywall(true)}>See Plus</button></div>}
       </div>
 
@@ -176,7 +180,7 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
         <div className="panel">
           <h3>Printable tracing sheets</h3>
           <div className="row">
-            {Object.values(SETS).flat().map(set => <button key={set.label} className="pill" onClick={() => printSheet(set.items)}>🖨️ {set.label}</button>)}
+            {Object.values(SETS).flat().map(set => <button key={set.label} className="pill" onClick={() => printSheet(set.items)}><span className="sico"><Printer /></span>{set.label}</button>)}
           </div>
         </div>
       )}
@@ -184,7 +188,7 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
       <div className="panel">
         <h3>Activities</h3>
         {ACTIVITIES.map(a => (
-          <label key={a.id} className="sw"><span>{a.emoji} {a.title.en}{!s.plus && !isFree(a.id) ? ' 🔒' : ''}</span>
+          <label key={a.id} className="sw"><span><i className="sico"><TileArt id={a.id} glyph={a.emoji} cls="sart" /></i>{a.title.en}{!s.plus && !isFree(a.id) && <i className="sico" style={{ marginLeft: 6 }}><LockIcon /></i>}</span>
             <input type="checkbox" checked={!s.disabled.includes(a.id)} onChange={() => s.toggleActivity(a.id)} /></label>
         ))}
       </div>
@@ -196,7 +200,7 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
             const n = myBest[a.id] ?? 0;
             return (
               <div key={a.id} className="skill">
-                <div className="sw"><span>{a.emoji} {a.title.en}</span><span>{n ? `${'★'.repeat(n)}${'☆'.repeat(3 - n)}` : 'Not played yet'}</span></div>
+                <div className="sw"><span><i className="sico"><TileArt id={a.id} glyph={a.emoji} cls="sart" /></i>{a.title.en}</span>{n ? <span className="mini-stars" aria-label={`${n} of 3 stars`}>{[0, 1, 2].map(i => <Star key={i} on={i < n} size={22} />)}</span> : <span>Not played yet</span>}</div>
                 <div className="meter" role="progressbar" aria-label={`${a.title.en} best result`} aria-valuemin={0} aria-valuemax={3} aria-valuenow={n}><i style={{ width: `${(n / 3) * 100}%` }} /></div>
               </div>
             );
@@ -208,14 +212,14 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
 
       <div className="panel parent-progress-panel">
         <div className="parent-section-heading"><div><span className="parent-eyebrow">LEARNING JOURNEY</span><h3>Activity history</h3></div><span className="parent-total">{totalSessions} sessions</span></div>
-        {Object.keys(mine).length === 0 && <div className="parent-empty"><span>🧸</span><strong>The learning journey starts here</strong><small>Completed activities will appear here as your child explores.</small></div>}
+        {Object.keys(mine).length === 0 && <div className="parent-empty"><span><Pic e="🐻" /></span><strong>The learning journey starts here</strong><small>Completed activities will appear here as your child explores.</small></div>}
         {Object.entries(mine).sort((a,b) => b[1]-a[1]).map(([id, n]) => {
           const activity = ACTIVITIES.find(a => a.id === id);
-          return <div key={id} className="parent-history-row"><span className="parent-history-icon">{activity?.emoji ?? '🎈'}</span><div className="parent-history-copy"><strong>{activity?.title.en ?? id}</strong><small>{note(activity?.title.en ?? id, n)}</small></div><span className="parent-history-count">{n}×</span></div>;
+          return <div key={id} className="parent-history-row"><span className="parent-history-icon">{activity ? <TileArt id={activity.id} glyph={activity.emoji} cls="sart" /> : <Pic e="🎈" />}</span><div className="parent-history-copy"><strong>{activity?.title.en ?? id}</strong><small>{note(activity?.title.en ?? id, n)}</small></div><span className="parent-history-count">{n}×</span></div>;
         })}
         <div className="parent-backup-actions">
-          <button className="pill" onClick={exportData}>↓ Back up data</button>
-          <label className="pill">↑ Restore data<input type="file" accept="application/json" hidden onChange={e => { importData(e.target.files?.[0]); e.target.value = ''; }} /></label>
+          <button className="pill" onClick={exportData}><span className="sico"><Download /></span>Back up data</button>
+          <label className="pill"><span className="sico"><Upload /></span>Restore data<input type="file" accept="application/json" hidden onChange={e => { importData(e.target.files?.[0]); e.target.value = ''; }} /></label>
         </div>
         <div className="sub" aria-live="polite">{restoreMsg}</div>
       </div>
