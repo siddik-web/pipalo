@@ -18,7 +18,7 @@ const ends = [...log.matchAll(/silence_end: ([\d.]+)/g)].map(x => Number(x[1]));
 const pieces = [];
 let from = 0;
 [...starts, h * 3600 + m * 60 + s].forEach((to, i) => {
-  if (to - from > 0.12) pieces.push([from, to]);
+  if (to - from > Number(process.env.MIN ?? 0.12)) pieces.push([from, to]); // shorter bits are clicks
   from = ends[i] ?? to;
 });
 // Back to front, so earlier piece numbers stay valid.
