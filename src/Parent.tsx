@@ -4,7 +4,7 @@ import { Pic } from './ui/Pic';
 import { TileArt } from './ui/TileArt';
 import { Backspace, BookIcon, ClockIcon, Close, Download, Heart, LockIcon, Printer, Star, TargetIcon, Upload } from './ui/Icons';
 import { useStore, playedToday, Age } from './store';
-import { ACTIVITIES, QUIZ_IDS, isFree } from './data/registry';
+import { ACTIVITIES, QUIZ_IDS, GROUP_LABEL, Group, isFree } from './data/registry';
 import { Paywall } from './Paywall';
 import { SETS, printSheet } from './activities/Tracing';
 import { LANG_NAME, Lang } from './data/content';
@@ -47,6 +47,17 @@ export function PinPad({ mode, onDone, onCancel }: { mode: 'set' | 'verify'; onD
   );
 }
 
+const TALK: Record<Group, string> = {
+  letters: 'Ask: “What starts with the letter you practised today?”',
+  numbers: 'Count something together at dinner: “How many spoons are on the table?”',
+  bn: 'Ask your child to teach you one new Bangla word.',
+  ja: 'Ask your child to teach you one new Japanese word.',
+  ko: 'Ask your child to teach you one new Korean word.',
+  art: 'Ask: “Which song, story or colour was your favourite today?”',
+  play: 'Ask: “Which game was the trickiest? What would you try next time?”'
+};
+const LIMIT_PRESETS = [15, 30, 45, 60];
+
 export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () => void }) {
   const s = useStore();
   const [name, setName] = useState('');
@@ -65,6 +76,13 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
   const needsProfileSetup = !activeChild?.name.trim() && !setupDismissed;
   const masteredSkills = skills.filter(a => (myBest[a.id] ?? 0) >= 3).length;
   const activeActivities = Object.keys(mine).length;
+
+  const areas = (Object.keys(GROUP_LABEL) as Group[]).map(g => {
+    const list = ACTIVITIES.filter(a => a.group === g && a.ages.includes(s.age) && !s.disabled.includes(a.id));
+    return { g, total: list.length, tried: list.filter(a => (mine[a.id] ?? 0) > 0).length, plays: list.reduce((n, a) => n + (mine[a.id] ?? 0), 0) };
+  }).filter(x => x.total > 0);
+  const favourite = ACTIVITIES.filter(a => (mine[a.id] ?? 0) > 0).sort((x, y) => (mine[y.id] ?? 0) - (mine[x.id] ?? 0))[0];
+  const childName = activeChild?.name.trim() || 'Your child';
 
   const exportData = () => {
     const blob = new Blob([JSON.stringify({ progress: s.progress, profiles: s.profiles, stars: s.stars, best: s.best, jigsaw: s.jigsaw, pianoLevel: s.pianoLevel }, null, 2)], { type: 'application/json' });
@@ -108,6 +126,18 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
         <div className="parent-overview-foot"><span>{activeActivities} activities explored</span><span>{s.age} years · {s.langs.length} languages</span></div>
       </section>
 
+      <section className="panel" aria-label="Learning map">
+        <h3>Learning map</h3>
+        {areas.map(x => (
+          <div key={x.g} className="skill">
+            <div className="sw"><span>{GROUP_LABEL[x.g]}</span><span>{x.tried ? `${x.tried} of ${x.total} tried` : 'Not tried yet'}</span></div>
+            <div className="meter" role="progressbar" aria-label={`${GROUP_LABEL[x.g]} activities tried`} aria-valuemin={0} aria-valuemax={x.total} aria-valuenow={x.tried}><i style={{ width: `${(x.tried / x.total) * 100}%` }} /></div>
+          </div>
+        ))}
+        <div className="sub">{favourite ? `${childName} keeps coming back to ${favourite.title.en}.` : `${childName} hasn’t played yet. Every area starts at zero.`}</div>
+        <div className="sub"><strong>Talk tonight:</strong> {TALK[(favourite ?? next)?.group ?? 'letters']}</div>
+      </section>
+
       <div className="panel">
         <h3>Pipalo Plus</h3>
         {s.plus
@@ -147,6 +177,9 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
         <h3>Screen time</h3>
         <div className="sw"><span>Daily limit: {s.limitMin} min</span>
           <input type="range" min={5} max={180} step={5} value={s.limitMin} onChange={e => s.set({ limitMin: +e.target.value })} />
+        </div>
+        <div className="row" style={{ justifyContent: 'flex-start', marginBottom: 8 }}>
+          {LIMIT_PRESETS.map(m => <button key={m} className={'pill' + (s.limitMin === m ? ' on' : '')} onClick={() => s.set({ limitMin: m })}>{m} min</button>)}
         </div>
         <div className="sw"><span>Played today: {mins} min</span><button className="pill" onClick={onReset}>Reset</button></div>
       </div>
