@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { ToddlerArt, hasToddlerArt } from '../ToddlerArt';
 import { TOOL_ART as T, picFor, hasPic } from './pics';
+import { GAME_ART as G } from './gameArt';
 import type { Lang } from '../data/content';
 
 const frame = (children: ReactElement, cls: string) => <svg className={cls} viewBox="0 0 120 120" aria-hidden="true" focusable="false">{children}</svg>;
@@ -13,7 +14,9 @@ const BY_KEY: Record<string, string | (() => ReactElement)> = {
   'listen-touch': '👂', 'find-letter': () => <T.Magnifier />, 'first-letter': '🍎', 'big-small': () => <T.AaText />, 'letter-sounds': () => <T.SpeakerBig />,
   tracing: () => <T.Pencil />, 'first-words': '📖', 'writing-board': () => <T.Pencil />, 'basic-math': () => <T.Plus />, 'times-tables': () => <T.Times />,
   'bn-tracing': () => <T.Pencil />, 'kana-sounds': () => <T.Headphones />, coloring: () => <T.Palette />, storybooks: '📖', rhymes: '🎶', piano: () => <T.PianoBig />,
-  memory: () => <T.Cards />, 'number-match': 'numbers', 'letter-match': 'alphabet', 'math-match': () => <T.Plus />, 'color-echo': '🎶', 'whats-missing': () => <T.Magnifier />, jigsaw: () => <T.Puzzle />
+  memory: () => <T.Cards />, 'number-match': 'numbers', 'letter-match': 'alphabet', 'math-match': () => <T.Plus />, 'color-echo': '🎶', 'whats-missing': () => <T.Magnifier />, jigsaw: () => <T.Puzzle />,
+  world: '🌳', 'match-lines': () => <G.Lines />, 'bn-match': () => <G.Lines />, 'letter-train': '🚆', 'bn-train': '🚆', 'blend-words': '🐱', 'tap-count': '🍌', patterns: () => <G.Pattern />, clock: '🕒',
+  'color-mix': () => <G.Bucket />, 'shadow-match': () => <G.Shadow />, baskets: () => <G.Basket />, 'hat-hide': '🎩', 'daily-life': 'brush-paste', nature: 'water-can', 'day-night': '🌤️'
 };
 
 /** Big outlined art for a home tile, or the plain text glyph when the tile is a letter. */

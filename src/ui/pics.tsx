@@ -516,7 +516,35 @@ const MonkeyHide = () => <>
 </>;
 export const TOOL_ART = { MonkeyHide, Magnifier, Pencil, Plus, Times, Headphones, Palette, PianoBig, Cards, Puzzle, AaText, SpeakerBig, Chick };
 
+/* Steps and props for Daily Life, Nature, Clock and the sorting games */
+const Palms = () => <>
+  <path d="M14 112V84Q10 66 22 62V46q0-7 6-7t6 7V38q0-7 6-7t6 7v10q0-6 5-6t5 6v36Q54 100 46 112Z" fill={SKIN} {...S} strokeWidth={4} />
+  <path d="M106 112V84Q110 66 98 62V46q0-7-6-7t-6 7V38q0-7-6-7t-6 7v10q0-6-5-6t-5 6v36Q66 100 74 112Z" fill={SKIN} {...S} strokeWidth={4} />
+</>;
+const drop = (x: number, y: number, k = 1) => <path key={`${x},${y}`} d={`M${x} ${y}q${8 * k} ${11 * k} 0 ${17 * k}q${-8 * k} ${-6 * k} 0 ${-17 * k}`} fill="#4CC9F0" stroke={O} strokeWidth={3} strokeLinejoin="round" />;
+const Faucet = () => <path d="M36 6h34q16 0 16 14v8H70v-6H36Z" fill="#C9D6DF" {...S} strokeWidth={4} />;
+const HandsWet = () => <><g transform="translate(0 14) scale(1 .9)"><Palms /></g><Faucet />{drop(78, 32)}{drop(60, 40)}{drop(36, 34)}</>;
+const HandsSoap = () => <><Palms /><rect x="36" y="64" width="48" height="26" rx="12" fill="#FF8FA8" {...S} strokeWidth={4} />{shine('M46 72h14')}
+  {[[24, 26, 11], [48, 16, 8], [76, 20, 12], [100, 32, 9], [60, 48, 9]].map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill="#EAF8FF" {...S} strokeWidth={3.5} />)}</>;
+const HandsRinse = () => <><g transform="translate(0 14) scale(1 .9)"><Palms /></g><Faucet /><path d="M70 30h16v40q-8 10-16 0Z" fill="#8EDCF7" {...S} strokeWidth={3.5} /><path d="M16 100q22-12 44 0t44 0v16H16Z" fill="#4CC9F0" {...S} strokeWidth={4} />{drop(26, 34)}{drop(50, 46)}</>;
+const HandsDry = () => <><Palms /><path d="M12 66h96v42q-12 8-24 0t-24 0t-24 0t-24 0Z" fill="#FFD93D" {...S} strokeWidth={4} /><path d="M14 80h92M14 92h92" stroke="#fff" strokeWidth={5} /></>;
+const brushBody = <><rect x="10" y="68" width="100" height="15" rx="7" fill="#4CC9F0" {...S} strokeWidth={4} /><path d="M14 50h36v18H14Z" fill="#fff" {...S} strokeWidth={4} /><path d="M23 52v14M32 52v14M41 52v14" stroke={O} strokeWidth={2.5} /></>;
+const Toothbrush = () => brushBody;
+const BrushPaste = () => <>{brushBody}<path d="M14 50q-4-12 8-12q2-10 12-6q14-2 14 10q4 6 0 8Z" fill="#FF8FA8" {...S} strokeWidth={4} /><g transform="rotate(20 84 28)"><path d="M62 14h40v28H62Z" fill="#3DDC84" {...S} strokeWidth={4} /><path d="M48 22h14v12H48Z" fill="#fff" {...S} strokeWidth={4} /></g></>;
+const BrushTeeth = () => <><circle cx="60" cy="58" r="46" fill={SKIN} {...S} />{eyes(46, 18, 5)}<path d="M32 66h56q-4 26-28 26T32 66Z" fill="#fff" {...S} strokeWidth={4} /><path d="M46 67v20M60 67v24M74 67v20" stroke={O} strokeWidth={2.5} /><g transform="translate(38 44) rotate(-8 40 40) scale(.8)">{brushBody}</g></>;
+const RinseCup = () => <><path d="M34 34h52l-7 72H41Z" fill="#FFB547" {...S} /><ellipse cx="60" cy="34" rx="26" ry="8" fill="#8EDCF7" {...S} strokeWidth={4} />{drop(26, 12)}{drop(60, 4)}{drop(94, 12)}</>;
+const Spoon = () => <><ellipse cx="38" cy="36" rx="20" ry="25" transform="rotate(-40 38 36)" fill="#C9D6DF" {...S} /><path d="M54 52L102 104" stroke={O} strokeWidth={15} strokeLinecap="round" /><path d="M54 52L102 104" stroke="#C9D6DF" strokeWidth={6} strokeLinecap="round" /></>;
+const Soil = ({ hole = false }: { hole?: boolean }) => <path d={hole ? 'M6 82h30q4 22 24 22t24-22h30v30H6Z' : 'M6 112q0-30 54-30t54 30Z'} fill="#A5693F" {...S} />;
+const Dig = () => <><Soil hole /><g transform="rotate(28 70 50)"><path d="M70 8v46" stroke={O} strokeWidth={13} strokeLinecap="round" /><path d="M70 8v46" stroke="#FFB547" strokeWidth={5} strokeLinecap="round" /><path d="M54 50h32v20q-4 18-16 22q-12-4-16-22Z" fill="#C9D6DF" {...S} /></g></>;
+const SowSeed = () => <><Soil hole /><path d="M60 46q18 22 0 36q-18-14 0-36Z" fill="#FFD93D" {...S} strokeWidth={4} /><path d="M60 8v22M50 22l10 10l10-10" fill="none" stroke="#FF6B8A" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" /></>;
+const WaterCan = () => <><path d="M42 40h48v54H42Z" fill="#3AA0FF" {...S} /><path d="M50 40q16-30 32 0" fill="none" {...S} /><path d="M90 50q22 2 20 22t-20 14" fill="none" {...S} /><path d="M42 74L16 48" stroke={O} strokeWidth={15} strokeLinecap="round" /><path d="M42 74L16 48" stroke="#3AA0FF" strokeWidth={6} strokeLinecap="round" />{drop(10, 62)}{drop(24, 78)}{drop(8, 90)}</>;
+const Banana = () => <><path d="M26 22q-6 66 46 78q24 4 34-10q-40 0-54-32q-6-16-10-38Z" fill="#FFE14D" {...S} /><path d="M26 22l4-10h10l2 10Z" fill="#8A5530" {...S} strokeWidth={4} />{shine('M36 40q4 26 20 40')}</>;
+const Mango = () => <><path d="M62 24q40 2 40 40q0 38-40 40q-44 0-44-36q0-28 44-44Z" fill="#FFB547" {...S} /><path d="M62 24q2-14 24-16q-2 18-24 16Z" fill="#3DDC84" {...S} strokeWidth={4} />{shine('M34 62q4-12 14-18')}</>;
+const Grapes = () => <><path d="M60 26V10" {...S} /><path d="M60 18q10-14 28-8q-6 16-28 8Z" fill="#3DDC84" {...S} strokeWidth={4} /><Blob fill="#B77CFF" items={[[36, 42, 14], [60, 40, 14], [84, 42, 14], [48, 64, 14], [72, 64, 14], [60, 88, 14]]} /></>;
+
 const REG: Record<string, () => ReactElement> = {
+  'hands-wet': HandsWet, 'hands-soap': HandsSoap, 'hands-rinse': HandsRinse, 'hands-dry': HandsDry, 'brush-paste': BrushPaste, 'brush-teeth': BrushTeeth, 'rinse-cup': RinseCup,
+  dig: Dig, 'sow-seed': SowSeed, 'water-can': WaterCan, '🪥': Toothbrush, '🥄': Spoon, '🍌': Banana, '🥭': Mango, '🍇': Grapes, '🐤': () => <Chick />, '🐄': Cow,
   '🐮': Cow, '🐶': Dog, '🐱': Cat, '🦆': Duck, '🐑': Sheep, '🦁': Lion, '🐷': Pig, '🐸': Frog, '🐴': Horse, '🐓': Rooster, '🫏': Donkey, '🦉': Owl,
   '🐍': Snake, '🐝': Bee, '🐭': Mouse, '🐘': Elephant, '🐵': Monkey, '🐺': Wolf, '🦃': Turkey, '🐦': Bird, '🐼': Panda, '🐯': Tiger, '🐙': Octopus,
   '🐰': Rabbit, '🦊': Fox, '🐐': Goat, '🦓': Zebra, '🐟': Fish,

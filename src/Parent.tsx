@@ -5,6 +5,7 @@ import { TileArt } from './ui/TileArt';
 import { Backspace, BookIcon, ClockIcon, Close, Download, Heart, LockIcon, Printer, Star, TargetIcon, Upload } from './ui/Icons';
 import { useStore, playedToday, Age } from './store';
 import { ACTIVITIES, QUIZ_IDS, isFree } from './data/registry';
+import { WeeklyReport } from './WeeklyReport';
 import { Paywall } from './Paywall';
 import { SETS, printSheet } from './activities/Tracing';
 import { LANG_NAME, Lang } from './data/content';
@@ -67,7 +68,7 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
   const activeActivities = Object.keys(mine).length;
 
   const exportData = () => {
-    const blob = new Blob([JSON.stringify({ progress: s.progress, profiles: s.profiles, stars: s.stars, best: s.best, jigsaw: s.jigsaw, pianoLevel: s.pianoLevel }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ progress: s.progress, profiles: s.profiles, stars: s.stars, best: s.best, jigsaw: s.jigsaw, pianoLevel: s.pianoLevel, log: s.log }, null, 2)], { type: 'application/json' });
     saveFile('pipalo-backup.json', blob).catch(() => {});
   };
   const importData = (f?: File) => f?.text().then(t => setRestoreMsg(s.restore(t) ? 'Backup restored.' : 'That file is not a Pipalo backup. Nothing was changed.'));
@@ -108,6 +109,8 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
         <div className="parent-overview-foot"><span>{activeActivities} activities explored</span><span>{s.age} years · {s.langs.length} languages</span></div>
       </section>
 
+      <WeeklyReport />
+
       <div className="panel">
         <h3>Pipalo Plus</h3>
         {s.plus
@@ -131,6 +134,16 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
             <button key={l} className={'pill' + (s.langs.includes(l) ? ' on' : '')} onClick={() => s.toggleLang(l)}>{LANG_NAME[l]}</button>
           ))}
         </div>
+      </div>
+
+      <div className="panel">
+        <h3>Language spoken in games</h3>
+        <div className="row">
+          {(['en', 'bn'] as const).map(l => (
+            <button key={l} className={'pill' + (s.playLang === l ? ' on' : '')} aria-pressed={s.playLang === l} onClick={() => s.set({ playLang: l })}>{LANG_NAME[l]}</button>
+          ))}
+        </div>
+        <div className="sub">Used by counting, sorting, clock, color mixing, daily life and nature games.</div>
       </div>
 
       <div className="panel">

@@ -3,6 +3,8 @@ import { persist } from 'zustand/middleware';
 import { Lang } from './data/content';
 
 export type Age = '2-3' | '4-5' | '6-8';
+/** Seconds played per child, per day, per activity. Feeds the weekly report. */
+export type PlayLog = Record<string, Record<string, Record<string, number>>>;
 export type Voice = 'jessica' | 'laura';
 export interface Profile { id: string; name: string }
 /** Calendar day in the device's own timezone, so the daily limit resets at local midnight. */
@@ -23,6 +25,9 @@ interface S {
   leftHand: boolean;
   voice: Voice;
   plus: boolean;
+  /** Language spoken in the games that are not tied to one alphabet. */
+  playLang: 'en' | 'bn';
+  log: PlayLog;
   usage: { date: string; sec: number };
   progress: Record<string, Record<string, number>>;
   stars: Record<string, number>;
@@ -33,7 +38,7 @@ interface S {
   toggleLang: (l: Lang) => void;
   toggleActivity: (id: string) => void;
   addProfile: (name: string) => void;
-  tick: () => void;
+  tick: (activity?: string) => void;
   resetUsage: () => void;
   bump: (activity: string) => void;
   addStar: () => void;
@@ -42,6 +47,8 @@ interface S {
   unlockPiano: (level: number) => void;
   restore: (json: string) => boolean;
 }
+
+const KEEP_DAYS = 14;
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const recordOf = (v: unknown, valid: (x: unknown) => boolean) => isObj(v) && Object.values(v).every(valid);
@@ -54,7 +61,8 @@ const BACKUP: Record<string, (v: unknown) => boolean> = {
   stars: counts,
   best: v => recordOf(v, m => recordOf(m, n => [0, 1, 2, 3].includes(n as number))),
   jigsaw: counts,
-  pianoLevel: counts
+  pianoLevel: counts,
+  log: v => recordOf(v, d => recordOf(d, counts))
 };
 
 export const useStore = create<S>()(
@@ -72,6 +80,8 @@ export const useStore = create<S>()(
       leftHand: false,
       voice: 'jessica',
       plus: false,
+      playLang: 'en',
+      log: {},
       usage: { date: today(), sec: 0 },
       progress: {},
       stars: {},
@@ -94,10 +104,20 @@ export const useStore = create<S>()(
         const id = 'p' + Date.now();
         set({ profiles: [...ps, { id, name }], activeProfile: id });
       },
-      tick: () => {
-        const { usage, limitMin } = get();
+      tick: activity => {
+        const { usage, limitMin, log, activeProfile } = get();
         const sec = playedToday(usage);
-        if (sec < limitMin * 60) set({ usage: { date: today(), sec: sec + 1 } });
+        if (sec < limitMin * 60) {
+          const day = today();
+          const next: Partial<S> = { usage: { date: day, sec: sec + 1 } };
+          if (activity) {
+            const mine = log[activeProfile] ?? {};
+            const days = { ...mine, [day]: { ...mine[day], [activity]: (mine[day]?.[activity] ?? 0) + 1 } };
+            for (const old of Object.keys(days).sort().slice(0, -KEEP_DAYS)) delete days[old];
+            next.log = { ...log, [activeProfile]: days };
+          }
+          set(next);
+        }
       },
       resetUsage: () => set({ usage: { date: today(), sec: 0 } }),
       bump: activity => {

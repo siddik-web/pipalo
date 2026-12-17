@@ -23,6 +23,13 @@ async function main() {
   get().tick();
   ok(get().usage.date === today() && get().usage.sec === 1, 'a new day restarts the count');
 
+  get().tick('memory'); get().tick('memory');
+  const child = get().activeProfile;
+  ok(get().log[child][today()].memory === 2, 'play time is logged per activity');
+  useStore.setState({ log: { [child]: Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`2000-01-${String(i + 1).padStart(2, '0')}`, { memory: 5 }])) } });
+  get().tick('memory');
+  ok(Object.keys(get().log[child]).length === 14 && get().log[child][today()].memory === 1, 'only the last 14 days are kept');
+
   const full = { date: today(), sec: 3600 };
   useStore.setState({ usage: full });
   get().tick();
@@ -35,7 +42,7 @@ async function main() {
     ['not an object', 'hello'], ['no progress', {}], ['progress is a list', { progress: [] }],
     ['profiles is not a list', { ...good, profiles: {} }], ['no profiles left', { ...good, profiles: [] }],
     ['profile without id', { ...good, profiles: [{ name: 'x' }] }], ['stars are text', { ...good, stars: { p2: 'many' } }],
-    ['more than three quiz stars', { ...good, best: { p2: { 'find-letter': 4 } } }], ['best is not nested', { ...good, best: { p2: 3 } }]
+    ['more than three quiz stars', { ...good, best: { p2: { 'find-letter': 4 } } }], ['log is not nested', { ...good, log: { p2: { '2026-01-01': 5 } } }], ['best is not nested', { ...good, best: { p2: 3 } }]
   ];
   for (const [name, d] of bad) ok(restore(d) === false && get().profiles === before, 'rejects backup: ' + name);
   ok(get().restore('not json') === false, 'rejects backup: not json');
