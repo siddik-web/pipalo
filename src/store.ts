@@ -21,6 +21,7 @@ interface S {
   activeProfile: string;
   childLock: boolean;
   leftHand: boolean;
+  weeklyTheme: boolean;
   voice: Voice;
   plus: boolean;
   usage: { date: string; sec: number };
@@ -70,6 +71,7 @@ export const useStore = create<S>()(
       activeProfile: 'p1',
       childLock: true,
       leftHand: false,
+      weeklyTheme: true,
       voice: 'jessica',
       plus: false,
       usage: { date: today(), sec: 0 },

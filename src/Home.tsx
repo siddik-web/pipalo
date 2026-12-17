@@ -9,6 +9,7 @@ import { Star } from './ui/Icons';
 import { speak, preloadSpeech } from './lib/speech';
 import { ToddlerHome } from './ToddlerHome';
 import { ParentHold } from './ParentHold';
+import { ThemeLayer, ThemeChip } from './ui/ThemeLayer';
 
 /** Remembers the flag per room, so coming back from a game keeps the language. */
 const picked: Partial<Record<RoomId, Lang>> = {};
@@ -16,7 +17,7 @@ const picked: Partial<Record<RoomId, Lang>> = {};
 interface Props { room?: RoomId; onRoom: (id: RoomId) => void; onOpen: (id: string) => void; onBack: () => void; onParent: () => void }
 
 export function Home({ room, onRoom, onOpen, onBack, onParent }: Props) {
-  const { age, langs, disabled, plus, activeProfile, best } = useStore();
+  const { age, langs, disabled, plus, activeProfile, best, weeklyTheme } = useStore();
   const [, redraw] = useState(0);
   const timer = useRef<number>();
   useEffect(() => () => clearTimeout(timer.current), [room]);
@@ -40,6 +41,7 @@ export function Home({ room, onRoom, onOpen, onBack, onParent }: Props) {
     const flag = flags.find(l => l === picked[room]) ?? flags[0];
     return (
       <div className="screen kid">
+        <ThemeLayer on={weeklyTheme} />
         <header className="kid-top"><BackButton onClick={onBack} /></header>
         {flags.length > 1 && (
           <div className="kid-flags">
@@ -60,8 +62,10 @@ export function Home({ room, onRoom, onOpen, onBack, onParent }: Props) {
 
   return (
     <div className="screen kid">
+      <ThemeLayer on={weeklyTheme} />
       <header className="kid-top">
         <span className="mascot" aria-hidden="true"><MascotChick /></span>
+        <ThemeChip on={weeklyTheme} />
         <ParentHold className="phold" onParent={onParent} />
       </header>
       <main className="kid-grid home-grid">

@@ -574,3 +574,16 @@ body[data-scene="dark"] .title, body[data-scene="dark"] .group { color:#fff; tex
 .sart { width:100%; height:100%; display:block; } .sico .kglyph { font-size:1em; }
 .mini-stars { display:inline-flex; gap:1px; } .parent-setup-tips i { font-style:normal; }
 .lock .hero-art svg { width:84px; height:84px; }
+
+/* Seasonal home themes */
+.theme-layer { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+.theme-layer svg { position:absolute; opacity:.7; will-change:transform; animation:th-fall linear infinite; top:-60px; }
+.theme-layer.m-twinkle svg { animation-name:th-twinkle; animation-timing-function:ease-in-out; }
+.theme-layer.m-float svg { animation-name:th-float; animation-timing-function:ease-in-out; }
+@keyframes th-fall { from { transform:translateY(0) rotate(var(--rot)); } to { transform:translateY(calc(100dvh + 120px)) rotate(calc(var(--rot) + 90deg)); } }
+@keyframes th-twinkle { 0%,100% { opacity:.15; transform:scale(.8) rotate(var(--rot)); } 50% { opacity:.65; transform:scale(1.1) rotate(var(--rot)); } }
+@keyframes th-float { 0%,100% { transform:translate(0,0) rotate(var(--rot)); } 50% { transform:translate(14px,-18px) rotate(calc(var(--rot) + 10deg)); } }
+@media (prefers-reduced-motion:reduce) { .theme-layer svg { animation:none; top:var(--y); opacity:.4; } }
+.kid > :not(.theme-layer):not(.thold), .toddler > :not(.theme-layer):not(.thold) { position:relative; z-index:1; }
+.kid > .thold, .toddler > .thold { z-index:2; }
+.theme-chip { align-self:center; padding:8px 16px; border-radius:999px; background:rgba(255,255,255,.8); color:var(--ink); font:inherit; font-weight:900; font-size:.95rem; box-shadow:0 3px 0 rgba(39,65,90,.12); }

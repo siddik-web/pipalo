@@ -204,6 +204,8 @@ export function Parent({ onExit, onReset }: { onExit: () => void; onReset: () =>
         <h3>Options</h3>
         <label className="sw"><span>Child lock (PIN to enter this area)</span>
           <input type="checkbox" checked={s.childLock} onChange={e => s.set({ childLock: e.target.checked })} /></label>
+        <label className="sw"><span>Seasonal home themes</span>
+          <input type="checkbox" checked={s.weeklyTheme} onChange={e => s.set({ weeklyTheme: e.target.checked })} /></label>
         <label className="sw"><span>Left-hand tracing mode</span>
           <input type="checkbox" checked={s.leftHand} onChange={e => s.set({ leftHand: e.target.checked })} /></label>
         <div className="sw"><span>Change PIN</span><button className="pill" onClick={() => s.set({ pin: '', salt: '' })}>Reset PIN</button></div>

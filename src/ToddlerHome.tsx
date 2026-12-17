@@ -7,12 +7,13 @@ import { ToddlerArt } from './ToddlerArt';
 import { tone } from './lib/speech';
 import { TILE } from './data/theme';
 import { MascotChick } from './ui/TileArt';
+import { ThemeLayer } from './ui/ThemeLayer';
 
 // Free, toddler-friendly activities only: no lock or paywall is ever shown at age 2-3.
 const IDS = ['animal-sounds', 'bubble-pop', 'color-tap', 'shapes', 'body-parts', 'numbers', 'alphabet'];
 
 export function ToddlerHome({ onOpen, onParent }: { onOpen: (id: string) => void; onParent: () => void }) {
-  const { disabled } = useStore();
+  const { disabled, weeklyTheme } = useStore();
   const [wiggle, setWiggle] = useState('');
   const items = IDS.map(id => ACTIVITIES.find(a => a.id === id)!).filter(a => !disabled.includes(a.id));
 
@@ -30,6 +31,7 @@ export function ToddlerHome({ onOpen, onParent }: { onOpen: (id: string) => void
 
   return (
     <div className="screen toddler">
+      <ThemeLayer on={weeklyTheme} />
       <span className="mascot" aria-hidden="true"><MascotChick /></span>
       <div className="tgrid">
         {items.map(a => (
