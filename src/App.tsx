@@ -39,9 +39,9 @@ export function App() {
   useEffect(() => {
     // Keeps running on the lock screen: tick() stops counting at the limit and unlocks when the day changes.
     if (route.name === 'parent') return;
-    const t = setInterval(() => { if (!document.hidden) tick(); }, 1000);
+    const t = setInterval(() => { if (!document.hidden) tick(route.name === 'activity' ? route.id : undefined); }, 1000);
     return () => clearInterval(t);
-  }, [route.name, tick]);
+  }, [route, tick]);
 
   if (overLimit && route.name !== 'parent') {
     return (
@@ -58,7 +58,7 @@ export function App() {
   if (route.name === 'activity' && (plus || isFree(route.id))) {
     const act = ACTIVITIES.find(a => a.id === route.id)!;
     const View = RENDERERS[act.id];
-    return <div className="act-root" style={themeVars(act.id, act.group)} data-toddler={age === '2-3' ? '' : undefined}><View activity={act} onBack={goBack} /></div>;
+    return <div className="act-root" style={themeVars(act.id, act.group)} data-toddler={age === '2-3' ? '' : undefined}><View key={act.id} activity={act} onBack={goBack} /></div>;
   }
   return <Home room={route.name === 'home' ? route.room : undefined} onRoom={room => open({ name: 'home', room })}
     onOpen={id => open({ name: 'activity', id })} onBack={goBack} onParent={() => open({ name: 'parent' })} />;

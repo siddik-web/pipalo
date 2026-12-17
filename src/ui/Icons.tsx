@@ -28,6 +28,7 @@ export const BookIcon = () => <Icon><path d="M4 6c3-1.5 6-1.5 8 .5 2-2 5-2 8-.5v
 export const TargetIcon = () => <Icon><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" /></Icon>;
 export const PianoIcon = () => <Icon><rect x="3.5" y="6" width="17" height="12" rx="2.5" /><path d="M9.2 6v12M14.8 6v12" /></Icon>;
 export const LockIcon = () => <Icon><rect x="5.5" y="11" width="13" height="9" rx="2.5" /><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></Icon>;
+export const Check = () => <Icon><path d="M5 12.5l4.5 4.5L19 7.5" /></Icon>;
 export const Close = () => <Icon><path d="M6 6l12 12M18 6L6 18" /></Icon>;
 export const Backspace = () => <Icon><path d="M9 6h10a1.5 1.5 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 19 18H9l-6-6zM12 9.500l5 5M17 9.500l-5 5" /></Icon>;
 export const ClockIcon = () => <Icon><circle cx="12" cy="12" r="8.500" /><path d="M12 7.500V12l3 2" /></Icon>;

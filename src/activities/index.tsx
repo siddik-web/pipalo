@@ -8,6 +8,10 @@ import { Quiz } from './Quiz';
 import { Jigsaw } from './Jigsaw';
 import { NumberMatch, LetterMatch, MathMatch, ColorEcho, WhatsMissing } from './MemoryGames';
 import { TimesTables } from './TimesTables';
+import { MatchLines, LetterTrain, BlendWords } from './LetterGames';
+import { TapCount, Patterns, ClockGame, DayNight } from './CountAndTime';
+import { ShadowMatch, Baskets, ColorMix, HatHide } from './SortGames';
+import { DailyLife, Nature } from './Life';
 import { Coloring, Storybooks, Rhymes, Piano } from './Art';
 
 export const RENDERERS: Record<string, ComponentType<Props>> = {
@@ -20,5 +24,8 @@ export const RENDERERS: Record<string, ComponentType<Props>> = {
   'basic-math': BasicMath, 'first-words': FirstWords, 'listen-touch': Quiz, 'find-letter': Quiz, 'first-letter': Quiz, 'big-small': Quiz, jigsaw: Jigsaw,
   'number-match': NumberMatch, 'letter-match': LetterMatch, 'math-match': MathMatch, 'color-echo': ColorEcho, 'whats-missing': WhatsMissing,
   'times-tables': TimesTables,
+  'match-lines': MatchLines, 'bn-match': MatchLines, 'letter-train': LetterTrain, 'bn-train': LetterTrain, 'blend-words': BlendWords,
+  'tap-count': TapCount, patterns: Patterns, clock: ClockGame, 'day-night': DayNight,
+  'shadow-match': ShadowMatch, baskets: Baskets, 'color-mix': ColorMix, 'hat-hide': HatHide, 'daily-life': DailyLife, nature: Nature,
   coloring: Coloring, storybooks: Storybooks, rhymes: Rhymes, piano: Piano
 };

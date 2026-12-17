@@ -32,7 +32,7 @@ English · বাংলা · 日本語 · 한국어
 
 **For children**
 
-- 42 activities across letters, numbers, languages, art, music and games
+- 57 activities across letters, numbers, languages, art, music, games and everyday life
 - Content that adapts to three age groups: 2–3, 4–5 and 6–8
 - Full-screen cards that swipe like a reel, with spoken words on tap
 - Stars and a small celebration for correct answers
@@ -42,7 +42,8 @@ English · বাংলা · 日本語 · 한국어
 
 - PIN-protected parent area (the PIN is stored salted and hashed)
 - Daily screen-time limit with a gentle "Time to rest" screen
-- Choice of age group and languages, and a switch for each activity
+- Weekly report: minutes per day and time by subject
+- Choice of age group, languages and the language spoken in games (English or Bangla), and a switch for each activity
 - Up to four child profiles, with backup and restore
 - No ads, no accounts, no tracking
 
@@ -52,13 +53,14 @@ English · বাংলা · 日本語 · 한국어
 
 | Area | Free | Pipalo Plus |
 | --- | --- | --- |
-| Letters and words | Alphabet, Listen & Touch, Find the Letter¹, First Letter¹, Big & Small¹, First Words | Letter Sounds, Tracing¹, Writing Board |
-| Numbers | Numbers, Shapes | Basic Math¹, Times Tables² |
-| বাংলা | | Vowels, Consonants, Numbers, Tracing¹, Vowel Signs² |
+| Letters and words | Alphabet, Listen & Touch, Find the Letter¹, First Letter¹, Big & Small¹, First Words, Match Lines¹ | Letter Train¹, Blend Words¹, Letter Sounds, Tracing¹, Writing Board |
+| Numbers | Numbers, Shapes, Tap & Count¹ | Patterns¹, Telling Time¹, Basic Math¹, Times Tables² |
+| বাংলা | | Vowels, Consonants, Numbers, Tracing¹, Match Lines¹, Letter Train¹, Vowel Signs² |
 | 日本語 | | Hiragana, Katakana, Kana Sounds, Numbers, First Kanji² |
 | 한국어 | | Vowels, Consonants, First Syllables, Numbers |
-| Art and music | Coloring | Storybooks, Rhymes & Songs, Piano |
-| Games | Memory, Number Match, Letter Match¹, Color Echo, What's Missing?, Body Parts, Animal Sounds, Color Tap, Bubble Pop | Math Match², Jigsaw |
+| Art and music | Coloring, Color Mixing¹ | Storybooks, Rhymes & Songs, Piano |
+| Games | Memory, Number Match, Letter Match¹, Color Echo, What's Missing?, Body Parts, Animal Sounds, Color Tap, Bubble Pop, Shadow Match¹, Sorting Baskets¹, Under the Hat¹ | Math Match², Jigsaw |
+| My World | Daily Life¹, Explore Nature¹, Day & Night¹ | |
 | Parent tools | One child profile, screen-time limit, backup and restore | Up to four profiles, printable tracing sheets |
 
 ¹ Ages 4–8 · ² Ages 6–8
@@ -113,6 +115,7 @@ Pipalo plays a recorded clip where one exists and otherwise uses the device's te
 - Clips were generated with ElevenLabs (voices Jessica and Laura, chosen in the parent area) and with Gemini TTS (voice Fola, shared by both settings).
 - `public/audio/manifest.json` maps each spoken text to a clip; `speak()` in `src/lib/speech.ts` looks it up.
 - Still on the device voice: numbers 101–1000 and some maths sums (the sums still to record are in `scripts/tts-todo.json`).
+- The instructions in the games added in December 2026 also use the device voice, in English and Bangla.
 - The Bangla clips have not yet been reviewed by a native speaker.
 - Before distributing the app commercially, confirm that your plan with each provider allows it.
 
